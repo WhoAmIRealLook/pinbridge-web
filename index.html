@@ -8821,6 +8821,80 @@ function moduleBody(a, parent, b, pads, tin) {
   }
   if (display || radio) {
     moulding(parent, x, y, 0.18, w, h, 1, a.bodyColor || "#195546");
+    if (family === "MCU_Module") {
+      const size = Math.min(w * 0.39, h * 0.32, 8),
+        z = 1.19;
+      for (const p of pads) {
+        if (!p.hole) continue;
+        const r = Math.min(p.w, p.h) * 0.5;
+        tube(parent, p.x, -p.y, z, r, 0.06, 0xd59c43, true);
+        block(parent, p.x, -p.y, z + 0.28, 0.52, 0.52, 0.56, tin, true);
+      }
+      moulding(parent, x, y, z, size, size, 0.97, 0x242830);
+      const count = Math.max(4, Math.round(size / 0.8));
+      for (let i = 0; i < count; i++) {
+        const u = ((i - (count - 1) / 2) * size) / (count + 1);
+        for (const sign of [-1, 1]) {
+          block(
+            parent,
+            x + u,
+            y + sign * size * 0.51,
+            z + 0.1,
+            0.24,
+            0.72,
+            0.18,
+            tin,
+            true,
+          );
+          block(
+            parent,
+            x + sign * size * 0.51,
+            y + u,
+            z + 0.1,
+            0.72,
+            0.24,
+            0.18,
+            tin,
+            true,
+          );
+        }
+      }
+      tube(
+        parent,
+        x - size * 0.34,
+        y + size * 0.34,
+        z + 0.98,
+        0.16,
+        0.018,
+        0x70737c,
+      );
+      if (key.includes("Nano")) {
+        const portY = y - h / 2 + 2.25;
+        moulding(parent, x, portY, z, 7.6, 5.2, 2.55, tin, true);
+        block(parent, x, portY - 2.61, z + 1.31, 6.64, 0.03, 1.77, 0x242322);
+        block(parent, x, portY - 2.65, z + 1.12, 5.47, 0.05, 0.55, 0xaaa594);
+        moulding(parent, x, y + h * 0.31, z, 4.1, 3.3, 0.72, tin, true);
+        tube(parent, x, y + h * 0.31, z + 0.98, 1.02, 0.69, 0x252629);
+        for (const sign of [-1, 1]) {
+          for (let j = 0; j < 5; j++) {
+            const py = y + sign * (6 + j * 1.8);
+            block(parent, x - 3.75, py, z + 0.32, 2.1, 1, 0.65, tin, true);
+            block(
+              parent,
+              x - 3.75,
+              py,
+              z + 0.34,
+              1.35,
+              1.02,
+              0.69,
+              j % 2 ? 0xbe9565 : 0x22232a,
+            );
+          }
+          moulding(parent, x + 2.2, y + sign * 9, z, 3.4, 4.5, 0.8, 0x1d222d);
+        }
+      }
+      return;
+    }
     if (display) {
       moulding(parent, x, y, 1.18, w * 0.94, h * 0.86, 3.1, 0x222731);
       moulding(

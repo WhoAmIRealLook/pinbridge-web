@@ -1,0 +1,122 @@
+{
+  "Converter_DCDC_Murata_CRE1xxxxxx3C_THT": {
+    "source": "Converter_DCDC.3dshapes/Converter_DCDC_Murata_CRE1xxxxxx3C_THT.wrl",
+    "triangles": 2444
+  },
+  "Converter_DCDC_Murata_CRE1xxxxxxSC_THT": {
+    "source": "Converter_DCDC.3dshapes/Converter_DCDC_Murata_CRE1xxxxxxSC_THT.wrl",
+    "triangles": 2444
+  },
+  "Converter_DCDC_Murata_OKI-78SR_Horizontal": {
+    "source": "Converter_DCDC.3dshapes/Converter_DCDC_Murata_OKI-78SR_Horizontal.wrl",
+    "triangles": 3954
+  },
+  "Converter_DCDC_Murata_OKI-78SR_Vertical": {
+    "source": "Converter_DCDC.3dshapes/Converter_DCDC_Murata_OKI-78SR_Vertical.wrl",
+    "triangles": 5842
+  },
+  "Converter_DCDC_RECOM_R-78B-2.0_THT": {
+    "source": "Converter_DCDC.3dshapes/Converter_DCDC_RECOM_R-78B-2.0_THT.wrl",
+    "triangles": 1976
+  },
+  "Converter_DCDC_RECOM_R-78HB-0.5_THT": {
+    "source": "Converter_DCDC.3dshapes/Converter_DCDC_RECOM_R-78HB-0.5_THT.wrl",
+    "triangles": 1976
+  },
+  "D_MicroMELF": {
+    "source": "Diode_SMD.3dshapes/D_MicroMELF.wrl",
+    "triangles": 1068
+  },
+  "D_MiniMELF": {
+    "source": "Diode_SMD.3dshapes/D_MiniMELF.wrl",
+    "triangles": 992
+  },
+  "D_SMF": {
+    "source": "Diode_SMD.3dshapes/D_SMF.wrl",
+    "triangles": 88
+  },
+  "D_SOD-128": {
+    "source": "Diode_SMD.3dshapes/D_SOD-128.wrl",
+    "triangles": 80
+  },
+  "Diode_Bridge_DIP-4_W7.62mm_P5.08mm": {
+    "source": "Diode_THT.3dshapes/Diode_Bridge_DIP-4_W7.62mm_P5.08mm.wrl",
+    "triangles": 136
+  },
+  "Diode_Bridge_Round_D9.8mm": {
+    "source": "Diode_THT.3dshapes/Diode_Bridge_Round_D9.8mm.wrl",
+    "triangles": 1658
+  },
+  "LEM_HO8-NP": {
+    "source": "Sensor_Current.3dshapes/LEM_HO8-NP.wrl",
+    "triangles": 6284
+  },
+  "LEM_LTSR-NP": {
+    "source": "Sensor_Current.3dshapes/LEM_LTSR-NP.wrl",
+    "triangles": 2684
+  },
+  "Nexperia_CFP3_SOD-123W": {
+    "source": "Diode_SMD.3dshapes/Nexperia_CFP3_SOD-123W.wrl",
+    "triangles": 80
+  },
+  "OnSemi_SIP-38-6EP-9x7mm_P0.65mm_EP1.2x1.2mm": {
+    "source": "Package_DFN_QFN.3dshapes/OnSemi_SIP-38-6EP-9x7mm_P0.65mm_EP1.2x1.2mm.wrl",
+    "triangles": 2888
+  },
+  "Oscillator_SMD_IDT_JS6-6_5.0x3.2mm_P1.27mm": {
+    "source": "Oscillator.3dshapes/Oscillator_SMD_IDT_JS6-6_5.0x3.2mm_P1.27mm.wrl",
+    "triangles": 756
+  },
+  "Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm": {
+    "source": "Oscillator.3dshapes/Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm.wrl",
+    "triangles": 624
+  },
+  "Raytac_MDBT50Q": {
+    "source": "RF_Module.3dshapes/Raytac_MDBT50Q.wrl",
+    "triangles": 56
+  },
+  "Relay_SPDT_Omron-G5LE-1": {
+    "source": "Relay_THT.3dshapes/Relay_SPDT_Omron-G5LE-1.wrl",
+    "triangles": 856
+  },
+  "SO-14_3.9x8.65mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/SO-14_3.9x8.65mm_P1.27mm.wrl",
+    "triangles": 2040
+  },
+  "SO-8_3.9x4.9mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/SO-8_3.9x4.9mm_P1.27mm.wrl",
+    "triangles": 1176
+  },
+  "SOIC-8_7.5x5.85mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/SOIC-8_7.5x5.85mm_P1.27mm.wrl",
+    "triangles": 1312
+  },
+  "TO-18-2_Lens": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-18-2_Lens.wrl",
+    "triangles": 2294
+  },
+  "TO-18-2_Window": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-18-2_Window.wrl",
+    "triangles": 2282
+  },
+  "TO-18-3_Lens": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-18-3_Lens.wrl",
+    "triangles": 2394
+  },
+  "TO-39-3": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-39-3.wrl",
+    "triangles": 2169
+  },
+  "TO-46-3": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-46-3.wrl",
+    "triangles": 1630
+  },
+  "TO-5-2_Window": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-5-2_Window.wrl",
+    "triangles": 2521
+  },
+  "Texas_VSON-HR-8_1.5x2mm_P0.5mm": {
+    "source": "Package_SON.3dshapes/Texas_VSON-HR-8_1.5x2mm_P0.5mm.wrl",
+    "triangles": 624
+  }
+}

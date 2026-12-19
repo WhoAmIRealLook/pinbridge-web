@@ -1,0 +1,1030 @@
+{
+  "Analog_LFCSP-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm": {
+    "source": "Package_CSP.3dshapes/Analog_LFCSP-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm.wrl",
+    "triangles": 1036
+  },
+  "Analog_LFCSP-UQ-10_1.3x1.6mm_P0.4mm": {
+    "source": "Package_CSP.3dshapes/Analog_LFCSP-UQ-10_1.3x1.6mm_P0.4mm.wrl",
+    "triangles": 556
+  },
+  "Balun_Johanson_0900FM15K0039": {
+    "source": "RF_Converter.3dshapes/Balun_Johanson_0900FM15K0039.wrl",
+    "triangles": 316
+  },
+  "Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering": {
+    "source": "Package_LGA.3dshapes/Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering.wrl",
+    "triangles": 304
+  },
+  "Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering": {
+    "source": "Package_LGA.3dshapes/Bosch_LGA-8_3x3mm_P0.8mm_ClockwisePinNumbering.wrl",
+    "triangles": 304
+  },
+  "Converter_ACDC_Hi-Link_HLK-10Mxx": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_Hi-Link_HLK-10Mxx.wrl",
+    "triangles": 1904
+  },
+  "Converter_ACDC_Hi-Link_HLK-12MxxA": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_Hi-Link_HLK-12MxxA.wrl",
+    "triangles": 1912
+  },
+  "Converter_ACDC_Hi-Link_HLK-20Mxx": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_Hi-Link_HLK-20Mxx.wrl",
+    "triangles": 1904
+  },
+  "Converter_ACDC_Hi-Link_HLK-2Mxx": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_Hi-Link_HLK-2Mxx.wrl",
+    "triangles": 1392
+  },
+  "Converter_ACDC_Hi-Link_HLK-5Mxx": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_Hi-Link_HLK-5Mxx.wrl",
+    "triangles": 1392
+  },
+  "Converter_ACDC_Hi-Link_HLK-PMxx": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_Hi-Link_HLK-PMxx.wrl",
+    "triangles": 1392
+  },
+  "Converter_ACDC_MeanWell_IRM-02-xx_THT": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_MeanWell_IRM-02-xx_THT.wrl",
+    "triangles": 2892
+  },
+  "Converter_ACDC_MeanWell_IRM-20-xx_THT": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_MeanWell_IRM-20-xx_THT.wrl",
+    "triangles": 2892
+  },
+  "Converter_ACDC_MeanWell_IRM-60-xx_THT": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_MeanWell_IRM-60-xx_THT.wrl",
+    "triangles": 3780
+  },
+  "Converter_ACDC_Murata_BAC05SxxDC_THT": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_Murata_BAC05SxxDC_THT.wrl",
+    "triangles": 1370
+  },
+  "Converter_ACDC_RECOM_RAC01-xxSGB_THT": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_RECOM_RAC01-xxSGB_THT.wrl",
+    "triangles": 906
+  },
+  "Converter_ACDC_RECOM_RAC04-xxSGx_THT": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_RECOM_RAC04-xxSGx_THT.wrl",
+    "triangles": 3360
+  },
+  "Converter_ACDC_TRACO_TMLM-05_THT": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_TRACO_TMLM-05_THT.wrl",
+    "triangles": 2572
+  },
+  "Converter_ACDC_TRACO_TPP-15-1xx-D_THT": {
+    "source": "Converter_ACDC.3dshapes/Converter_ACDC_TRACO_TPP-15-1xx-D_THT.wrl",
+    "triangles": 2430
+  },
+  "Converter_DCDC_RECOM_R-78S-0.1_THT": {
+    "source": "Converter_DCDC.3dshapes/Converter_DCDC_RECOM_R-78S-0.1_THT.wrl",
+    "triangles": 2444
+  },
+  "DFN-10-1EP_2x3mm_P0.5mm_EP0.64x2.4mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-10-1EP_2x3mm_P0.5mm_EP0.64x2.4mm.wrl",
+    "triangles": 812
+  },
+  "DFN-10-1EP_3x3mm_P0.5mm_EP1.55x2.48mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-10-1EP_3x3mm_P0.5mm_EP1.55x2.48mm.wrl",
+    "triangles": 812
+  },
+  "DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-10-1EP_3x3mm_P0.5mm_EP1.65x2.38mm.wrl",
+    "triangles": 592
+  },
+  "DFN-12-1EP_3x3mm_P0.45mm_EP1.65x2.38mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-12-1EP_3x3mm_P0.45mm_EP1.65x2.38mm.wrl",
+    "triangles": 932
+  },
+  "DFN-12-1EP_3x4mm_P0.5mm_EP1.7x3.3mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-12-1EP_3x4mm_P0.5mm_EP1.7x3.3mm.wrl",
+    "triangles": 948
+  },
+  "DFN-12-1EP_4x4mm_P0.5mm_EP2.66x3.38mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-12-1EP_4x4mm_P0.5mm_EP2.66x3.38mm.wrl",
+    "triangles": 948
+  },
+  "DFN-14-1EP_3x3mm_P0.4mm_EP1.78x2.35mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-14-1EP_3x3mm_P0.4mm_EP1.78x2.35mm.wrl",
+    "triangles": 496
+  },
+  "DFN-14-1EP_3x4mm_P0.5mm_EP1.7x3.3mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-14-1EP_3x4mm_P0.5mm_EP1.7x3.3mm.wrl",
+    "triangles": 1084
+  },
+  "DFN-16-1EP_3x4mm_P0.45mm_EP1.7x3.3mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-16-1EP_3x4mm_P0.45mm_EP1.7x3.3mm.wrl",
+    "triangles": 1220
+  },
+  "DFN-16-1EP_3x5mm_P0.5mm_EP1.66x4.4mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-16-1EP_3x5mm_P0.5mm_EP1.66x4.4mm.wrl",
+    "triangles": 1220
+  },
+  "DFN-24-1EP_4x7mm_P0.5mm_EP2.64x6.44mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-24-1EP_4x7mm_P0.5mm_EP2.64x6.44mm.wrl",
+    "triangles": 1764
+  },
+  "DFN-6-1EP_2x2mm_P0.5mm_EP0.61x1.42mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-6-1EP_2x2mm_P0.5mm_EP0.61x1.42mm.wrl",
+    "triangles": 540
+  },
+  "DFN-6-1EP_2x2mm_P0.65mm_EP1x1.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-6-1EP_2x2mm_P0.65mm_EP1x1.6mm.wrl",
+    "triangles": 540
+  },
+  "DFN-6-1EP_3x3mm_P0.95mm_EP1.7x2.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-6-1EP_3x3mm_P0.95mm_EP1.7x2.6mm.wrl",
+    "triangles": 350
+  },
+  "DFN-8-1EP_2x2mm_P0.5mm_EP0.6x1.2mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP0.6x1.2mm.wrl",
+    "triangles": 736
+  },
+  "DFN-8-1EP_2x3mm_P0.5mm_EP0.61x2.2mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-8-1EP_2x3mm_P0.5mm_EP0.61x2.2mm.wrl",
+    "triangles": 676
+  },
+  "DFN-8-1EP_3x2mm_P0.5mm_EP1.75x1.45mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-8-1EP_3x2mm_P0.5mm_EP1.75x1.45mm.wrl",
+    "triangles": 676
+  },
+  "DFN-8-1EP_3x3mm_P0.5mm_EP1.66x2.38mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-8-1EP_3x3mm_P0.5mm_EP1.66x2.38mm.wrl",
+    "triangles": 676
+  },
+  "DFN-8-1EP_3x3mm_P0.65mm_EP1.55x2.4mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-8-1EP_3x3mm_P0.65mm_EP1.55x2.4mm.wrl",
+    "triangles": 676
+  },
+  "DFN-8-1EP_4x4mm_P0.8mm_EP2.5x3.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-8-1EP_4x4mm_P0.8mm_EP2.5x3.6mm.wrl",
+    "triangles": 676
+  },
+  "DFN-8_2x2mm_P0.5mm": {
+    "source": "Package_DFN_QFN.3dshapes/DFN-8_2x2mm_P0.5mm.wrl",
+    "triangles": 656
+  },
+  "DIP-24_W10.16mm": {
+    "source": "Package_DIP.3dshapes/DIP-24_W10.16mm.wrl",
+    "triangles": 2528
+  },
+  "DIP-32_W7.62mm": {
+    "source": "Package_DIP.3dshapes/DIP-32_W7.62mm.wrl",
+    "triangles": 3346
+  },
+  "DIP-48_W15.24mm": {
+    "source": "Package_DIP.3dshapes/DIP-48_W15.24mm.wrl",
+    "triangles": 4896
+  },
+  "DIP-64_W22.86mm": {
+    "source": "Package_DIP.3dshapes/DIP-64_W22.86mm.wrl",
+    "triangles": 6972
+  },
+  "DWM1000": {
+    "source": "RF_Module.3dshapes/DWM1000.wrl",
+    "triangles": 3156
+  },
+  "D_0603_1608Metric": {
+    "source": "Diode_SMD.3dshapes/D_0603_1608Metric.wrl",
+    "triangles": 380
+  },
+  "D_SMP_DO-220AA": {
+    "source": "Diode_SMD.3dshapes/D_SMP_DO-220AA.wrl",
+    "triangles": 476
+  },
+  "D_SOD-882D": {
+    "source": "Diode_SMD.3dshapes/D_SOD-882D.wrl",
+    "triangles": 144
+  },
+  "Diodes_UDFN3810-9_TYPE_B": {
+    "source": "Package_DFN_QFN.3dshapes/Diodes_UDFN3810-9_TYPE_B.wrl",
+    "triangles": 328
+  },
+  "EA_eDIP160-XXX": {
+    "source": "Display.3dshapes/EA_eDIP160-XXX.wrl",
+    "triangles": 2110
+  },
+  "EA_eDIP240-XXX": {
+    "source": "Display.3dshapes/EA_eDIP240-XXX.wrl",
+    "triangles": 1228
+  },
+  "EA_eDIPTFT32-XXX": {
+    "source": "Display.3dshapes/EA_eDIPTFT32-XXX.wrl",
+    "triangles": 2514
+  },
+  "EA_eDIPTFT43-ATC": {
+    "source": "Display.3dshapes/EA_eDIPTFT43-ATC.wrl",
+    "triangles": 1516
+  },
+  "EA_eDIPTFT43-XXX": {
+    "source": "Display.3dshapes/EA_eDIPTFT43-XXX.wrl",
+    "triangles": 1912
+  },
+  "EA_eDIPTFT57-XXX": {
+    "source": "Display.3dshapes/EA_eDIPTFT57-XXX.wrl",
+    "triangles": 2502
+  },
+  "EA_eDIPTFT70-ATC": {
+    "source": "Display.3dshapes/EA_eDIPTFT70-ATC.wrl",
+    "triangles": 2744
+  },
+  "EA_eDIPTFT70-XXX": {
+    "source": "Display.3dshapes/EA_eDIPTFT70-XXX.wrl",
+    "triangles": 2590
+  },
+  "ETSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3x4.2mm": {
+    "source": "Package_SO.3dshapes/ETSSOP-20-1EP_4.4x6.5mm_P0.65mm_EP3x4.2mm.wrl",
+    "triangles": 2256
+  },
+  "Google_Coral_SMT_TPU_Module": {
+    "source": "Module.3dshapes/Google_Coral_SMT_TPU_Module.wrl",
+    "triangles": 1652
+  },
+  "HSOP-36-1EP_11.0x15.9mm_P0.65mm_SlugUp": {
+    "source": "Package_SO.3dshapes/HSOP-36-1EP_11.0x15.9mm_P0.65mm_SlugUp.wrl",
+    "triangles": 3960
+  },
+  "HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm": {
+    "source": "Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.wrl",
+    "triangles": 988
+  },
+  "HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.4x3.2mm": {
+    "source": "Package_SO.3dshapes/HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.4x3.2mm.wrl",
+    "triangles": 988
+  },
+  "HVQFN-24-1EP_4x4mm_P0.5mm_EP2.1x2.1mm": {
+    "source": "Package_DFN_QFN.3dshapes/HVQFN-24-1EP_4x4mm_P0.5mm_EP2.1x2.1mm.wrl",
+    "triangles": 1932
+  },
+  "HXQFN-16-1EP_3x3mm_P0.5mm_EP1.85x1.85mm": {
+    "source": "Package_DFN_QFN.3dshapes/HXQFN-16-1EP_3x3mm_P0.5mm_EP1.85x1.85mm.wrl",
+    "triangles": 1404
+  },
+  "Infineon_PG-DSO-20-U03_7.5x12.8mm": {
+    "source": "Package_SO.3dshapes/Infineon_PG-DSO-20-U03_7.5x12.8mm.wrl",
+    "triangles": 5216
+  },
+  "Infineon_SG-WLL-2-3_0.58x0.28_P0.36mm": {
+    "source": "Diode_SMD.3dshapes/Infineon_SG-WLL-2-3_0.58x0.28_P0.36mm.wrl",
+    "triangles": 80
+  },
+  "JEITA_SOIC-8_3.9x4.9mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/JEITA_SOIC-8_3.9x4.9mm_P1.27mm.wrl",
+    "triangles": 1376
+  },
+  "KiCad/Diode_SMD:D_MELF": {
+    "source": "Diode_SMD.3dshapes/D_MELF.wrl",
+    "triangles": 988
+  },
+  "KiCad/Diode_SMD:D_SMA": {
+    "source": "Diode_SMD.3dshapes/D_SMA.wrl",
+    "triangles": 216
+  },
+  "KiCad/Diode_SMD:D_SMC": {
+    "source": "Diode_SMD.3dshapes/D_SMC.wrl",
+    "triangles": 212
+  },
+  "KiCad/Diode_SMD:D_SMF": {
+    "source": "Diode_SMD.3dshapes/D_SMF.wrl",
+    "triangles": 88
+  },
+  "KiCad/Diode_SMD:D_SOD-323": {
+    "source": "Diode_SMD.3dshapes/D_SOD-323.wrl",
+    "triangles": 328
+  },
+  "KiCad/Diode_SMD:D_SOD-323F": {
+    "source": "Diode_SMD.3dshapes/D_SOD-323F.wrl",
+    "triangles": 68
+  },
+  "KiCad/Diode_SMD:D_SOD-523": {
+    "source": "Diode_SMD.3dshapes/D_SOD-523.wrl",
+    "triangles": 76
+  },
+  "KiCad/Diode_THT:D_DO-201AD_P15.24mm_Horizontal": {
+    "source": "Diode_THT.3dshapes/D_DO-201AD_P15.24mm_Horizontal.wrl",
+    "triangles": 1466
+  },
+  "KiCad/Diode_THT:D_DO-201AE_P15.24mm_Horizontal": {
+    "source": "Diode_THT.3dshapes/D_DO-201AE_P15.24mm_Horizontal.wrl",
+    "triangles": 1410
+  },
+  "KiCad/Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal": {
+    "source": "Diode_THT.3dshapes/D_DO-41_SOD81_P10.16mm_Horizontal.wrl",
+    "triangles": 1392
+  },
+  "KiCad/Package_DIP:DIP-16_W7.62mm": {
+    "source": "Package_DIP.3dshapes/DIP-16_W7.62mm.wrl",
+    "triangles": 2240
+  },
+  "KiCad/Package_DIP:DIP-18_W7.62mm": {
+    "source": "Package_DIP.3dshapes/DIP-18_W7.62mm.wrl",
+    "triangles": 2472
+  },
+  "KiCad/Package_DIP:DIP-20_W7.62mm": {
+    "source": "Package_DIP.3dshapes/DIP-20_W7.62mm.wrl",
+    "triangles": 2720
+  },
+  "KiCad/Package_DIP:DIP-24_W15.24mm": {
+    "source": "Package_DIP.3dshapes/DIP-24_W15.24mm.wrl",
+    "triangles": 2652
+  },
+  "KiCad/Package_DIP:DIP-24_W7.62mm": {
+    "source": "Package_DIP.3dshapes/DIP-24_W7.62mm.wrl",
+    "triangles": 2624
+  },
+  "KiCad/Package_DIP:DIP-28_W15.24mm": {
+    "source": "Package_DIP.3dshapes/DIP-28_W15.24mm.wrl",
+    "triangles": 2912
+  },
+  "KiCad/Package_DIP:DIP-28_W7.62mm": {
+    "source": "Package_DIP.3dshapes/DIP-28_W7.62mm.wrl",
+    "triangles": 3020
+  },
+  "KiCad/Package_DIP:DIP-32_W15.24mm": {
+    "source": "Package_DIP.3dshapes/DIP-32_W15.24mm.wrl",
+    "triangles": 3312
+  },
+  "KiCad/Package_DIP:DIP-40_W15.24mm": {
+    "source": "Package_DIP.3dshapes/DIP-40_W15.24mm.wrl",
+    "triangles": 4096
+  },
+  "KiCad/Package_DIP:DIP-8_W7.62mm": {
+    "source": "Package_DIP.3dshapes/DIP-8_W7.62mm.wrl",
+    "triangles": 1410
+  },
+  "KiCad/Package_QFP:TQFP-32_7x7mm_P0.8mm": {
+    "source": "Package_QFP.3dshapes/TQFP-32_7x7mm_P0.8mm.wrl",
+    "triangles": 4804
+  },
+  "KiCad/Package_QFP:TQFP-44_10x10mm_P0.8mm": {
+    "source": "Package_QFP.3dshapes/TQFP-44_10x10mm_P0.8mm.wrl",
+    "triangles": 6886
+  },
+  "KiCad/Package_SO:MSOP-10_3x3mm_P0.5mm": {
+    "source": "Package_SO.3dshapes/MSOP-10_3x3mm_P0.5mm.wrl",
+    "triangles": 1376
+  },
+  "KiCad/Package_SO:QSOP-16_3.9x4.9mm_P0.635mm": {
+    "source": "Package_SO.3dshapes/QSOP-16_3.9x4.9mm_P0.635mm.wrl",
+    "triangles": 2172
+  },
+  "KiCad/Package_SO:QSOP-24_3.9x8.7mm_P0.635mm": {
+    "source": "Package_SO.3dshapes/QSOP-24_3.9x8.7mm_P0.635mm.wrl",
+    "triangles": 3236
+  },
+  "KiCad/Package_SO:SSOP-16_3.9x4.9mm_P0.635mm": {
+    "source": "Package_SO.3dshapes/SSOP-16_3.9x4.9mm_P0.635mm.wrl",
+    "triangles": 2144
+  },
+  "KiCad/Package_SO:SSOP-20_5.3x7.2mm_P0.65mm": {
+    "source": "Package_SO.3dshapes/SSOP-20_5.3x7.2mm_P0.65mm.wrl",
+    "triangles": 2404
+  },
+  "KiCad/Package_SO:SSOP-24_5.3x8.2mm_P0.65mm": {
+    "source": "Package_SO.3dshapes/SSOP-24_5.3x8.2mm_P0.65mm.wrl",
+    "triangles": 2852
+  },
+  "KiCad/Package_SO:SSOP-28_5.3x10.2mm_P0.65mm": {
+    "source": "Package_SO.3dshapes/SSOP-28_5.3x10.2mm_P0.65mm.wrl",
+    "triangles": 3524
+  },
+  "KiCad/Package_SO:TSOP-I-48_18.4x12mm_P0.5mm": {
+    "source": "Package_SO.3dshapes/TSOP-I-48_18.4x12mm_P0.5mm.wrl",
+    "triangles": 5208
+  },
+  "KiCad/Package_SO:TSSOP-10_3x3mm_P0.5mm": {
+    "source": "Package_SO.3dshapes/TSSOP-10_3x3mm_P0.5mm.wrl",
+    "triangles": 1456
+  },
+  "KiCad/Package_SO:TSSOP-14_4.4x5mm_P0.65mm": {
+    "source": "Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.wrl",
+    "triangles": 1732
+  },
+  "KiCad/Package_SO:VSSOP-8_2.3x2mm_P0.5mm": {
+    "source": "Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.wrl",
+    "triangles": 952
+  },
+  "KiCad/Package_SON:USON-10_2.5x1.0mm_P0.5mm": {
+    "source": "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.wrl",
+    "triangles": 860
+  },
+  "KiCad/Package_SON:WSON-6_1.5x1.5mm_P0.5mm": {
+    "source": "Package_SON.3dshapes/WSON-6_1.5x1.5mm_P0.5mm.wrl",
+    "triangles": 284
+  },
+  "KiCad/Package_TO_SOT_SMD:SOT-23": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SOT-23.wrl",
+    "triangles": 428
+  },
+  "KiCad/Package_TO_SOT_SMD:SOT-323_SC-70": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.wrl",
+    "triangles": 432
+  },
+  "KiCad/Package_TO_SOT_SMD:SOT-353_SC-70-5": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.wrl",
+    "triangles": 744
+  },
+  "KiCad/Package_TO_SOT_SMD:SOT-363_SC-70-6": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SOT-363_SC-70-6.wrl",
+    "triangles": 864
+  },
+  "KiCad/Package_TO_SOT_SMD:SOT-553": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SOT-553.wrl",
+    "triangles": 584
+  },
+  "KiCad/Package_TO_SOT_SMD:SOT-563": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SOT-563.wrl",
+    "triangles": 620
+  },
+  "LED_Cree-XHP50_3V_HighDensity": {
+    "source": "LED_SMD.3dshapes/LED_Cree-XHP50_3V_HighDensity.wrl",
+    "triangles": 12148
+  },
+  "LED_Cree-XHP50_3V_HighIntensity": {
+    "source": "LED_SMD.3dshapes/LED_Cree-XHP50_3V_HighIntensity.wrl",
+    "triangles": 176
+  },
+  "LED_Cree-XHP50_6V_HighDensity": {
+    "source": "LED_SMD.3dshapes/LED_Cree-XHP50_6V_HighDensity.wrl",
+    "triangles": 12124
+  },
+  "LED_Cree-XHP50_6V_HighIntensity": {
+    "source": "LED_SMD.3dshapes/LED_Cree-XHP50_6V_HighIntensity.wrl",
+    "triangles": 152
+  },
+  "LEM_LA25-NP": {
+    "source": "Sensor_Current.3dshapes/LEM_LA25-NP.wrl",
+    "triangles": 2840
+  },
+  "LFCSP-16-1EP_3x3mm_P0.5mm_EP1.5x1.5mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-16-1EP_3x3mm_P0.5mm_EP1.5x1.5mm.wrl",
+    "triangles": 1316
+  },
+  "LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm.wrl",
+    "triangles": 1316
+  },
+  "LFCSP-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.wrl",
+    "triangles": 1316
+  },
+  "LFCSP-20-1EP_4x4mm_P0.5mm_EP2.1x2.1mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-20-1EP_4x4mm_P0.5mm_EP2.1x2.1mm.wrl",
+    "triangles": 1500
+  },
+  "LFCSP-24-1EP_4x4mm_P0.5mm_EP2.3x2.3mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-24-1EP_4x4mm_P0.5mm_EP2.3x2.3mm.wrl",
+    "triangles": 1772
+  },
+  "LFCSP-32-1EP_5x5mm_P0.5mm_EP3.6x3.6mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-32-1EP_5x5mm_P0.5mm_EP3.6x3.6mm.wrl",
+    "triangles": 1740
+  },
+  "LFCSP-6-1EP_2x2mm_P0.65mm_EP1x1.6mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-6-1EP_2x2mm_P0.65mm_EP1x1.6mm.wrl",
+    "triangles": 456
+  },
+  "LFCSP-8-1EP_3x3mm_P0.5mm_EP1.45x1.74mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-8-1EP_3x3mm_P0.5mm_EP1.45x1.74mm.wrl",
+    "triangles": 492
+  },
+  "LFCSP-WD-10-1EP_3x3mm_P0.5mm_EP1.64x2.38mm": {
+    "source": "Package_CSP.3dshapes/LFCSP-WD-10-1EP_3x3mm_P0.5mm_EP1.64x2.38mm.wrl",
+    "triangles": 596
+  },
+  "LQFP-52_14x14mm_P1mm": {
+    "source": "Package_QFP.3dshapes/LQFP-52_14x14mm_P1mm.wrl",
+    "triangles": 7758
+  },
+  "MLF-6-1EP_1.6x1.6mm_P0.5mm_EP0.5x1.26mm": {
+    "source": "Package_DFN_QFN.3dshapes/MLF-6-1EP_1.6x1.6mm_P0.5mm_EP0.5x1.26mm.wrl",
+    "triangles": 684
+  },
+  "MO112AC1_PQFP-52_10x10mm_P0.65mm": {
+    "source": "Package_QFP.3dshapes/MO112AC1_PQFP-52_10x10mm_P0.65mm.wrl",
+    "triangles": 7288
+  },
+  "MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm": {
+    "source": "Package_SO.3dshapes/MSOP-10-1EP_3x3mm_P0.5mm_EP1.68x1.88mm.wrl",
+    "triangles": 1296
+  },
+  "MSOP-12-1EP_3x4.039mm_P0.65mm_EP1.651x2.845mm": {
+    "source": "Package_SO.3dshapes/MSOP-12-1EP_3x4.039mm_P0.65mm_EP1.651x2.845mm.wrl",
+    "triangles": 1520
+  },
+  "MSOP-12_3x4.039mm_P0.65mm": {
+    "source": "Package_SO.3dshapes/MSOP-12_3x4.039mm_P0.65mm.wrl",
+    "triangles": 1508
+  },
+  "MSOP-16-1EP_3x4.039mm_P0.5mm_EP1.651x2.845mm": {
+    "source": "Package_SO.3dshapes/MSOP-16-1EP_3x4.039mm_P0.5mm_EP1.651x2.845mm.wrl",
+    "triangles": 1968
+  },
+  "MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm": {
+    "source": "Package_SO.3dshapes/MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm.wrl",
+    "triangles": 1156
+  },
+  "MSOP-8-1EP_3x3mm_P0.65mm_EP1.68x1.88mm": {
+    "source": "Package_SO.3dshapes/MSOP-8-1EP_3x3mm_P0.65mm_EP1.68x1.88mm.wrl",
+    "triangles": 928
+  },
+  "MSOP-8-1EP_3x3mm_P0.65mm_EP1.95x2.15mm": {
+    "source": "Package_SO.3dshapes/MSOP-8-1EP_3x3mm_P0.65mm_EP1.95x2.15mm.wrl",
+    "triangles": 1252
+  },
+  "Micrel_MLF-8-1EP_2x2mm_P0.5mm_EP0.6x1.2mm": {
+    "source": "Package_DFN_QFN.3dshapes/Micrel_MLF-8-1EP_2x2mm_P0.5mm_EP0.6x1.2mm.wrl",
+    "triangles": 488
+  },
+  "Microchip_PQFP-44_10x10mm_P0.8mm": {
+    "source": "Package_QFP.3dshapes/Microchip_PQFP-44_10x10mm_P0.8mm.wrl",
+    "triangles": 5496
+  },
+  "NXP_XSON-16": {
+    "source": "Package_SON.3dshapes/NXP_XSON-16.wrl",
+    "triangles": 526
+  },
+  "Nexperia_HUSON-12_USON-12-1EP_1.35x2.5mm_P0.4mm_EP0.4x2mm": {
+    "source": "Package_SON.3dshapes/Nexperia_HUSON-12_USON-12-1EP_1.35x2.5mm_P0.4mm_EP0.4x2mm.wrl",
+    "triangles": 412
+  },
+  "Nexperia_HUSON-16_USON-16-1EP_1.35x3.3mm_P0.4mm_EP0.4x2.8mm": {
+    "source": "Package_SON.3dshapes/Nexperia_HUSON-16_USON-16-1EP_1.35x3.3mm_P0.4mm_EP0.4x2.8mm.wrl",
+    "triangles": 524
+  },
+  "Nexperia_HUSON-8_USON-8-1EP_1.35x1.7mm_P0.4mm_EP0.4x1.2mm": {
+    "source": "Package_SON.3dshapes/Nexperia_HUSON-8_USON-8-1EP_1.35x1.7mm_P0.4mm_EP0.4x1.2mm.wrl",
+    "triangles": 300
+  },
+  "Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm": {
+    "source": "Oscillator.3dshapes/Oscillator_SMD_Abracon_ASV-4Pin_7.0x5.1mm.wrl",
+    "triangles": 4110
+  },
+  "Oscillator_SMD_EuroQuartz_XO53-4Pin_5.0x3.2mm": {
+    "source": "Oscillator.3dshapes/Oscillator_SMD_EuroQuartz_XO53-4Pin_5.0x3.2mm.wrl",
+    "triangles": 620
+  },
+  "PQFP-132_24x24mm_P0.635mm": {
+    "source": "Package_QFP.3dshapes/PQFP-132_24x24mm_P0.635mm.wrl",
+    "triangles": 13944
+  },
+  "PQFP-44_10x10mm_P0.8mm": {
+    "source": "Package_QFP.3dshapes/PQFP-44_10x10mm_P0.8mm.wrl",
+    "triangles": 5496
+  },
+  "PSOP-44_16.9x27.17mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/PSOP-44_16.9x27.17mm_P1.27mm.wrl",
+    "triangles": 5496
+  },
+  "QFN-12-1EP_3x3mm_P0.5mm_EP1.65x1.65mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-12-1EP_3x3mm_P0.5mm_EP1.65x1.65mm.wrl",
+    "triangles": 1042
+  },
+  "QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm.wrl",
+    "triangles": 528
+  },
+  "QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2.15mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-16-1EP_4x4mm_P0.65mm_EP2.15x2.15mm.wrl",
+    "triangles": 1444
+  },
+  "QFN-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm.wrl",
+    "triangles": 676
+  },
+  "QFN-16-1EP_4x4mm_P0.65mm_EP2.5x2.5mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-16-1EP_4x4mm_P0.65mm_EP2.5x2.5mm.wrl",
+    "triangles": 1314
+  },
+  "QFN-16-1EP_5x5mm_P0.8mm_EP2.7x2.7mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-16-1EP_5x5mm_P0.8mm_EP2.7x2.7mm.wrl",
+    "triangles": 1314
+  },
+  "QFN-20-1EP_3x4mm_P0.5mm_EP1.65x2.65mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-20-1EP_3x4mm_P0.5mm_EP1.65x2.65mm.wrl",
+    "triangles": 1586
+  },
+  "QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm.wrl",
+    "triangles": 1586
+  },
+  "QFN-20-1EP_5x5mm_P0.65mm_EP3.35x3.35mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-20-1EP_5x5mm_P0.65mm_EP3.35x3.35mm.wrl",
+    "triangles": 1586
+  },
+  "QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm.wrl",
+    "triangles": 1858
+  },
+  "QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.wrl",
+    "triangles": 1860
+  },
+  "QFN-24-1EP_4x5mm_P0.5mm_EP2.65x3.65mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-24-1EP_4x5mm_P0.5mm_EP2.65x3.65mm.wrl",
+    "triangles": 1858
+  },
+  "QFN-24-1EP_5x5mm_P0.65mm_EP3.6x3.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-24-1EP_5x5mm_P0.65mm_EP3.6x3.6mm.wrl",
+    "triangles": 1890
+  },
+  "QFN-28-1EP_4x4mm_P0.4mm_EP2.4x2.4mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-28-1EP_4x4mm_P0.4mm_EP2.4x2.4mm.wrl",
+    "triangles": 2130
+  },
+  "QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm.wrl",
+    "triangles": 2130
+  },
+  "QFN-28-1EP_6x6mm_P0.65mm_EP4.25x4.25mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-28-1EP_6x6mm_P0.65mm_EP4.25x4.25mm.wrl",
+    "triangles": 2130
+  },
+  "QFN-28-1EP_6x6mm_P0.65mm_EP4.8x4.8mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-28-1EP_6x6mm_P0.65mm_EP4.8x4.8mm.wrl",
+    "triangles": 2178
+  },
+  "QFN-32-1EP_5x5mm_P0.5mm_EP3.3x3.3mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-32-1EP_5x5mm_P0.5mm_EP3.3x3.3mm.wrl",
+    "triangles": 2440
+  },
+  "QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-32-1EP_5x5mm_P0.5mm_EP3.45x3.45mm.wrl",
+    "triangles": 2402
+  },
+  "QFN-32-1EP_5x5mm_P0.5mm_EP3.7x3.7mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-32-1EP_5x5mm_P0.5mm_EP3.7x3.7mm.wrl",
+    "triangles": 2404
+  },
+  "QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-36-1EP_6x6mm_P0.5mm_EP3.7x3.7mm.wrl",
+    "triangles": 2674
+  },
+  "QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-40-1EP_5x5mm_P0.4mm_EP3.6x3.6mm.wrl",
+    "triangles": 2946
+  },
+  "QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-40-1EP_6x6mm_P0.5mm_EP4.6x4.6mm.wrl",
+    "triangles": 2450
+  },
+  "QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-48-1EP_7x7mm_P0.5mm_EP5.15x5.15mm.wrl",
+    "triangles": 3490
+  },
+  "QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm.wrl",
+    "triangles": 1756
+  },
+  "QFN-56-1EP_7x7mm_P0.4mm_EP4x4mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-56-1EP_7x7mm_P0.4mm_EP4x4mm.wrl",
+    "triangles": 3020
+  },
+  "QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-56-1EP_7x7mm_P0.4mm_EP5.6x5.6mm.wrl",
+    "triangles": 4034
+  },
+  "QFN-64-1EP_8x8mm_P0.4mm_EP6.5x6.5mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-64-1EP_8x8mm_P0.4mm_EP6.5x6.5mm.wrl",
+    "triangles": 4814
+  },
+  "QFN-64-1EP_9x9mm_P0.5mm_EP4.1x4.1mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-64-1EP_9x9mm_P0.5mm_EP4.1x4.1mm.wrl",
+    "triangles": 1888
+  },
+  "QFN-68-1EP_8x8mm_P0.4mm_EP5.2x5.2mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-68-1EP_8x8mm_P0.4mm_EP5.2x5.2mm.wrl",
+    "triangles": 4934
+  },
+  "QFN-76-1EP_9x9mm_P0.4mm_EP3.8x3.8mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-76-1EP_9x9mm_P0.4mm_EP3.8x3.8mm.wrl",
+    "triangles": 5478
+  },
+  "QFN-76-1EP_9x9mm_P0.4mm_EP5.81x6.31mm": {
+    "source": "Package_DFN_QFN.3dshapes/QFN-76-1EP_9x9mm_P0.4mm_EP5.81x6.31mm.wrl",
+    "triangles": 4060
+  },
+  "Qorvo_TQFN66-48-1EP_6x6mm_P0.4mm_EP4.2x4.2mm": {
+    "source": "Package_DFN_QFN.3dshapes/Qorvo_TQFN66-48-1EP_6x6mm_P0.4mm_EP4.2x4.2mm.wrl",
+    "triangles": 3016
+  },
+  "R_Array_SIP10": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP10.wrl",
+    "triangles": 1380
+  },
+  "R_Array_SIP11": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP11.wrl",
+    "triangles": 1412
+  },
+  "R_Array_SIP12": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP12.wrl",
+    "triangles": 1444
+  },
+  "R_Array_SIP13": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP13.wrl",
+    "triangles": 1476
+  },
+  "R_Array_SIP14": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP14.wrl",
+    "triangles": 1508
+  },
+  "R_Array_SIP4": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP4.wrl",
+    "triangles": 1476
+  },
+  "R_Array_SIP5": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP5.wrl",
+    "triangles": 1508
+  },
+  "R_Array_SIP6": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP6.wrl",
+    "triangles": 1252
+  },
+  "R_Array_SIP7": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP7.wrl",
+    "triangles": 1284
+  },
+  "R_Array_SIP8": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP8.wrl",
+    "triangles": 1316
+  },
+  "R_Array_SIP9": {
+    "source": "Resistor_THT.3dshapes/R_Array_SIP9.wrl",
+    "triangles": 1348
+  },
+  "SC-74-6_1.55x2.9mm_P0.95mm": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SC-74-6_1.55x2.9mm_P0.95mm.wrl",
+    "triangles": 692
+  },
+  "SC-74A-5_1.55x2.9mm_P0.95mm": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SC-74A-5_1.55x2.9mm_P0.95mm.wrl",
+    "triangles": 588
+  },
+  "SLA704XM": {
+    "source": "Package_SIP.3dshapes/SLA704XM.wrl",
+    "triangles": 4094
+  },
+  "SO-16_3.9x9.9mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/SO-16_3.9x9.9mm_P1.27mm.wrl",
+    "triangles": 2992
+  },
+  "SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm": {
+    "source": "Package_SO.3dshapes/SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm.wrl",
+    "triangles": 1212
+  },
+  "SOIC-8_5.3x5.3mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/SOIC-8_5.3x5.3mm_P1.27mm.wrl",
+    "triangles": 1096
+  },
+  "SOIC-8_5.3x6.2mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/SOIC-8_5.3x6.2mm_P1.27mm.wrl",
+    "triangles": 968
+  },
+  "SOP-28_8.4x18.16mm_P1.27mm": {
+    "source": "Package_SO.3dshapes/SOP-28_8.4x18.16mm_P1.27mm.wrl",
+    "triangles": 4024
+  },
+  "SOT-23-3": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SOT-23-3.wrl",
+    "triangles": 428
+  },
+  "SOT-583-8": {
+    "source": "Package_TO_SOT_SMD.3dshapes/SOT-583-8.wrl",
+    "triangles": 228
+  },
+  "SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm": {
+    "source": "Package_SO.3dshapes/SSOP-10-1EP_3.9x4.9mm_P1mm_EP2.1x3.3mm.wrl",
+    "triangles": 1196
+  },
+  "SSOP-48_7.5x15.9mm_P0.635mm": {
+    "source": "Package_SO.3dshapes/SSOP-48_7.5x15.9mm_P0.635mm.wrl",
+    "triangles": 5976
+  },
+  "ST-SiP-LGA-86-11x7.3mm": {
+    "source": "RF_Module.3dshapes/ST-SiP-LGA-86-11x7.3mm.wrl",
+    "triangles": 1196
+  },
+  "STK672-040-E": {
+    "source": "Package_SIP.3dshapes/STK672-040-E.wrl",
+    "triangles": 3772
+  },
+  "STK672-080-E": {
+    "source": "Package_SIP.3dshapes/STK672-080-E.wrl",
+    "triangles": 3012
+  },
+  "ST_D_SMC": {
+    "source": "Diode_SMD.3dshapes/D_SMC.wrl",
+    "triangles": 212
+  },
+  "TO-247-5_Vertical": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-247-5_Vertical.wrl",
+    "triangles": 932
+  },
+  "TO-252-2": {
+    "source": "Package_TO_SOT_SMD.3dshapes/TO-252-2.wrl",
+    "triangles": 596
+  },
+  "TO-252-4": {
+    "source": "Package_TO_SOT_SMD.3dshapes/TO-252-4.wrl",
+    "triangles": 924
+  },
+  "TO-263-2": {
+    "source": "Package_TO_SOT_SMD.3dshapes/TO-263-2.wrl",
+    "triangles": 784
+  },
+  "TO-263-4": {
+    "source": "Package_TO_SOT_SMD.3dshapes/TO-263-4.wrl",
+    "triangles": 1160
+  },
+  "TO-263-5_TabPin6": {
+    "source": "Package_TO_SOT_SMD.3dshapes/TO-263-5_TabPin6.wrl",
+    "triangles": 1320
+  },
+  "TO-263-7_TabPin8": {
+    "source": "Package_TO_SOT_SMD.3dshapes/TO-263-7_TabPin8.wrl",
+    "triangles": 1696
+  },
+  "TO-277A": {
+    "source": "Package_TO_SOT_SMD.3dshapes/TO-277A.wrl",
+    "triangles": 132
+  },
+  "TO-277B": {
+    "source": "Package_TO_SOT_SMD.3dshapes/TO-277B.wrl",
+    "triangles": 116
+  },
+  "TO-92": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-92.wrl",
+    "triangles": 232
+  },
+  "TO-92_Inline_Wide": {
+    "source": "Package_TO_SOT_THT.3dshapes/TO-92_Inline_Wide.wrl",
+    "triangles": 248
+  },
+  "TQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/TQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm.wrl",
+    "triangles": 538
+  },
+  "TQFN-20-1EP_5x5mm_P0.65mm_EP3.1x3.1mm": {
+    "source": "Package_DFN_QFN.3dshapes/TQFN-20-1EP_5x5mm_P0.65mm_EP3.1x3.1mm.wrl",
+    "triangles": 1598
+  },
+  "TQFN-48-1EP_7x7mm_P0.5mm_EP5.1x5.1mm": {
+    "source": "Package_DFN_QFN.3dshapes/TQFN-48-1EP_7x7mm_P0.5mm_EP5.1x5.1mm.wrl",
+    "triangles": 3492
+  },
+  "TQFP-100-1EP_14x14mm_P0.5mm_EP5x5mm": {
+    "source": "Package_QFP.3dshapes/TQFP-100-1EP_14x14mm_P0.5mm_EP5x5mm.wrl",
+    "triangles": 12748
+  },
+  "TQFP-48-1EP_7x7mm_P0.5mm_EP3.5x3.5mm": {
+    "source": "Package_QFP.3dshapes/TQFP-48-1EP_7x7mm_P0.5mm_EP3.5x3.5mm.wrl",
+    "triangles": 5796
+  },
+  "TQFP-48-1EP_7x7mm_P0.5mm_EP5x5mm": {
+    "source": "Package_QFP.3dshapes/TQFP-48-1EP_7x7mm_P0.5mm_EP5x5mm.wrl",
+    "triangles": 5220
+  },
+  "TQFP-52-1EP_10x10mm_P0.65mm_EP6.5x6.5mm": {
+    "source": "Package_QFP.3dshapes/TQFP-52-1EP_10x10mm_P0.65mm_EP6.5x6.5mm.wrl",
+    "triangles": 5636
+  },
+  "TQFP-80_12x12mm_P0.5mm": {
+    "source": "Package_QFP.3dshapes/TQFP-80_12x12mm_P0.5mm.wrl",
+    "triangles": 10616
+  },
+  "TSOP-I-32_18.4x8mm_P0.5mm": {
+    "source": "Package_SO.3dshapes/TSOP-I-32_18.4x8mm_P0.5mm.wrl",
+    "triangles": 3544
+  },
+  "TSSOP-44_4.4x11.2mm_P0.5mm": {
+    "source": "Package_SO.3dshapes/TSSOP-44_4.4x11.2mm_P0.5mm.wrl",
+    "triangles": 5092
+  },
+  "TSSOP-48_4.4x9.7mm_P0.4mm": {
+    "source": "Package_SO.3dshapes/TSSOP-48_4.4x9.7mm_P0.4mm.wrl",
+    "triangles": 5136
+  },
+  "TSSOP-56_6.1x14mm_P0.5mm": {
+    "source": "Package_SO.3dshapes/TSSOP-56_6.1x14mm_P0.5mm.wrl",
+    "triangles": 6436
+  },
+  "Texas_PWP0020A": {
+    "source": "Package_SO.3dshapes/Texas_PWP0020A.wrl",
+    "triangles": 2296
+  },
+  "Texas_R-PUSON-N14": {
+    "source": "Package_SON.3dshapes/Texas_R-PUSON-N14.wrl",
+    "triangles": 920
+  },
+  "Texas_R-PWSON-N12_EP0.4x2mm": {
+    "source": "Package_SON.3dshapes/Texas_R-PWSON-N12_EP0.4x2mm.wrl",
+    "triangles": 420
+  },
+  "Texas_RGE0024C_VQFN-24-1EP_4x4mm_P0.5mm_EP2.1x2.1mm": {
+    "source": "Package_DFN_QFN.3dshapes/Texas_RGE0024C_VQFN-24-1EP_4x4mm_P0.5mm_EP2.1x2.1mm.wrl",
+    "triangles": 788
+  },
+  "Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": {
+    "source": "Package_DFN_QFN.3dshapes/Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.wrl",
+    "triangles": 788
+  },
+  "Texas_RGP0020H_VQFN-20-1EP_4x4mm_P0.5mm_EP2.4x2.4mm": {
+    "source": "Package_DFN_QFN.3dshapes/Texas_RGP0020H_VQFN-20-1EP_4x4mm_P0.5mm_EP2.4x2.4mm.wrl",
+    "triangles": 676
+  },
+  "Texas_RGY_R-PVQFN-N20_EP2.05x3.05mm": {
+    "source": "Package_DFN_QFN.3dshapes/Texas_RGY_R-PVQFN-N20_EP2.05x3.05mm.wrl",
+    "triangles": 656
+  },
+  "Texas_RSA_VQFN-16-1EP_4x4mm_P0.65mm_EP2.7x2.7mm": {
+    "source": "Package_DFN_QFN.3dshapes/Texas_RSA_VQFN-16-1EP_4x4mm_P0.65mm_EP2.7x2.7mm.wrl",
+    "triangles": 564
+  },
+  "Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm": {
+    "source": "Package_DFN_QFN.3dshapes/Texas_RTW_WQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm.wrl",
+    "triangles": 1768
+  },
+  "Texas_RVE0028A_VQFN-28-1EP_3.5x4.5mm_P0.4mm_EP2.1x3.1mm": {
+    "source": "Package_DFN_QFN.3dshapes/Texas_RVE0028A_VQFN-28-1EP_3.5x4.5mm_P0.4mm_EP2.1x3.1mm.wrl",
+    "triangles": 864
+  },
+  "Texas_S-PVQFN-N14": {
+    "source": "Package_DFN_QFN.3dshapes/Texas_S-PVQFN-N14.wrl",
+    "triangles": 1214
+  },
+  "UDFN-10_1.35x2.6mm_P0.5mm": {
+    "source": "Package_DFN_QFN.3dshapes/UDFN-10_1.35x2.6mm_P0.5mm.wrl",
+    "triangles": 860
+  },
+  "UDFN-9_1.0x3.8mm_P0.5mm": {
+    "source": "Package_DFN_QFN.3dshapes/UDFN-9_1.0x3.8mm_P0.5mm.wrl",
+    "triangles": 652
+  },
+  "UQFN-10_1.4x1.8mm_P0.4mm": {
+    "source": "Package_DFN_QFN.3dshapes/UQFN-10_1.4x1.8mm_P0.4mm.wrl",
+    "triangles": 886
+  },
+  "UQFN-20-1EP_4x4mm_P0.5mm_EP2.8x2.8mm": {
+    "source": "Package_DFN_QFN.3dshapes/UQFN-20-1EP_4x4mm_P0.5mm_EP2.8x2.8mm.wrl",
+    "triangles": 1586
+  },
+  "UQFN-28-1EP_4x4mm_P0.4mm_EP2.35x2.35mm": {
+    "source": "Package_DFN_QFN.3dshapes/UQFN-28-1EP_4x4mm_P0.4mm_EP2.35x2.35mm.wrl",
+    "triangles": 2130
+  },
+  "VSON-10-1EP_3x3mm_P0.5mm_EP1.2x2mm": {
+    "source": "Package_SON.3dshapes/VSON-10-1EP_3x3mm_P0.5mm_EP1.2x2mm.wrl",
+    "triangles": 880
+  },
+  "VSSOP-8_3x3mm_P0.65mm": {
+    "source": "Package_SO.3dshapes/VSSOP-8_3x3mm_P0.65mm.wrl",
+    "triangles": 1016
+  },
+  "W-PDFN-8-1EP_6x5mm_P1.27mm_EP3x3mm": {
+    "source": "Package_DFN_QFN.3dshapes/W-PDFN-8-1EP_6x5mm_P1.27mm_EP3x3mm.wrl",
+    "triangles": 716
+  },
+  "WDFN-8-1EP_4x3mm_P0.65mm_EP2.4x1.8mm": {
+    "source": "Package_DFN_QFN.3dshapes/WDFN-8-1EP_4x3mm_P0.65mm_EP2.4x1.8mm.wrl",
+    "triangles": 340
+  },
+  "WQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm": {
+    "source": "Package_DFN_QFN.3dshapes/WQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm.wrl",
+    "triangles": 532
+  },
+  "WQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x2.9mm": {
+    "source": "Package_DFN_QFN.3dshapes/WQFN-20-1EP_2.5x4.5mm_P0.5mm_EP1x2.9mm.wrl",
+    "triangles": 1670
+  },
+  "WQFN-38-1EP_5x7mm_P0.5mm_EP3.15x5.15mm": {
+    "source": "Package_DFN_QFN.3dshapes/WQFN-38-1EP_5x7mm_P0.5mm_EP3.15x5.15mm.wrl",
+    "triangles": 2810
+  },
+  "WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm": {
+    "source": "Package_SON.3dshapes/WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm.wrl",
+    "triangles": 596
+  },
+  "WSON-14-1EP_4.0x4.0mm_P0.5mm_EP2.6x2.6mm": {
+    "source": "Package_SON.3dshapes/WSON-14-1EP_4.0x4.0mm_P0.5mm_EP2.6x2.6mm.wrl",
+    "triangles": 498
+  },
+  "WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm": {
+    "source": "Package_SON.3dshapes/WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm.wrl",
+    "triangles": 304
+  },
+  "WSON-8-1EP_3x3mm_P0.5mm_EP1.6x2.0mm": {
+    "source": "Package_SON.3dshapes/WSON-8-1EP_3x3mm_P0.5mm_EP1.6x2.0mm.wrl",
+    "triangles": 352
+  },
+  "WSON-8-1EP_6x5mm_P1.27mm_EP3.4x4.3mm": {
+    "source": "Package_SON.3dshapes/WSON-8-1EP_6x5mm_P1.27mm_EP3.4x4.3mm.wrl",
+    "triangles": 908
+  },
+  "Winbond_USON-8-1EP_3x2mm_P0.5mm_EP0.2x1.6mm": {
+    "source": "Package_SON.3dshapes/Winbond_USON-8-1EP_3x2mm_P0.5mm_EP0.2x1.6mm.wrl",
+    "triangles": 364
+  },
+  "ublox_SARA_LGA-96": {
+    "source": "RF_GSM.3dshapes/ublox_SARA_LGA-96.wrl",
+    "triangles": 1844
+  }
+}

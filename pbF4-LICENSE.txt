@@ -1,0 +1,160 @@
+{
+  "name": "stm32f4-emu",
+  "version": "1.7.0",
+  "description": "STM32F407 emulator: Rust CPU + peripheral model (WASM). Runs real Cortex-M4 firmware in Node or the browser.",
+  "type": "module",
+  "main": "index.mjs",
+  "bin": {
+    "stm32f4-emu": "cli.mjs",
+    "stm32f4-mcp": "mcp/server.mjs",
+    "stm32f4-bridge": "site/ws-bridge.mjs"
+  },
+  "types": "index.d.ts",
+  "exports": {
+    ".": "./index.mjs",
+    "./components": "./site/components.js",
+    "./emulator": "./site/emulator.js",
+    "./netsim": "./site/netsim.js",
+    "./firmwares": "./site/firmware.js",
+    "./loaders": "./site/loaders.js",
+    "./stm32f4": "./site/stm32f4.js",
+    "./vendor": "./site/vendor/stm32_periph_wasm.js",
+    "./remote": "./site/remote-emu.js",
+    "./ws-bridge": "./site/ws-bridge.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "cli.mjs",
+    "README.md",
+    "LICENSE",
+    "site/emulator.js",
+    "site/emulator.d.ts",
+    "site/stm32f4.js",
+    "site/boards.js",
+    "site/components.js",
+    "site/netsim.js",
+    "site/firmware.js",
+    "site/loaders.js",
+    "site/remote-emu.js",
+    "site/ws-bridge.mjs",
+    "site/test_npm_demo.mjs",
+    "site/app.js",
+    "site/index.html",
+    "site/console.html",
+    "site/vendor/",
+    "mcp/server.mjs",
+    "tools/make_firmware.mjs"
+  ],
+  "keywords": [
+    "stm32",
+    "stm32f407",
+    "emulator",
+    "arm",
+    "cortex-m4",
+    "wasm",
+    "embedded",
+    "firmware"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/danish9661/STM32F4-emulator.git"
+  },
+  "homepage": "https://danish9661.github.io/STM32F4-emulator/",
+  "bugs": {
+    "url": "https://github.com/danish9661/STM32F4-emulator/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node site/test_stm32f4_api.mjs && node site/test_stm32f4_periph.mjs && node site/test_ws_bridge.mjs && node site/test_flow.mjs && node site/test_eth_mock_model.mjs && node site/test_eth_mock_consumer.mjs && node site/test_periph_mock_consumer.mjs && node site/test_blinky.mjs && node site/test_blinky_f401.mjs && node site/test_blinky_f411.mjs && node site/test_blinky_f407g.mjs && node site/test_blinky_nucleo_f401.mjs && node site/test_blinky_nucleo_f411.mjs && node site/test_blinky_f429.mjs && node site/test_blinky_f407ve.mjs && node site/test_rx_interrupt.mjs && node site/test_uart_echo.mjs && node site/test_component_led.mjs && node site/test_component_button.mjs && node site/test_component_pwm.mjs && node site/test_component_servo.mjs && node site/test_components_subs.mjs && node site/test_component_i2cregfile.mjs && node site/test_component_adc.mjs && node site/test_multi_instance.mjs && node site/test_fsmc_dcmi.mjs && node site/test_fsmc.mjs && node site/test_dcmi.mjs && node site/probe_freertos.mjs   && node site/test_candemo.mjs && node site/test_lowpower.mjs   && node site/test_edge_cases.mjs && node site/test_can_inject.mjs   && node site/test_watchdog.mjs   && node site/test_wwdg.mjs   && node site/test_wwdg_window.mjs && node site/test_tim_capture.mjs && node site/test_qspi.mjs && node site/test_eth_irq.mjs && node site/test_fpu.mjs && node site/test_fpu_irq.mjs && node site/test_mpu.mjs && node site/test_usb.mjs && node site/test_arduino_boards.mjs && node site/test_exti.mjs && node site/test_flash.mjs && node site/test_spi_flash.mjs && node site/test_board_matrix.mjs && node site/test_qspi_cdp.mjs && node site/test_browser.mjs && node site/test_npm_demo.mjs",
+    "test:unit": "node site/test_stm32f4_api.mjs && node site/test_stm32f4_periph.mjs && node site/test_ws_bridge.mjs && node site/test_flow.mjs && node site/test_blinky.mjs && node site/test_blinky_f401.mjs && node site/test_blinky_f411.mjs && node site/test_blinky_f407g.mjs && node site/test_blinky_nucleo_f401.mjs && node site/test_blinky_nucleo_f411.mjs && node site/test_blinky_f429.mjs && node site/test_blinky_f407ve.mjs && node site/test_rx_interrupt.mjs && node site/test_component_led.mjs && node site/test_component_button.mjs && node site/test_component_pwm.mjs && node site/test_component_servo.mjs && node site/test_components_subs.mjs && node site/test_component_i2cregfile.mjs && node site/test_component_adc.mjs && node site/test_multi_instance.mjs && node site/test_fsmc_dcmi.mjs && node site/test_fsmc.mjs && node site/test_dcmi.mjs && node site/probe_freertos.mjs   && node site/test_candemo.mjs && node site/test_lowpower.mjs   && node site/test_edge_cases.mjs && node site/test_can_inject.mjs   && node site/test_watchdog.mjs   && node site/test_wwdg.mjs   && node site/test_wwdg_window.mjs && node site/test_tim_capture.mjs && node site/test_qspi.mjs && node site/test_eth_irq.mjs",
+    "test:bridge": "node site/test_ws_bridge.mjs",
+    "test:bridge:browser": "node site/test_bridge_cdp.mjs",
+    "test:flow": "node site/test_flow.mjs",
+    "test:blinky": "node site/test_blinky.mjs",
+    "test:rx": "node site/test_rx_interrupt.mjs",
+    "test:multi": "node site/test_multi_instance.mjs",
+    "test:can": "node site/test_candemo.mjs",
+    "test:caninject": "node site/test_can_inject.mjs",
+    "test:watchdog": "node site/test_watchdog.mjs",
+    "test:wwdg": "node site/test_wwdg.mjs",
+    "test:wwdgwin": "node site/test_wwdg_window.mjs",
+    "test:timcap": "node site/test_tim_capture.mjs",
+    "test:lowpower": "node site/test_lowpower.mjs",
+    "test:standby": "node site/test_standby.mjs",
+    "test:qspi": "node site/test_qspi.mjs",
+    "test:eth:mock": "node site/test_eth_mock_model.mjs && node site/test_eth_mock_consumer.mjs && node site/test_periph_mock_consumer.mjs",
+    "test:fpu": "node site/test_fpu.mjs",
+    "test:fpuirq": "node site/test_fpu_irq.mjs",
+    "test:mpu": "node site/test_mpu.mjs",
+    "test:qspi:browser": "node site/test_qspi_cdp.mjs",
+    "test:browser": "node site/test_browser.mjs",
+    "test:demo": "node site/test_npm_demo.mjs",
+    "test:edge": "node site/test_edge_cases.mjs",
+    "test:ethirq": "node site/test_eth_irq.mjs",
+    "test:fsmc": "node site/test_fsmc.mjs && node site/test_dcmi.mjs && node site/test_fsmc_dcmi.mjs",
+    "test:components": "node site/test_component_led.mjs && node site/test_component_button.mjs && node site/test_component_pwm.mjs && node site/test_component_servo.mjs && node site/test_component_i2cregfile.mjs && node site/test_component_adc.mjs && node site/test_components_subs.mjs",
+    "test:mcp": "node mcp/test_mcp.mjs",
+    "mcp": "node mcp/server.mjs",
+    "bridge": "node site/ws-bridge.mjs",
+    "firmwares": "node tools/make_firmware.mjs",
+    "serve": "python3 -m http.server 8123 --directory site",
+    "prepack": "node tools/make_firmware.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint site mcp tools index.mjs cli.mjs",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "build:wasm": "wasm-pack build stm32-periph-wasm --target web --out-dir ../site/vendor && rm -f site/vendor/.gitignore && git checkout -- site/vendor/stm32f407.svd site/vendor/stm32f401.svd site/vendor/stm32f411.svd site/vendor/stm32f429.svd 2>/dev/null || true; command -v wasm-opt >/dev/null 2>&1 && wasm-opt -O3 site/vendor/stm32_periph_wasm_bg.wasm -o site/vendor/stm32_periph_wasm_bg.wasm || echo 'wasm-opt not found, skipping'",
+    "build:wasm:node": "wasm-pack build stm32-periph-wasm --target nodejs --out-dir pkg",
+    "build:wasm:opt": "wasm-opt -O3 site/vendor/stm32_periph_wasm_bg.wasm -o site/vendor/stm32_periph_wasm_bg.wasm",
+    "test:wasm": "node site/test_wasm_cpu.mjs && node site/test_flow_wasm.mjs && node site/test_audio_wasm.mjs && node site/test_wasm_multi.mjs && node site/test_lowpower_wasm.mjs && node site/probe_freertos.mjs && node site/test_doom_wasm.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.21.3"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^3.25 || ^4.0"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "playwright": "^1.62.1",
+    "zod": "^3.25 || ^4.0",
+    "typescript": "^5.6.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0"
+  }
+}
+
+MIT License
+
+Copyright (c) 2026 Danish (danish9661)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

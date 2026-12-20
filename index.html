@@ -2985,7 +2985,7 @@ body.night #viewer aside h3 {
           Разместить на листе
         </button>
       </div>
-      <small>Типовые значения пассивных компонентов не являются артикулами производителя. Для точных корпусов сверяйте документацию.
+      <small>Выберите тип корпуса. Номинал задаётся после размещения в свойствах детали. Сверяйте корпус и выводы по документации производителя.
         Названия, распиновки и геометрия адаптированы из
         <a href="https://github.com/KiCad/kicad-symbols" target="_blank">
           KiCad Symbols
@@ -3801,44 +3801,31 @@ for (const [size, len, width, pitch, land] of [
     };
   }
 }
-// Generic, distinct electrical configurations. These are deliberately not
-// presented as manufacturer part numbers.
-const E96 = [100,102,105,107,110,113,115,118,121,124,127,130,133,137,140,143,147,150,154,158,162,165,169,174,178,182,187,191,196,200,205,210,215,221,226,232,237,243,249,255,261,267,274,280,287,294,301,309,316,324,332,340,348,357,365,374,383,392,402,412,422,432,442,453,464,475,487,499,511,523,536,549,562,576,590,604,619,634,649,665,681,698,715,732,750,768,787,806,825,845,866,887,909,931,953,976];
-const E24 = [10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91];
-function electricalValue(v, unit) {
-  const scales = unit === "Ом"
-    ? [[1e6,"МОм"],[1e3,"кОм"],[1,"Ом"]]
-    : [[1e6,"мкФ"],[1e3,"нФ"],[1,"пФ"]];
-  const [factor, suffix] = scales.find(([factor]) => v >= factor) || scales.at(-1);
-  return Number((v / factor).toPrecision(3)).toString().replace(".", ",") + " " + suffix;
+// Keep old 0.29 projects readable without putting every value into the catalog.
+function passiveSpec(a) {
+  if (passiveTypes[a.variant]) return passiveTypes[a.variant];
+  if (!a.footprint || !/^[RC](?:0402|0603|0805|1206|1210|2512|125|250|500|1000)_\d+e-?\d+_/.test(a.variant || "")) return null;
+  const pads = a.footprint.pads;
+  if (pads?.length !== 2) return null;
+  return {name: a.footprint.name, smd: !pads[0][4], pitch: a.p,
+    width: pads[0][3], len: Math.max(0.5, (a.footprint.box[3] - a.footprint.box[1]) - pads[0][3]),
+    r: a.r, value: a.v};
 }
-for (const size of ["0402","0603","0805","1206","1210","2512","125","250","500","1000"]) {
-  const base = passiveTypes["R" + size];
-  for (let decade = -2; decade < 6; decade++)
-    for (const mantissa of E96) {
-      const ohms = mantissa * 10 ** decade;
-      const value = electricalValue(ohms, "Ом");
-      for (const tolerance of ["0,1","0,5","1","5"]) {
-        const key = "R" + size + "_" + mantissa + "e" + decade + "_" + tolerance.replace(",", "");
-        passiveTypes[key] = {...base, value, title: "Резистор " + (base.smd ? "SMD " : "выводной ") + size + " · " + value + " · ±" + tolerance + "%", generic: true};
-      }
-    }
-}
-for (const size of ["0402","0603","0805","1206","1210","2512"]) {
-  const base = passiveTypes["C" + size];
-  for (let decade = 0; decade < 6; decade++)
-    for (const mantissa of E24) {
-      const pf = mantissa * 10 ** decade;
-      const value = electricalValue(pf, "пФ");
-      for (const dielectric of ["X7R","C0G"]) {
-        if (dielectric === "C0G" && pf > 1e5) continue;
-        for (const voltage of [6.3,10,16,25,50]) {
-          const key = "C" + size + "_" + mantissa + "e" + decade + "_" + dielectric + "_" + String(voltage).replace(".", "");
-          passiveTypes[key] = {...base, value, title: "Конденсатор SMD " + size + " · " + value + " · " + dielectric + " · " + voltage + " В", generic: true};
-        }
-      }
-    }
-}
+for (const [size, len, width, pitch, land] of [
+  ["0402", 1, 0.5, 1.05, 0.55], ["0603", 1.6, 0.8, 1.65, 0.85],
+  ["0805", 2, 1.25, 2, 0.95], ["1206", 3.2, 1.6, 3, 1.15],
+  ["1210", 3.2, 2.5, 3.1, 1.25], ["2520", 6.3, 5, 5.9, 1.6],
+]) passiveTypes["L" + size] = {
+  title: "Катушка индуктивности SMD " + size,
+  name: "L_" + size + "_" + len + "×" + width + "mm",
+  smd: true, len, width, pitch, land, value: size === "0402" ? "1 мкГн" : "10 мкГн",
+};
+Object.assign(passiveTypes, {
+  Laxial: {title:"Катушка индуктивности выводная, осевая",name:"Axial L 7×2.8 P10.16",pitch:10.16,len:7,r:1.4,value:"100 мкГн"},
+  Lradial: {title:"Катушка индуктивности выводная, радиальная",name:"Radial L D6 P5",pitch:5,len:6,r:3,value:"1 мГн"},
+  Lair: {title:"Катушка индуктивности без сердечника, выводная",name:"Air coil D5 P10.16",pitch:10.16,len:6,r:2.5,value:"1 мкГн"},
+  Ltoroid: {title:"Дроссель на тороидальном сердечнике, выводной",name:"Toroidal L D8 P5",pitch:5,len:8,r:4,value:"100 мкГн"},
+});
 function transistorFamily(k) {
   if (!DB[k]?.[0].startsWith("Transistor")) return "";
   if (
@@ -3893,7 +3880,7 @@ function examplePart(k) {
       ? DB[k][2].length
       : type === "XP"
         ? 4
-        : ["R", "C"].includes(type)
+        : ["R", "C", "L"].includes(type)
           ? 2
           : 1;
   const a = {
@@ -3905,11 +3892,11 @@ function examplePart(k) {
     y: 0,
     u: 0,
     b: 0,
-    p: type === "R" ? 7.62 : type === "C" ? 5 : 2.54,
+    p: type === "R" ? 7.62 : type === "C" ? 5 : type === "L" ? 5 : 2.54,
     r: 1.8,
     hole: 1,
     dir: 1,
-    v: ic ? k : type === "R" ? "1 кОм" : type === "C" ? "100 нФ" : basics[k],
+    v: ic ? k : type === "R" ? "1 кОм" : type === "C" ? "100 нФ" : type === "L" ? "10 мкГн" : basics[k],
   };
   if (passiveTypes[k]) applyPassive(a, k);
   return a;
@@ -3991,12 +3978,57 @@ function axialBody(a, parent) {
     ).name = "band:" + color;
   }
 }
+function inductorBody(a, parent, spec) {
+  const x = a.x, y = -a.y - a.p / 2, tin = 0xc6ced4;
+  if (spec.smd) {
+    const h = Math.max(0.55, Math.min(1.7, spec.width * .42));
+    moulding(parent, x, y, .06, spec.width, spec.len * .74, h, a.bodyColor || 0x343b40);
+    for (const sign of [-1, 1])
+      moulding(parent, x, y + sign * spec.len * .40, .02, spec.width, spec.len * .2, h + .04, tin, true);
+  } else {
+    for (const sign of [-1, 1]) tube(parent, x, y + sign * a.p / 2, -.55, .22, 4.2, tin, true);
+    const radius = Math.max(1.3, spec.r || 1.4);
+    if (a.variant === "Lair") {
+      const points = Array.from({length: 129}, (_, i) => {
+        const t = i / 128, angle = 2 * Math.PI * 8 * t;
+        return new THREE.Vector3(x + Math.cos(angle) * radius * .62,
+          y + (t - .5) * spec.len * .8, 2.2 + Math.sin(angle) * radius * .62);
+      });
+      solid(parent, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 256, .19, 8),
+        0xb47c42, 0, 0, 0, true);
+    } else if (a.variant === "Ltoroid") {
+      solid(parent, new THREE.TorusGeometry(radius * .72, .57, 14, 48), 0x424542, x, y, radius + .8);
+      for (let i = 0; i < 18; i++) {
+        const phi = 2 * Math.PI * i / 18, major = radius * .72;
+        const points = Array.from({length: 17}, (_, j) => {
+          const theta = 2 * Math.PI * j / 16, r = major + .63 * Math.cos(theta);
+          return new THREE.Vector3(x + r * Math.cos(phi), y + r * Math.sin(phi),
+            radius + .8 + .63 * Math.sin(theta));
+        });
+        solid(parent, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, .075, 6),
+          0xb5783e, 0, 0, 0, true);
+      }
+      for (const sign of [-1, 1]) {
+        const from = new THREE.Vector3(x, y + sign * a.p / 2, 1.5);
+        const to = new THREE.Vector3(x + sign * radius * .65, y, radius + .8);
+        solid(parent, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([from,
+          new THREE.Vector3(from.x, from.y, radius + .2), to]), 24, .12, 8),
+          0xb5783e, 0, 0, 0, true);
+      }
+    } else {
+      moulding(parent, x, y, 1.25, radius * 2, spec.len, radius * 2, a.bodyColor || 0x344a43);
+      for (let i = -4; i <= 4; i++) block(parent, x, y + i * spec.len / 11, radius * 2.15,
+        radius * 1.9, .16, .08, 0xa56432);
+    }
+  }
+}
 function passiveBody(a, parent) {
-  const spec = passiveTypes[a.variant],
+  const spec = passiveSpec(a),
     { width, len, pitch: p } = spec,
     x = a.x,
     y = -a.y - p / 2,
     tin = 0xc6ced4;
+  if (a.type === "L") return inductorBody(a, parent, spec);
   if (spec.smd) {
     const h = Math.min(0.8, width * 0.53),
       q = len * 0.18;
@@ -4140,7 +4172,7 @@ function lib() {
     symbolIcon("R") +
     "Резистор</button><button onclick=\"tool('C')\">" +
     symbolIcon("C") +
-    "Конденсатор</button><button onclick=\"tool('XP')\">" +
+    "Конденсатор</button><button onclick=\"tool('R');pendingVariant='R0805'\">Резистор SMD</button><button onclick=\"tool('L');pendingVariant='L0805'\">Катушка SMD</button><button onclick=\"tool('XP')\">" +
     symbolIcon("XP") +
     "Вилка</button><button onclick=\"tool('X')\">" +
     symbolIcon("X") +
@@ -4277,6 +4309,7 @@ const typesRU = {
   MCU: "Микроконтроллер",
   R: "Резистор постоянный",
   C: "Конденсатор постоянной ёмкости",
+  L: "Катушка индуктивности",
   XP: "Соединитель штепсельный (вилка)",
   X: "Контактная площадка",
   P: "Питание и сигнальные метки",
@@ -4290,6 +4323,7 @@ Object.assign(typesRU, {
   Valve: "Электронная лампа",
 });
 const aliasesRU = {
+  L: "индуктивность катушка дроссель",
   Transistor_BJT: "транзисторы биполярные BJT",
   Transistor_FET: "транзисторы полевые MOSFET мосфет",
   Diode: "диоды",
@@ -4350,7 +4384,7 @@ const entries = [...new Set([...models, ...Object.keys(basics)])].map((k) => {
     name,
     pkg:info?.[1]||passiveTypes[k]?.name||"",
     search: clean(
-      [k, name, passiveTypes[k]?.name, transistorFamily(k), modelAliases[k], typesRU[cat], aliasesRU[cat], info?.[0], info?.[1]].join(" "),
+      [k, name, passiveTypes[k]?.name, passiveTypes[k]?.smd ? "плоский чип SMD" : "", transistorFamily(k), modelAliases[k], typesRU[cat], aliasesRU[cat], info?.[0], info?.[1]].join(" "),
     ),
   };
 });
@@ -4599,6 +4633,8 @@ function basicSymbol(type, x, y, len, col, board = false) {
           " 0H" +
           (m + 0.3) +
           'm0 -1.6v3.2"/>'
+      : type === "L"
+        ? '<path d="M0 0H1.5 M6.5 0H8 M1.5 0C1.5 -1.5 2.75 -1.5 2.75 0C2.75 -1.5 4 -1.5 4 0C4 -1.5 5.25 -1.5 5.25 0C5.25 -1.5 6.5 -1.5 6.5 0"/>'
         : type === "XP"
           ? '<path d="M0 0H-2.6l.65 -.45m-.65 .45l.65 .45"/>'
           : '<path d="M0 0H-1.6"/><circle cx="-2" cy="0" r=".4" fill="white"/>';
@@ -5442,7 +5478,7 @@ function rawPin(a, i, s = sch) {
   if (chip(a)) return chipPos(a, i, s);
   let x = s ? a.u : a.x,
     y = s ? a.b : a.y;
-  if (s && ["R", "C"].includes(a.type)) return [x + i * 8, y];
+  if (s && ["R", "C", "L"].includes(a.type)) return [x + i * 8, y];
   return [x, y + i * (s ? 2.5 : a.p)];
 }
 function end(key, s = sch) {
@@ -5714,7 +5750,7 @@ function addText(x, y) {
 function editCaption() {
   let a = find(sel);
   if (!a?.type) return msg("Выберите надпись или деталь");
-  const passive = ["R", "C"].includes(a.type);
+  const passive = ["R", "C", "L"].includes(a.type);
   let key = a.type === "TXT" || power(a) || passive ? "v" : "caption";
   nameForm(
     passive ? "Номинал " + a.id : "Текст · " + a.id,
@@ -5738,7 +5774,7 @@ function textFields(a, field) {
 }
 function itemButtons(a) {
   if (!a?.type) return "";
-  let title = ["R", "C"].includes(a.type)
+  let title = ["R", "C", "L"].includes(a.type)
     ? "Изменить номинал"
     : "Изменить текст";
   return (
@@ -6040,7 +6076,7 @@ function release(e) {
     <script>
 // The schematic and PCB may use different positions and rotations.
 const componentKinds = {
-  R: "Резистор", C: "Конденсатор", XP: "Разъём",
+  R: "Резистор", C: "Конденсатор", L: "Катушка индуктивности", XP: "Разъём",
   X: "Контактная площадка", DD: "Компонент из библиотеки", P: "Метка цепи",
 };
 const boardRuleSpec = {
@@ -6172,11 +6208,11 @@ function objectPropertyPanel(a) {
     xy("x","y") + rotationSelect(a.sheet?"sheetAngle":"angle","Поворот",angleOf(a,a.sheet)) +
     '<small>' + (a.sheet ? 'Только схема' : 'В Gerber передаётся форма букв, цвет выбирается у фабрики.') + '</small>';
   const type = a.type;
-  const valueTitle = {R:"Сопротивление",C:"Ёмкость",P:"Имя цепи"}[type] || "Значение / номинал";
+  const valueTitle = {R:"Сопротивление",C:"Ёмкость",L:"Индуктивность",P:"Имя цепи"}[type] || "Значение / номинал";
   let top = "<strong>" + esc(a.id) + " · " + esc(componentKinds[type] || type) + "</strong>" +
     propertyInput("id","Позиционное обозначение",a.id) +
     propertyInput("v",valueTitle,a.v,{placeholder:type === "R" ? "Например, 4,7 кОм" :
-        type === "C" ? "Например, 100 нФ" : ""});
+        type === "C" ? "Например, 100 нФ" : type === "L" ? "Например, 10 мкГн" : ""});
   if (!power(a))
     top += propertyInput("caption","Подпись на чертеже",a.caption || "",{optional:true,placeholder:a.id});
   const initial = sch ? "Схема" : "Плата";
@@ -6541,8 +6577,8 @@ function refresh() {
   if(a?.userSymbol)props.innerHTML+='<button onclick="partMaker()">Редактировать компонент</button>';
   if (a) props.innerHTML += itemButtons(a) +
     '<button onclick="removeItem()">Удалить объект</button>';
-  if (a && ["R", "C"].includes(a.type)) {
-    let units = a.type === "R" ? ["Ом", "кОм", "МОм"] : ["пФ", "нФ", "мкФ"];
+  if (a && ["R", "C", "L"].includes(a.type)) {
+    let units = a.type === "R" ? ["Ом", "кОм", "МОм"] : a.type === "L" ? ["нГн", "мкГн", "мГн"] : ["пФ", "нФ", "мкФ"];
     let values = units.flatMap((u) =>
       [1, 10, 100].flatMap((m) =>
         [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2].map(
@@ -7021,7 +7057,7 @@ function draw() {
       v+="</g>";
       continue;
     }
-    if (["R", "C"].includes(a.type)) {
+    if (["R", "C", "L"].includes(a.type)) {
       if(sch&&a.variant==="Cel")v+=txt(x+2,y-.8,"+",1);
       if (sch || visible[2])
         v += basicSymbol(a.type, x, y, sch ? 8 : yy - y, col, !sch);
@@ -7057,7 +7093,7 @@ function draw() {
           a.caption || a.id,
           1,
         ) +
-        (sch || ["R", "C"].includes(a.type)
+        (sch || ["R", "C", "L"].includes(a.type)
           ? txt((x + xx) / 2, yy + (a.type === "C" ? 2.95 : 2.2), a.v, 1)
           : "");
     for (let i = 0; i < a.n; i++) {
@@ -7249,11 +7285,11 @@ c.onpointerdown = (e) => {
       type: t,
       id: sel,
       n: t === "XP" ? 4 : t === "X" ? 1 : 2,
-      p: t === "R" ? 7.62 : t === "C" ? 5 : 2.54,
+      p: t === "R" ? 7.62 : t === "C" ? 5 : t === "L" ? 5 : 2.54,
       r: 1.8,
       hole: 1,
       dir: 1,
-      v: { R: "1 кОм", C: "100 нФ", XP: "Вилка", X: "Контакт" }[t],
+      v: { R: "1 кОм", C: "100 нФ", L: "10 мкГн", XP: "Вилка", X: "Контакт" }[t],
       x: sch ? 3 + count * 3 : x,
       y: sch ? 4 : y,
       u: sch ? x : 5 + (count % 4) * 9,
@@ -8168,7 +8204,7 @@ function validateBoard(x) {
     typeof x.name !== "string" ||
     !x.parts.every(
       (a) =>
-        ["XP", "X", "R", "C", "DD", "P"].includes(a.type) &&
+        ["XP", "X", "R", "C", "L", "DD", "P"].includes(a.type) &&
         (!chip(a) ||
           (Object.hasOwn(DB, a.model) && DB[a.model][2].length === a.n)) &&
         new RegExp(
@@ -9086,6 +9122,13 @@ function flatParts(ctx,bottom=false) {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(a.v, 0, 0, a.p + 0.5);
+      } else if (a.type === "L") {
+        const h = Math.min(7, a.p * .72), w = a.variant === "Lradial" ? 5 : 2.8;
+        ctx.fillStyle = "#35423b";
+        ctx.fillRect(x - w / 2, y - h / 2, w, h);
+        ctx.fillStyle = "#ac7441";
+        for (let i = -3; i <= 3; i++)
+          ctx.fillRect(x - w / 2, y + i * h / 8, w, Math.min(.25, h / 12));
       } else {
         const body = fallbackBody(a,pts);
         const {x,y,w,h}=body;
@@ -9637,7 +9680,7 @@ function tube(parent, x, y, z, r, h, color, metal = false) {
 }
 function modelStyle(a) {
   if(a.customModel)return "Пользовательская STL-модель";
-  if(a.variant&&a.footprint&&passiveTypes[a.variant]?.name===a.footprint.name)return "Параметрическая модель";
+  if(a.variant&&a.footprint&&passiveSpec(a)?.name===a.footprint.name)return "Параметрическая модель";
   if(a.userSymbol)return "Типовой корпус · по площадкам";
   if(a.footprint)return "Своё посадочное место · без корпуса";
   if (!chip(a)) return "Параметрическая модель";
@@ -9718,7 +9761,7 @@ function fallbackPackage(a,parent,pads,dark,tin) {
   mountPackageMark(parent,a,b,h+.145);
 }
 function custom3D(a, parent, sample=null) {
-  if(a.variant&&a.footprint&&!a.customModel&&passiveTypes[a.variant]?.name===a.footprint.name)return passiveBody(a,parent);
+  if(a.variant&&a.footprint&&!a.customModel&&passiveSpec(a)?.name===a.footprint.name)return passiveBody(a,parent);
   if(a.customModel) {
     const geometry = new THREE.BufferGeometry();
     const points=Float32Array.from(a.customModel.vertices);
@@ -9800,9 +9843,10 @@ function custom3D(a, parent, sample=null) {
       end.rotation.x = Math.PI / 2;
       end.rotation.y = Math.PI / 4;
     });
-  } else if (["R", "C"].includes(a.type)) {
+  } else if (["R", "C", "L"].includes(a.type)) {
     let m = y - a.p / 2;
     if(a.type==="R")return axialBody(a,parent);
+    if(a.type==="L")return inductorBody(a,parent,passiveSpec(a)||passiveTypes.Lradial);
     p.forEach((q)=>tube(parent,q.x,-q.y,-.35,.2,5,tin,true));
     {
       block(parent, x, m, 2.8, 2.45, a.p + 1, 4.7, bodyColor(a));
@@ -22840,8 +22884,11 @@ function showMenu(anchor, groups) {
 function placeMenu() {
   const basic = [
     ["Компонент…", catalog, "catalog"],["Редактор компонентов",partMaker],["Шина данных",busDialog],
-    ["Резистор", () => tool("R"), "resistor"],
-    ["Конденсатор", () => tool("C"), "cap"],
+    ["Резистор выводной", () => tool("R"), "resistor"],
+    ["Резистор SMD", () => {tool("R");pendingVariant="R0805";}],
+    ["Конденсатор выводной", () => tool("C"), "cap"],
+    ["Конденсатор SMD", () => {tool("C");pendingVariant="C0805";}],
+    ["Катушка индуктивности", () => {tool("L");pendingVariant="L0805";}],
     ["Разъём", () => tool("XP")],
     ["Контактная площадка", () => tool("pad")],
     ["Надпись", () => tool("text"), "text"],
@@ -23277,7 +23324,7 @@ function previewSymbol(a) {
     sch = 1;
     if (chip(a) || power(a))
       svg.innerHTML = custom(a, line, txt, circle, color);
-    else if (["R", "C"].includes(a.type))
+    else if (["R", "C", "L"].includes(a.type))
       svg.innerHTML =
         basicSymbol(a.type, 0, 0, 8, color) +
         txt(4, -1.8, a.v) +
@@ -27682,7 +27729,7 @@ const LiveCircuit = {
     if (/LDR/.test(text)) return "ldr";
     if (/BUTTON|КНОПК/.test(text)) return "button";
     if (/ВЕНТИЛ|^ *FAN/.test(text)) return "fan";
-    if (a.type === "R" || a.type === "C") return a.type.toLowerCase();
+    if (["R", "C", "L"].includes(a.type)) return a.type.toLowerCase();
     if (a.n === 2 && (/LED|СВЕТОДИОД/.test(text) || a.id.startsWith("HL")))
       return "led";
     if (a.n === 2 && (/1N41/.test(text) || a.id.startsWith("VD")))
@@ -27695,6 +27742,7 @@ const LiveCircuit = {
       .replace(/\s/g, "")
       .replace(",", ".")
       .replace(/мк|μ|µ/gi, "u")
+      .replace(/гн/gi, "h")
       .replace(/н/g, "n")
       .replace(/п/g, "p")
       .replace(/м/g, "m")

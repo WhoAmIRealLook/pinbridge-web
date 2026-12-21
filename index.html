@@ -1992,6 +1992,15 @@ body > nav {
   padding-left: 5px;
   opacity: 0.8;
 }
+#inspectMenu > summary::after {
+  content: none;
+}
+#inspectMenu > summary {
+  padding-inline: 5px;
+}
+#reviewButton {
+  font-weight: 650 !important;
+}
 .fly[open] > summary,
 .fly > summary:hover {
   background: #ffffff23;
@@ -2527,23 +2536,43 @@ body.night #viewer aside h3 {
 </style>
   <style>
 #studioBox.benchBox {
-  width: min(1250px, 96vw);
-  max-width: 96vw;
-  max-height: 94vh;
-  overflow: auto;
+  position: fixed;
+  z-index: 80;
+  inset: 75px 10px 10px auto;
+  margin: 0;
+  width: min(var(--bench-width, min(560px, 45vw)), calc(100vw - 280px));
+  max-width: none;
+  height: calc(100dvh - 85px);
+  max-height: none;
+  overflow: hidden;
   background: #f4f7fc;
   color: #213655;
 }
 #studioBox.benchBox #studioBody {
-  padding: 10px;
+  padding: 10px 10px 10px 15px;
   overflow: auto;
-  max-height: 82vh;
+  height: calc(100% - 34px);
+  max-height: none;
+  box-sizing: border-box;
+}
+#benchResizeGrip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9px;
+  cursor: ew-resize;
+  background: #d7dded;
+  touch-action: none;
+  z-index: 4;
+}
+#benchResizeGrip:hover {
+  background: #789bd0;
 }
 #bench {
   font: 14px/1.45 system-ui;
   color: #223a5b;
 }
 #bench nav,
+#benchTasks,
 #bench .brow,
 #bTweak,
 #bench label {
@@ -2555,7 +2584,45 @@ body.night #viewer aside h3 {
 }
 #bench nav {
   border-bottom: 1px solid #ccd7e4;
-  padding-bottom: 8px;
+  padding-bottom: 6px;
+}
+#benchTasks {
+  border-bottom: 1px solid #dfe5ee;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+#benchModes button {
+  font-weight: 650;
+}
+#benchIntro {
+  padding: 14px 5px;
+}
+#benchIntro p {
+  color: #52657e;
+}
+#benchIntro .benchStartCards {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+}
+#benchIntro .benchStartCards button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 13px;
+  border: 1px solid #c6d5e8;
+  border-radius: 8px;
+  background: #fff;
+}
+#benchIntro .benchStartCards button:hover {
+  background: #e7f0ff;
+  color: #203a59;
+}
+#benchIntro .benchStartCards strong {
+  font-size: 15px;
+}
+#benchIntro .benchStartCards small {
+  color: #52657e;
 }
 #bench :is(button, input, select, textarea) {
   border: 1px solid #c8d6e5;
@@ -2589,6 +2656,15 @@ body.night #viewer aside h3 {
   display: grid;
   grid-template-columns: minmax(290px, 2fr) minmax(340px, 3fr);
   gap: 14px;
+}
+#studioBox.benchBox #bench .bgrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+#studioBox.benchBox #bCoLab .bgrid > div:first-child {
+  order: 2;
+}
+#studioBox.benchBox #bCoLab .bgrid > div:nth-child(2) {
+  order: 1;
 }
 #bench textarea,
 #bench pre,
@@ -2655,14 +2731,15 @@ body.night #viewer aside h3 {
   }
 }
 
-@media (max-width: 1030px) {
-  #topBar #simulationMenu {
+@media (max-width: 800px) {
+  #studioBox.benchBox {
+    inset: 3px;
+    width: calc(100vw - 6px);
+    height: calc(100dvh - 6px);
+  }
+  #benchResizeGrip {
     display: none;
   }
-}
-#topBar #simulationMenu .drop {
-  right: 0;
-  left: auto;
 }
 
 </style>
@@ -2867,11 +2944,10 @@ body.night #viewer aside h3 {
       <details class="fly" id="routesMenu"><summary>Трассировка</summary><div class="drop"><button onclick="netManager()">Менеджер цепей</button><button id="netInspectorButton" onclick="openNetInspector()" aria-pressed="false">Подсветка цепи</button>
       <button id="zoneButton" onclick="openZones()">▨ Полигон</button><button id="octiTool" onclick="startOctiTool()" title="Трассировать с поворотами 45° и соблюдать зазоры">Трасса 45°</button>
       <button id="netClassButton" onclick="openNetClasses()">Группы цепей</button>
-      <button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button><button onclick="startShove()">45° с расталкиванием</button><button onclick="startPen('via','Переход')">Переход на дорожке</button></div></details><details class="fly" id="inspectMenu"><summary>Проверка</summary><div class="drop"><button onclick="dcDialog()">Симуляция DC…</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button><button onclick="startGuide()">Пошаговый монтаж 3D</button><hr><button onclick="audit()">Проверка</button>
-      <button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">ERC</button><button onclick="inventory()">Компоненты платы</button><button onclick="openRevisionCompare()">Сравнить ревизии</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="svg()">Экспорт SVG</button>
+      <button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button><button onclick="startShove()">45° с расталкиванием</button><button onclick="startPen('via','Переход')">Переход на дорожке</button></div></details><button id="reviewButton" onclick="auditProject()" title="Проверить схему и плату">Проверить</button><details class="fly" id="inspectMenu"><summary aria-label="Другие проверки" title="Другие проверки">▾</summary><div class="drop"><button onclick="auditProject()">Все проверки</button><button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">Схема · ERC</button><button onclick="audit()">Плата · DRC</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="svg()">Экспорт SVG</button>
       <button onclick="pcb()">KiCad PCB</button>
       <button id="gerber" onclick="openFabrication()">Gerber / производство</button>
-      <button id="assemblyButton" onclick="openAssembly()">BOM / монтаж</button><button id="fab" onclick="original()">Исходный комплект ZIP</button></div></details><details class="fly" id="simulationMenu"><summary>Симуляция</summary><div class="drop"><button onclick="Bench.open(6)">Испытать плату в 3D</button><button onclick="Bench.open(0)">SPICE и приборы</button><button onclick="Bench.open(1)">Эмулятор STM32</button><button onclick="Bench.open(2)">Стенд 3D и моя PCB</button><button onclick="Bench.open(3)">Редактор прошивки</button><button onclick="Bench.open(4)">Выводы STM32</button><button onclick="Bench.open(5)">Автотесты и потери</button></div></details><details class="fly" id="viewMenu"><summary>Вид</summary><div class="drop"><button onclick="themeDialog()">Тема и панели…</button><button onclick="fit(true)">Вписать в окно</button><button onclick="centerSelection()">К выделенному объекту</button><button onclick="zoom(1.25)">Приблизить</button><button onclick="zoom(.8)">Отдалить</button><hr><button onclick="toggleDock('left')">Левая панель</button><button onclick="toggleDock('right')">Правая панель</button><button onclick="toggleDock('both')">Скрыть / показать обе</button><button onclick="resetDocks()">Сбросить ширину панелей</button><button onclick="shortcutDialog()">Горячие клавиши</button></div></details>
+      <button id="assemblyButton" onclick="openAssembly()">BOM / монтаж</button><button onclick="startGuide()">Пошаговый монтаж 3D</button><button id="fab" onclick="original()">Исходный комплект ZIP</button></div></details><button id="simulationMenu" onclick="Bench.open()">Симуляция</button><details class="fly" id="viewMenu"><summary>Вид</summary><div class="drop"><button onclick="themeDialog()">Тема и панели…</button><button onclick="fit(true)">Вписать в окно</button><button onclick="centerSelection()">К выделенному объекту</button><button onclick="zoom(1.25)">Приблизить</button><button onclick="zoom(.8)">Отдалить</button><hr><button onclick="toggleDock('left')">Левая панель</button><button onclick="toggleDock('right')">Правая панель</button><button onclick="toggleDock('both')">Скрыть / показать обе</button><button onclick="resetDocks()">Сбросить ширину панелей</button><button onclick="shortcutDialog()">Горячие клавиши</button></div></details>
       <span><small id="localState"></small></span>
     </header>
     <dialog id="studioBox"><header><strong id="studioTitle"></strong><button onclick="$('studioBox').close()" aria-label="Закрыть">×</button></header><div id="studioBody"></div></dialog>
@@ -10324,7 +10400,7 @@ function displayFindings(rows, full = false) {
     (rows
       .map(
         ({ message, at }, i) =>
-          '<button class="finding" aria-pressed="false" onclick="jumpFinding(' +
+          '<button class="finding" data-drc-index="' + i + '" aria-pressed="false" onclick="jumpFinding(' +
           i +
           ')">' +
           esc(message) +
@@ -10353,7 +10429,7 @@ function jumpFinding(i) {
   z = Math.min(100, Math.max(46, z * 1.5));
   refresh();
   document
-    .querySelectorAll(".finding")
+    .querySelectorAll("[data-drc-index]")
     .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   msg(row.message);
 }
@@ -10530,7 +10606,7 @@ function auditSchematic(){
     errors+' ошибок · '+(ercRows.length-errors)+' предупрежд.'+
     '<button onclick="clearFindings();draw()" aria-label="Закрыть ERC">×</button></div>'+
     '<div class="reportList">'+(ercRows.map((r,i)=>
-      '<button class="finding" aria-pressed="false" onclick="jumpERC('+i+')">'+esc(r.message)+
+      '<button class="finding" data-erc-index="'+i+'" aria-pressed="false" onclick="jumpERC('+i+')">'+esc(r.message)+
       '<small>'+(r.severity==="error"?"Ошибка":"Предупреждение")+'</small></button>').join("")||
       '<p>По известным электрическим типам нарушений не найдено.</p>')+
     '</div><small>Проверяются известные типы выводов; это не проверка номиналов, разводки или работы схемы.</small></div>';
@@ -10547,17 +10623,46 @@ function jumpERC(i){
   [cx,cy]=end(row.key,1);
   z=Math.min(100,Math.max(32,z));
   refresh();
-  $("schematicERCReport")?.querySelectorAll(".finding").forEach((b,j)=>
+  $("warn")?.querySelectorAll("[data-erc-index]").forEach((b,j)=>
     b.setAttribute("aria-pressed",String(j===i)));
 }
 function ercMarker(){
-  if(!sch||!ercFocus||!$("schematicERCReport"))return "";
+  if(!sch||!ercFocus||!($("schematicERCReport")||$("projectReview")))return "";
   const a=find(ercFocus.split(".")[0]);
   if(!a||!onPage(a))return "";
   const [x,y]=end(ercFocus,1);
   return '<g id="ercPinMarker" pointer-events="none" transform="translate('+x+' '+y+
     ') scale('+(1/z)+')" fill="none"><circle r="14" stroke="#fff" stroke-width="5"/>'+
     '<circle r="14" stroke="#b83429" stroke-width="2.7"/><path d="M-20,0H-10M10,0H20M0,-20V-10M0,10V20" stroke="#b83429" stroke-width="2"/></g>';
+}
+
+</script>
+    <script>
+function auditProject() {
+  if ($("studioBox").classList.contains("benchBox")) $("studioBox").close();
+  clearFindings();
+  ercFocus = "";
+  ercRows = runSchematicERC();
+  findings = allFindings();
+  const errors = ercRows.filter((row) => row.severity === "error").length;
+  const ercItems = ercRows.map((row, i) =>
+    '<button class="finding" data-erc-index="' + i + '" aria-pressed="false" onclick="jumpERC(' + i + ')">' +
+    esc(row.message) + '<small>' + (row.severity === "error" ? "Ошибка" : "Предупреждение") + '</small></button>',
+  ).join("");
+  const drcItems = findings.map((row, i) =>
+    '<button class="finding" data-drc-index="' + i + '" aria-pressed="false" onclick="jumpFinding(' + i + ')">' +
+    esc(row.message) + '<small>X ' + row.at[0].toFixed(2) + ' · Y ' + row.at[1].toFixed(2) + ' мм</small></button>',
+  ).join("");
+  $("warn").innerHTML =
+    '<div id="projectReview"><div class="reportTitle">Проверка проекта' +
+    '<button onclick="clearFindings();ercFocus=\'\';draw()" aria-label="Закрыть проверку">×</button></div>' +
+    '<div class="reportList"><h4>Схема · ERC — ' + errors + ' ошибок, ' + (ercRows.length - errors) + ' предупрежд.</h4>' +
+    (ercItems || '<p>По известным электрическим типам нарушений не найдено.</p>') +
+    '<h4>Плата · DRC — ' + findings.length + ' замечаний</h4>' +
+    (drcItems || '<p>Быстрая проверка PCB не выявила замечаний.</p>') +
+    '</div></div>';
+  $("warn").parentElement.scrollTop = 0;
+  draw();
 }
 
 </script>
@@ -21200,7 +21305,7 @@ function gerberWriter(fn) {
   }
   function finish() {
     return [
-      "%TF.GenerationSoftware,PinBridge,Studio,0.33*%",
+      "%TF.GenerationSoftware,PinBridge,Studio,0.34*%",
       "%TF.SameCoordinates,Original*%",
       "%TF.FileFunction," + fn + "*%",
       ...(fn.startsWith("Profile")
@@ -21232,7 +21337,7 @@ function drillProgram(holes, nonPlated = false) {
   const out = [
     "M48",
     "; #@! TF.FileFunction," + (nonPlated ? "NonPlated,1,"+(d.copperCount||2)+",NPTH" : "Plated,1,"+(d.copperCount||2)+",PTH"),
-    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.33",
+    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.34",
     ";FORMAT={-:-/ absolute / metric / decimal}",
     "METRIC",
     "G90",
@@ -23227,13 +23332,19 @@ function drawingOverlay() {
 
 </script>
     <script>
-function studioDialog(title, html, menu = false) {
+function studioDialog(title, html, menu = false, panel = false) {
   const box = $("studioBox");
   $("actions").open = false;
-  box.className = menu ? "dropMenu" : "";
+  if (box.open && box.matches(":modal") === panel) {
+    const cleanup = box.onclose;
+    box.onclose = null;
+    box.close();
+    cleanup?.();
+  }
+  box.className = menu ? "dropMenu" : panel ? "benchBox" : "";
   $("studioTitle").textContent = title;
   $("studioBody").innerHTML = html;
-  if (!box.open) box.showModal();
+  if (!box.open) panel ? box.show() : box.showModal();
   if (menu)
     box.style.setProperty(
       "--anchor",
@@ -23382,23 +23493,12 @@ function designMenu() {
     [
       "Документы",
       [
-        ["Компоненты платы", inventory, "inventory"],["Иерархия и повтор блоков",blocksDialog],["Сверка Э3 → PCB",ecoDialog],
+        ["Компоненты платы", inventory, "inventory"],["Иерархия и повтор блоков",blocksDialog],
         ["Листы Э3 и подплаты", manageSheets],
         ["Новый лист", addPage],
         ["Сравнить ревизии", openRevisionCompare],
         ["Слои PCB", layerDialog, "layers"],
         ["Горячие клавиши", shortcutDialog],
-      ],
-    ],
-    [
-      "Инструменты",
-      [
-        ["Проверить схему", auditSchematic],
-        ["Проверить плату", audit, "audit"],
-        ["Классы цепей", openNetClasses],
-        ["Авторасстановка", () => openPlacement()],
-        ["Автотрассировка", () => openRouter()],
-        ["Подсветка цепи", openNetInspector],
       ],
     ],
   ]);
@@ -25844,6 +25944,11 @@ const Bench = {
 </script>
     <script>
 Object.assign(Bench, {
+  groups: [
+    { name: "Схема", tabs: [[0, "SPICE и приборы"], [5, "Тесты и потери"]] },
+    { name: "Микроконтроллер", tabs: [[1, "STM32"], [3, "Прошивка"], [4, "Выводы"]] },
+    { name: "Вся плата", tabs: [[6, "Испытать в 3D"], [2, "Учебный стенд"]] },
+  ],
   examples: {
     "ФНЧ · RC":
       "V1 in 0 DC 3.3 AC 1 PULSE(0 3.3 0 1u 1u 5m 10m)\nR1 in out 1k\nC1 out 0 1u",
@@ -25860,7 +25965,19 @@ Object.assign(Bench, {
     "STM32 · ADC → PWM":
       "V1 in 0 3.3\nR1 in adc 1k\nR2 adc 0 1k\nVgpio pin 0 0\nR3 pin out 330\nD1 out 0 LED\n.model LED D(Is=1e-18 N=1.8)",
   },
-  open(tab = 0) {
+  open(tab = -1) {
+    const activeBox = $("studioBox");
+    if (activeBox.open && activeBox.classList.contains("benchBox")) {
+      if (this.board === d) {
+        if (tab < 0) this.pause?.();
+        this.tab(tab);
+        return;
+      }
+      const cleanup = activeBox.onclose;
+      activeBox.onclose = null;
+      activeBox.close();
+      cleanup?.();
+    }
     if (this.board !== d) {
       this.board = d;
       this.result = null;
@@ -25873,11 +25990,31 @@ Object.assign(Bench, {
       this.files = null;
     }
     studioDialog(
-      "PinBridge   /   Лаборатория  0.28",
-      '<div id="bench"><nav></nav><section id="bSpice"></section><section id="bCPU"></section><section id="bPanel"></section><section id="bIDE"></section><section id="bConfig"></section><section id="bCheck"></section><section id="bCoLab"></section><output id="bStatus"></output></div>',
+      "Симуляция",
+      '<div id="benchResizeGrip" role="separator" aria-label="Ширина лаборатории"></div><div id="bench"><nav id="benchModes" aria-label="Режим симуляции"></nav><div id="benchTasks" aria-label="Инструменты режима"></div><div id="benchIntro"><h3>Что хотите проверить?</h3><p>Выберите задачу. Плата останется видна рядом с лабораторией.</p><div class="benchStartCards"><button data-open="0" onclick="Bench.tab(0)"><strong>Схема</strong><small>SPICE, осциллограф, электрические тесты</small></button><button data-open="1" onclick="Bench.tab(1)"><strong>Микроконтроллер</strong><small>Прошивка STM32 и состояния выводов</small></button><button data-open="6" onclick="Bench.tab(6)"><strong>Вся плата</strong><small>Совместное испытание на своей PCB в 3D</small></button></div></div><section id="bSpice"></section><section id="bCPU"></section><section id="bPanel"></section><section id="bIDE"></section><section id="bConfig"></section><section id="bCheck"></section><section id="bCoLab"></section><output id="bStatus"></output></div>',
+      false, true,
     );
     const box = $("studioBox");
-    box.className = "benchBox";
+    const savedWidth = Number(localStorage.getItem("pbBenchWidth"));
+    if (savedWidth >= 400 && savedWidth <= 1200)
+      box.style.setProperty("--bench-width", savedWidth + "px");
+    const grip = $("benchResizeGrip");
+    let resizing = false;
+    grip.onpointerdown = (event) => {
+      resizing = true;
+      grip.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    };
+    grip.onpointermove = (event) => {
+      if (!resizing) return;
+      const width = Math.max(400, Math.min(1100, innerWidth - event.clientX - 10));
+      box.style.setProperty("--bench-width", width + "px");
+    };
+    grip.onpointerup = grip.onpointercancel = () => {
+      if (!resizing) return;
+      resizing = false;
+      localStorage.setItem("pbBenchWidth", Math.round(box.getBoundingClientRect().width));
+    };
     box.onclose = () => {
       this.draft = $("bDeck")?.value;
       this.pause?.();
@@ -25888,19 +26025,12 @@ Object.assign(Bench, {
       box.classList.remove("benchBox");
       box.onclose = null;
     };
-    [
-      "Схема и приборы",
-      "STM32",
-      "Стенд 3D",
-      "Прошивка",
-      "Выводы",
-      "Проверки",
-      "Моя плата",
-    ].forEach((name, i) => {
+    this.groups.forEach((group, i) => {
       const b = document.createElement("button");
-      b.textContent = name;
-      b.onclick = () => this.tab(i);
-      $("bench").firstChild.append(b);
+      b.textContent = group.name;
+      b.dataset.mode = i;
+      b.onclick = () => this.tab(group.tabs[0][0]);
+      $("benchModes").append(b);
     });
     this.spiceUI();
     this.cpuUI?.();
@@ -25915,12 +26045,43 @@ Object.assign(Bench, {
     this.tab(tab);
   },
   tab(i) {
+    const mode = this.groups.findIndex((group) => group.tabs.some(([tab]) => tab === i));
+    if (!$("benchTasks")) return;
+    $("benchIntro").hidden = mode >= 0;
+    $("benchModes").hidden = mode < 0;
+    $("benchTasks").hidden = mode < 0;
+    $("bStatus").hidden = mode < 0;
+    if (mode < 0) {
+      document.querySelectorAll("#bench section").forEach((q) => q.hidden = true);
+      return;
+    }
+    const tasks = $("benchTasks");
+    if (tasks.dataset.mode !== String(mode)) {
+      tasks.replaceChildren();
+      tasks.dataset.mode = String(mode);
+      for (const [tab, title] of this.groups[mode].tabs) {
+        const button = document.createElement("button");
+        button.textContent = title;
+        button.dataset.tab = tab;
+        button.onclick = () => this.tab(tab);
+        tasks.append(button);
+      }
+      if (mode === 0) {
+        const button = document.createElement("button");
+        button.textContent = "Быстрый DC";
+        button.onclick = () => dcDialog();
+        tasks.append(button);
+      }
+    }
     document
       .querySelectorAll("#bench section")
       .forEach((q, j) => (q.hidden = i !== j));
     document
-      .querySelectorAll("#bench nav button")
-      .forEach((q, j) => q.classList.toggle("chosen", i === j));
+      .querySelectorAll("#benchTasks [data-tab]")
+      .forEach((q) => q.classList.toggle("chosen", Number(q.dataset.tab) === i));
+    document
+      .querySelectorAll("#benchModes button")
+      .forEach((q) => q.classList.toggle("chosen", Number(q.dataset.mode) === mode));
     if (i === 2) this.showPanel?.();
     if (i === 6) this.liveCheck();
   },

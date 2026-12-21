@@ -2128,6 +2128,15 @@ body > nav .snap input,
   flex: 0 0 13px;
   margin: 0 8px 0 0;
 }
+#layerMenu .objectFilters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  padding: 8px 6px;
+  border-top: 1px solid #e8e4ed;
+}
+#layerMenu .objectFilters strong { grid-column: 1/-1; font-size: 11px; }
+#layerMenu .objectFilters label { font-size: 11px; white-space: nowrap; }
 #layerMenu .zoneCheck {
   font-size: 12px;
   margin: 6px;
@@ -2257,6 +2266,22 @@ footer {
   main .tabs button {
     font-size: 11px;
   }
+}
+
+</style>
+    <style>
+#studioBody .powerRow {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.5fr) repeat(4, minmax(70px, 1fr)) 25px;
+  align-items: end;
+  gap: 5px;
+  margin: 6px 0;
+}
+#studioBody .powerRow label { min-width: 0; font-size: 11px; }
+#studioBody .powerRow input { width: 100%; box-sizing: border-box; }
+#studioBody .powerRow button { height: 28px; }
+@media (max-width: 620px) {
+  #studioBody .powerRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 </style>
@@ -2865,7 +2890,7 @@ body.night #viewer aside h3 {
 
       <label class="snap"><input type="checkbox" id="snap" checked />Привязка</label>
       <details class="fly" id="layerMenu"><summary>Слои и объекты</summary><div class="drop"><div class="layerTools"><button onclick="setVis('all')">Все</button><button onclick="setVis('active')">Активный</button><button onclick="setVis('reset')">Сброс</button></div><label class="zoneCheck"><input id="bodyShow" type="checkbox" checked onchange="draw()"/> Монтажные габариты модулей</label>
-        <label class="zoneCheck"><input id="zoneVisible" type="checkbox" checked onchange="draw()"/> Показывать заливку</label><div id="zoneSummary"></div><div id="layers" class="layers"></div><button onclick="layerDialog()">Настроить слои PCB…</button></div></details></nav>
+        <label class="zoneCheck"><input id="zoneVisible" type="checkbox" checked onchange="draw()"/> Показывать заливку</label><div id="zoneSummary"></div><div id="layers" class="layers"></div><div class="objectFilters"><strong>Объекты</strong><label><input type="checkbox" checked onchange="setObjectVisible('components',this.checked)"> Компоненты</label><label><input type="checkbox" checked onchange="setObjectVisible('tracks',this.checked)"> Дорожки</label><label><input type="checkbox" checked onchange="setObjectVisible('zones',this.checked)"> Полигоны</label><label><input type="checkbox" checked onchange="setObjectVisible('graphics',this.checked)"> Графика</label></div><button onclick="layerDialog()">Настроить слои PCB…</button><button onclick="openStackup()">Стек платы…</button></div></details></nav>
     <main>
       <aside id="rail">
         <button onclick="panel(0)" id="p0">
@@ -3188,6 +3213,7 @@ body.night #viewer aside h3 {
         <fieldset id="routeOptions">
           <label>Перепроложить<select id="routeScope"><option value="all">Все дорожки</option><option value="one" id="routeOne">Выбранная дорожка</option></select></label>
           <label>Слои<select id="routeLayers"><option value="both">Все слои платы</option><option value="front">Только F.Cu</option></select></label>
+          <label class="viaToggle"><input id="routePreferOne" type="checkbox" checked> Сначала искать путь на одном слое</label>
           <label>Зазор, мм<input type="number" required min="0.1" max="2" step="0.01" id="routeGap" value="0.2"></label>
           <label>Шаг поиска, мм<select id="routeGrid"><option>0.1</option><option selected>0.25</option><option>0.5</option></select></label>
           <label>Питание, мм<input type="number" required min=".15" max="3" step=".01" value=".4" id="supplyWidth"/></label>
@@ -3196,6 +3222,8 @@ body.night #viewer aside h3 {
           <label class="viaToggle"><input type="checkbox" id="routeVias" checked> Разрешить переходные отверстия</label>
           <label>Диаметр, мм<input type="number" required min="0.5" max="3" step="0.01" id="viaDiameter" value="0.7"></label>
           <label>Сверление, мм<input type="number" required min="0.2" max="2.7" step="0.01" id="viaDrill" value="0.3"></label>
+          <button type="button" onclick="$('router').close();openPowerPlanner()">Токи и зазоры цепей…</button>
+          <button type="button" onclick="$('router').close();openStackup()">Стек платы…</button>
         </fieldset>
         <small id="routeHint"></small><p role="status" id="routeInfo"></p>
         <div class="bar"><button type="button" id="routeCancel">Отмена</button><button id="routeStart" class="blue">Проложить</button></div>
@@ -3396,7 +3424,7 @@ body.night #viewer aside h3 {
     <dialog id="netClasses" aria-label="Группы цепей">
       <form onsubmit="saveNetClasses(event)">
         <strong>Группы цепей</strong>
-        <p>Свяжите группу с точными именами цепей на схеме. Между разными группами соблюдается больший зазор. Общие правила платы остаются нижней границей.</p>
+        <p>Свяжите группу с точными именами цепей на схеме. Между разными группами соблюдается больший зазор. При заданном целевом импедансе проверяется оценка внешней микрополосковой дорожки; она требует подтверждения у изготовителя.</p>
         <p id="netClassNames"></p>
         <div id="netClassRows"></div>
         <p id="netClassStatus" role="status"></p>
@@ -3482,6 +3510,8 @@ let d,
   route = null,
   drag = null,
   layer = 0,
+  graphicLayer = 10,
+  objectVisible = {components:true,tracks:true,zones:true,graphics:true},
   visible = [true, true, true, true],
   z = 1,
   cx = 15,
@@ -3513,6 +3543,8 @@ visible.push(true,true,false,false,false,false,true,true,true,true,true);
 
 names.push("B.SilkS · маркировка");colors.push("#c7defa");visible.push(true);
 names.push("B.Paste · паста");colors.push("#f299df");visible.push(false);
+names.push("Mechanical · механика","F.Assembly · сборка","B.Assembly · сборка");
+colors.push("#f8a65d","#9fe4c8","#77b6da");visible.push(true,true,true);
 
 </script>
     <script>
@@ -6225,8 +6257,9 @@ function boardPropertyPanel() {
     profileNames,"applyManufacturingProfile") +
     '<small>Это стартовые настройки, а не нормы конкретной фабрики. Измените значения по её требованиям. Настройки сохраняются с платой и проверяются перед скачиванием Gerber.</small>' +
     rules(manufacturingKeys) + '<button onclick="audit()">Проверить текущую плату</button>';
-  const profile = propertySelect("thick","Толщина платы, мм",look.thick,
-    ["0.8","1","1.2","1.6","2","2.4","3.2"].map(n=>[n,n]),"editBoardAppearance") +
+  const profile = (d.stackup ? '<small>Толщина по стеку: '+look.thick+' мм</small>' :
+    propertySelect("thick","Толщина платы, мм",look.thick,
+      ["0.8","1","1.2","1.6","2","2.4","3.2"].map(n=>[n,n]),"editBoardAppearance")) +
     propertySelect("finish","Покрытие в 3D",look.finish,
       [["#edbc62","Золотистое"],["#c7d0d6","Серебристое"]],"editBoardAppearance") +
     propertyInput("mask","Цвет маски в 3D",look.mask,{type:"color",handler:"editBoardAppearance"}) +
@@ -6244,7 +6277,10 @@ function boardPropertyPanel() {
       '<button onclick="resizeBoard()">Изменить размер с переносом</button>' +
       '<button id="outlineButton" onclick="openBoardOutline()">Контур и крепёжные отверстия</button>',true) +
     propertyGroup("Профиль производства",manufacturing,true) +
-    propertyGroup("Трассировка питания",rules(["supplyWidth","groundWidth"])) +
+    propertyGroup("Трассировка питания",rules(["supplyWidth","groundWidth"]) +
+      '<button onclick="openPowerPlanner()">Токи и цепи питания…</button>' +
+      '<small>Максимальное потребление каждой детали задаётся в её свойствах.</small>') +
+    propertyGroup("Стек платы",'<button onclick="openStackup()">Толщина меди и диэлектриков…</button>') +
     propertyGroup("Толщина и оформление",profile) +
     propertyGroup("Gerber и сверловка",exportOptions +
       '<button onclick="openFabrication()">Предпросмотр Gerber</button>');
@@ -6273,6 +6309,9 @@ function objectPropertyPanel(a) {
         type === "C" ? "Например, 100 нФ" : type === "L" ? "Например, 10 мкГн" : ""});
   if (!power(a))
     top += propertyInput("caption","Подпись на чертеже",a.caption || "",{optional:true,placeholder:a.id});
+  if (!power(a) && !["R","C","L"].includes(a.type))
+    top += propertyInput("loadA","Максимальное потребление, А",a.loadA,
+      {type:"number",min:0,max:30,optional:true,placeholder:"По документации производителя"});
   const initial = sch ? "Схема" : "Плата";
   const posPCB = xy("x","y") + rotationSelect("angle","Поворот на плате",a.angle);
   const posSheet = xy("u","b") + rotationSelect("sheetAngle","Поворот на схеме",a.sheetAngle);
@@ -6681,22 +6720,25 @@ function renderLayerList() {
     ["Производственные", [[6, "F.Mask", "Окна маски сверху"], [7, "B.Mask", "Окна маски снизу"],
       [8, "F.Paste", "Паста сверху"], [16, "B.Paste", "Паста снизу"]]],
     ["Контур и документация", [[3, "BoardOutline", "Контур, вырезы и крепёж"],
-      [10, "Графика", "Размеры и графические объекты"]]],
+      [10, "Document", "Размеры и графические объекты"],
+      [17, "Mechanical", "Технологическая графика"],
+      [18, "F.Assembly", "Сборочный чертёж сверху"],
+      [19, "B.Assembly", "Сборочный чертёж снизу"]]],
     ["Служебные", [[4, "Ratlines", "Линии связей"], [5, "Переходы", "Переходные отверстия"],
       [9, "HoleLayer", "Отображение сверловки"]]],
   ];
   $("layers").innerHTML = groups.map(([title, rows]) =>
     '<section class="layerGroup"><h4>' + title + '</h4>' + rows.map(([i, name, hint]) => {
-      const copper = copperIds().includes(i);
+      const copper = copperIds().includes(i), active=copper?i===layer:drawingLayerIds.includes(i)&&i===graphicLayer;
       return '<div class="layer" data-layer="' + i + '">' +
         '<button class="layerEye" type="button" aria-label="' + (visible[i] ? "Скрыть " : "Показать ") + name +
         '" title="' + (visible[i] ? "Скрыть" : "Показать") + ' ' + name +
         '" aria-pressed="' + !!visible[i] + '" onclick="setLayerVisibility(' + i + ')">' +
         (visible[i] ? "◉" : "○") + '</button>' +
-        '<button class="layerSelect ' + (copper && i === layer ? "on" : "") + '" type="button"' +
+        '<button class="layerSelect ' + (active ? "on" : "") + '" type="button"' +
         ' title="' + hint + (copper ? " · нажмите для выбора слоя" : " · нажмите для показа") +
-        '" aria-label="' + (copper ? "Выбрать слой " : "Показать слой ") + name +
-        '" ' + (copper ? 'aria-current="' + (i === layer ? "true" : "false") + '" ' : "") +
+        '" aria-label="' + (copper||drawingLayerIds.includes(i) ? "Выбрать слой " : "Показать слой ") + name +
+        '" ' + (copper||drawingLayerIds.includes(i) ? 'aria-current="' + active + '" ' : "") +
         'onclick="activate(' + i + ')"><i class="dot" style="background:' + colors[i] + '"></i>' +
         name + '</button></div>';
     }).join("") + '</section>'
@@ -6705,6 +6747,11 @@ function renderLayerList() {
 function setLayerVisibility(i) {
   visible[i] = !visible[i];
   refresh();
+}
+function setObjectVisible(k,value) {
+  if(!Object.hasOwn(objectVisible,k))return;
+  objectVisible[k]=value;
+  draw();
 }
 function setPinName(i, v) {
   let a = find(sel);
@@ -6717,6 +6764,7 @@ function setPinName(i, v) {
 }
 function activate(i) {
   if (copperIds().includes(i)) layer = i;
+  if (drawingLayerIds.includes(i)) graphicLayer=i;
   visible[i] = true;
   refresh();
 }
@@ -6773,7 +6821,8 @@ function edit(k, el) {
   }
   if (a === d && ["w","h"].includes(k)) fit();
   else refresh();
-  showLayoutWarnings();
+  if(k==="loadA")audit();
+  else showLayoutWarnings();
   return true;
 }
 function resetNoteColor() {
@@ -7004,10 +7053,10 @@ function draw() {
          '<circle cx="'+x+'" cy="'+y+'" r="'+diam/2+'" stroke="#ffad6b" fill="#211b2a" stroke-width=".12"/></g>').join("")+
        '</g>';
   }
-  v += zoneDrawing()+sheetFrame();
+  v += (objectVisible.zones||sch?zoneDrawing():"")+sheetFrame();
   const drawn = sch ? schematicConnections().filter(onPageWire) : trackList();
   if (!sch)
-    for (const t of drawn.filter((t) => t.pending&&visible[4])) {
+    for (const t of drawn.filter((t) => t.pending&&visible[4]&&objectVisible.tracks)) {
       const p = points(t, 0);
       v +=
         '<g class="airwire" data-id="' +
@@ -7027,7 +7076,7 @@ function draw() {
     ? drawn.map((t) => ({ t, p: points(t) }))
     : drawn
         .flatMap(segments)
-        .filter((s) => visible[s.layer])
+        .filter((s) => visible[s.layer]&&objectVisible.tracks)
         .sort((a, b) => b.layer - a.layer);
   const branches=new Map();
   for (const s of strokes) {
@@ -7054,7 +7103,7 @@ function draw() {
       "</g>";
   }
   for(const group of branches.values())if(group.length>1)v+=line(group.sort((a,b)=>a[1]-b[1]),sheetDark()?'#74c8ec':'#296d98',.33);
-  if (!sch && visible[5] && (visible[0] || visible[1]))
+  if (!sch && objectVisible.tracks && visible[5] && (visible[0] || visible[1]))
     for (const p of viaPads(drawn)) {
       v +=
         '<g data-id="' +
@@ -7070,7 +7119,7 @@ function draw() {
         circle(p.x, p.y, p.hole / 2, "#101725") +
         "</g>";
     }
-  v += moduleSvg();
+  if(sch||objectVisible.components)v += moduleSvg();
   const selectedTrack = drawn.find((t) => t.id === sel);
   if (selectedTrack) {
     v += '<g data-id="' + sel + '">';
@@ -7094,6 +7143,7 @@ function draw() {
     );
   for (const [i, name] of netOf.names) pinLabels.set(i, name);
   for (let a of d.parts) {
+    if(!sch&&!objectVisible.components)continue;
     if(sch&&!onPage(a))continue;
     if(!sch&&(a.footprint||chip(a))&&!visible[a.bottom?1:0]&&!visible[a.bottom?15:2]&&partPads(a).every(p=>!p[4]))continue;
     let [x, y] = rawPin(a, 0),
@@ -8112,7 +8162,7 @@ function ruleUnder(measured, key) {
   return ruleSize(measured) + " < " + ruleSize(boardRule(key));
 }
 function allFindings(includeAssembly = true) {
-  let out = [...(includeAssembly ? mechanicalFindings() : []), ...layoutFindings(), ...zoneChecks()],
+  let out = [...(includeAssembly ? mechanicalFindings() : []), ...layoutFindings(), ...zoneChecks(), ...powerFindings()],
     pads = boardPads(),
     net = nets();
   for(const key of d.nc||[])if(net(key)){
@@ -8269,7 +8319,8 @@ function validateBoard(x) {
   if (x.w < 5 || x.h < 5 || x.w > 500 || x.h > 500) throw Error();
   let num = (v) => Number.isFinite(v) && Math.abs(v) < 10000;
   if (
-    !validStudio(x) || !validExtras(x) || !isValidPropertyData(x) || !validateOutlineData(x) || !validateNetClasses(x.netClasses) ||
+    !validStudio(x) || !validExtras(x) || !isValidPropertyData(x) || !validateOutlineData(x) || !validateNetClasses(x.netClasses) || !validStackup(x) || !validPowerNets(x) ||
+    x.parts.some(a=>a.loadA!==undefined&&(!Number.isFinite(a.loadA)||a.loadA<0||a.loadA>30)) ||
     x.parts.some(a=>!validAssemblyPart(a)) ||
     ![x.w, x.h].every(num) ||
     typeof x.name !== "string" ||
@@ -8553,13 +8604,18 @@ const masks = {
   Фиолетовая: "#633894",
   Белая: "#e5e8e4",
 };
-const appearance = () =>
-  d.appearance || {
+const appearance = () => {
+  const look=d.appearance || {
     mask: "#126349",
     ink: "#ffffff",
     finish: "#edbc62",
     thick: "1.6",
   };
+  if(!d.stackup)return look;
+  const s=stackupOf();
+  return {...look,thick:(s.dielectricMm.reduce((a,b)=>a+b,0)+
+    s.copperUm.reduce((a,b)=>a+b,0)/1000).toFixed(3)};
+};
 function trackList() {
   return d.tracks.filter(
     (t) => ![t.a, t.b].some((k) => power(find(k.split(".")[0]))),
@@ -10709,12 +10765,14 @@ function trackMinWidth(key, net) {
   return Math.max(base,...[key].flat().map(k=>netClassForName(net.title(k))?.width||0));
 }
 function netPairGap(a,b,net,base=clearanceRule()) {
-  if(!d.netClasses?.length&&!d.netStyles?.length)return base;
   net ??= nets();
-  return Math.max(base,netClassForName(net.title(a))?.gap||0,netClassForName(net.title(b))?.gap||0);
+  return Math.max(base,netClassForName(net.title(a))?.gap||0,netClassForName(net.title(b))?.gap||0,
+    powerProfile(net.title(a))?.gapMm||0,powerProfile(net.title(b))?.gapMm||0,
+    voltageGap(net.title(a),net.title(b)));
 }
 function netSpacingName(a,b,base=clearanceRule()) {
-  return Math.max(base,netClassForName(a)?.gap||0,netClassForName(b)?.gap||0);
+  return Math.max(base,netClassForName(a)?.gap||0,netClassForName(b)?.gap||0,
+    powerProfile(a)?.gapMm||0,powerProfile(b)?.gapMm||0,voltageGap(a,b));
 }
 function copperFindings() {
   const rows = [],
@@ -10886,7 +10944,10 @@ function obstacles(t, fixed, rules, net) {
       },
     );
   let stamp = 0;
-  const broadGap=Math.max(rules.gap,...[...(d.netClasses||[]),...(d.netStyles||[])].map(q=>q.gap));
+  const powerValues=(d.powerNets||[]).map(q=>q.voltageV);
+  const broadVoltage=powerValues.length>1?voltageGapForDelta(Math.max(...powerValues)-Math.min(...powerValues)):0;
+  const broadGap=Math.max(rules.gap,broadVoltage,...[...(d.netClasses||[]),...(d.netStyles||[])].map(q=>q.gap),
+    ...(d.powerNets||[]).map(q=>q.gapMm));
   function clear(a, b, l, via = false) {
     const r = (via ? rules.diameter : t.w) / 2,
       edge = r + boardRule("edgeClearance") + 0.0002,
@@ -10991,7 +11052,7 @@ function* routeSearch(t, fixed, rules, net, prepared) {
     cost.set(key, g);
     queue.push({ key, x, y, l, p, g, prev, dir, f: g + 1.13 * h });
   }
-  const layers=rules.forceLayer!==undefined?[rules.forceLayer]:rules.both?copperIds():[0];
+  const layers=rules.forceLayer!==undefined?[rules.forceLayer]:rules.both?(rules.allowedLayers||copperIds()):[0];
   for (const l of layers) {
     if ((rules.forceLayer!==undefined || padOn(start,l)) && clear(origin, origin, l))
       push(0, 0, l, origin, l === t.l ? 0 : 0.5, null, -1);
@@ -11067,6 +11128,28 @@ function* routeSearch(t, fixed, rules, net, prepared) {
   }
   return null;
 }
+function* routeSearchPreferOneLayer(t,fixed,rules,net) {
+  const name=net.title(t.a),ids=rules.both?copperIds():[0];
+  const width=l=>Math.max(t.w,requiredPowerWidth(name,l,net));
+  const start=boardPads().find(p=>padKey(p)===t.a),finish=boardPads().find(p=>padKey(p)===t.b);
+  if(!start||!finish)return null;
+  if(rules.preferOne||!rules.both||!rules.vias)for(const l of ids) {
+    if(!padOn(start,l)||!padOn(finish,l)||width(l)>3)continue;
+    const candidate={...t,w:width(l)},local={...rules,forceLayer:l,both:false,vias:false,
+      maxNodes:Math.min(rules.maxNodes||65000,22000)};
+    const result=yield* routeSearch(candidate,fixed,local,net);
+    if(result)return result;
+  }
+  if(!rules.both||!rules.vias)return null;
+  const combinations=[ids.filter(l=>l<=1),ids];
+  for(const layers of combinations) {
+    if(!layers.length||layers.some(l=>width(l)>3))continue;
+    const candidate={...t,w:Math.max(...layers.map(width))};
+    const result=yield* routeSearch(candidate,fixed,{...rules,allowedLayers:layers},net);
+    if(result)return result;
+  }
+  return null;
+}
 
 </script>
     <script>
@@ -11074,15 +11157,20 @@ function validateNetClasses(value) {
   if(value===undefined)return true;
   const used=new Set(), groups=new Set(), text=(v,n)=>typeof v==="string"&&v.trim()===v&&v.length&&v.length<=n&&!/[\x00-\x1f\x7f]/.test(v);
   return Array.isArray(value)&&value.length<=24&&value.every(q=>q&&
-    Object.keys(q).every(k=>["name","width","gap","nets"].includes(k))&&text(q.name,35)&&
+    Object.keys(q).every(k=>["name","width","gap","nets","targetOhm","tolerancePct"].includes(k))&&text(q.name,35)&&
     !groups.has(q.name)&&groups.add(q.name)&&Number.isFinite(q.width)&&q.width>=.15&&q.width<=3&&
     Number.isFinite(q.gap)&&q.gap>=.1&&q.gap<=3&&Array.isArray(q.nets)&&q.nets.length<=200&&
+    (q.targetOhm===undefined&&q.tolerancePct===undefined||
+      Number.isFinite(q.targetOhm)&&q.targetOhm>=10&&q.targetOhm<=200&&
+      Number.isFinite(q.tolerancePct)&&q.tolerancePct>=1&&q.tolerancePct<=50)&&
     q.nets.every(n=>text(n,55)&&!used.has(n)&&used.add(n)));
 }
 function netGroupsRow(q={name:"",width:.3,gap:.25,nets:[]}) {
   return '<div class="netGroupsRow"><label>Группа<input data-nc="name" maxlength="35" required value="'+esc(q.name)+'"></label>'+
     '<label>Мин. ширина, мм<input data-nc="width" type="number" step="any" min=".15" max="3" required value="'+q.width+'"></label>'+
     '<label>Мин. зазор, мм<input data-nc="gap" type="number" step="any" min=".1" max="3" required value="'+q.gap+'"></label>'+
+    '<label>Целевой импеданс, Ом<input data-nc="targetOhm" type="number" step="any" min="10" max="200" placeholder="Не задан" value="'+(q.targetOhm??"")+'"></label>'+
+    '<label>Допуск, %<input data-nc="tolerancePct" type="number" step="any" min="1" max="50" placeholder="Не задан" value="'+(q.tolerancePct??"")+'"></label>'+
     '<label>Имена цепей, по одному в строке<textarea data-nc="nets" rows="2">'+esc(q.nets.join("\n"))+'</textarea></label>'+
     '<button type="button" onclick="this.closest(\'.netGroupsRow\').remove()" aria-label="Удалить группу">×</button></div>';
 }
@@ -11101,7 +11189,9 @@ function saveNetClasses(event) {
   const values=[...$("netClassRows").children].map(div=>{
     const v=k=>div.querySelector('[data-nc="'+k+'"]').value.trim();
     return {name:v("name"),width:Number(v("width")),gap:Number(v("gap")),
-      nets:v("nets").split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};
+      nets:v("nets").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),
+      ...(v("targetOhm")||v("tolerancePct")?{targetOhm:Number(v("targetOhm")),
+        tolerancePct:Number(v("tolerancePct"))}:{})};
   });
   if(!validateNetClasses(values)){
     $("netClassStatus").textContent="Проверьте размеры и имена: одна цепь входит только в одну группу.";
@@ -11115,6 +11205,178 @@ function saveNetClasses(event) {
   }
   $("netClasses").close();
   audit();
+}
+
+</script>
+    <script>
+// Electrical planning estimates use user-supplied loads and a published IPC-2152 curve fit.
+const drawingLayerIds=[10,17,18,19];
+function stackupOf(board=d) {
+  const count=board.copperCount||2, saved=board.stackup||{};
+  return {
+    copperUm:Array.isArray(saved.copperUm)&&saved.copperUm.length===count?saved.copperUm.slice():Array(count).fill(35),
+    dielectricMm:Array.isArray(saved.dielectricMm)&&saved.dielectricMm.length===count-1?saved.dielectricMm.slice():Array(count-1).fill(((+board.appearance?.thick||1.6)-count*.035)/(count-1)),
+    er:saved.er??4.2,
+    riseC:saved.riseC??20,
+  };
+}
+function validStackup(board) {
+  if(board.stackup===undefined)return true;
+  const s=board.stackup,n=board.copperCount||2;
+  return s&&Object.keys(s).every(k=>["copperUm","dielectricMm","er","riseC"].includes(k))&&
+    Array.isArray(s.copperUm)&&s.copperUm.length===n&&s.copperUm.every(v=>Number.isFinite(v)&&v>=12&&v<=210)&&
+    Array.isArray(s.dielectricMm)&&s.dielectricMm.length===n-1&&s.dielectricMm.every(v=>Number.isFinite(v)&&v>=.05&&v<=3.2)&&
+    Number.isFinite(s.er)&&s.er>=2&&s.er<=12&&Number.isFinite(s.riseC)&&s.riseC>=1&&s.riseC<=100;
+}
+function resizeStackup(count) {
+  const old=stackupOf();
+  const total=old.dielectricMm.reduce((a,b)=>a+b,0)+old.copperUm.reduce((a,b)=>a+b,0)/1000;
+  const copperUm=Array.from({length:count},(_,i)=>old.copperUm[i]??35);
+  const dielectric=(total-copperUm.reduce((a,b)=>a+b,0)/1000)/(count-1);
+  d.stackup={...old,copperUm,dielectricMm:Array(count-1).fill(Math.max(.05,dielectric))};
+}
+function copperThickness(layerId, board=d) {
+  return stackupOf(board).copperUm[copperIds(board).indexOf(layerId)]||35;
+}
+// ECSS-Q-ST-70-12C Annex D.2 fit to IPC-2152 Figure 5-14. Screening only.
+function currentTraceWidth(amps, copperUm, riseC) {
+  if(!amps)return 0;
+  const area=(1/1550)*Math.pow(amps/(.0756*Math.pow(riseC,.4375)),
+    1/(.5*Math.pow(riseC,.0301)));
+  return area*1000/copperUm;
+}
+function traceResistance(lengthMm,widthMm,copperUm) {
+  return .0172*lengthMm/(widthMm*copperUm);
+}
+function validPowerNets(board) {
+  if(board.powerNets===undefined)return true;
+  const seen=new Set();
+  return Array.isArray(board.powerNets)&&board.powerNets.length<=100&&board.powerNets.every(q=>
+    q&&Object.keys(q).every(k=>["name","currentA","voltageV","maxDropV","gapMm"].includes(k))&&
+    typeof q.name==="string"&&q.name.trim()===q.name&&q.name.length>0&&q.name.length<=55&&
+    !/[\x00-\x1f\x7f]/.test(q.name)&&!seen.has(q.name)&&seen.add(q.name)&&
+    Number.isFinite(q.currentA)&&q.currentA>=0&&q.currentA<=30&&
+    Number.isFinite(q.voltageV)&&q.voltageV>=-1000&&q.voltageV<=1000&&
+    Number.isFinite(q.maxDropV)&&q.maxDropV>=0&&q.maxDropV<=100&&
+    Number.isFinite(q.gapMm)&&q.gapMm>=0&&q.gapMm<=3);
+}
+function powerProfile(name) {return (d.powerNets||[]).find(q=>q.name===name);}
+// IPC-2221 external uncoated conductor baseline, used only when both voltages are known.
+function voltageGap(a,b) {
+  const left=powerProfile(a),right=powerProfile(b);
+  if(!left||!right||a===b)return 0;
+  return voltageGapForDelta(Math.abs(left.voltageV-right.voltageV));
+}
+function voltageGapForDelta(v) {
+  if(v<=30)return .1;
+  if(v<=150)return .6;
+  if(v<=300)return 1.25;
+  if(v<=500)return 2.5;
+  return 5;
+}
+function netDemand(name,net=nets()) {
+  if(!name)return 0;
+  const assigned=!(supplyName(name)||powerProfile(name))?0:d.parts.filter(a=>!power(a)&&a.loadA>0&&
+    Array.from({length:a.n},(_,i)=>net.title(a.id+"."+(i+1))).includes(name))
+    .reduce((sum,a)=>sum+a.loadA,0);
+  return Math.max(assigned,powerProfile(name)?.currentA||0);
+}
+function requiredPowerWidth(name,layerId,net=nets()) {
+  const amps=netDemand(name,net);
+  return amps?currentTraceWidth(amps,copperThickness(layerId),stackupOf().riseC):0;
+}
+function powerFindings() {
+  const out=[],net=nets();
+  for(const t of trackList()) {
+    const name=net.title(t.a),amps=netDemand(name,net);
+    if(!amps||!hasCopper(t))continue;
+    const maxDrop=powerProfile(name)?.maxDropV||0;
+    let drop=0;
+    for(const s of segments(t)) {
+      const need=requiredPowerWidth(name,s.layer,net);
+      const at=[(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2];
+      if(t.w+1e-7<need)out.push({id:t.id,layer:s.layer,at,
+        message:t.id+" · "+name+" · ток "+amps.toFixed(2)+" А: ширина "+t.w.toFixed(2)+" < "+need.toFixed(2)+" мм (оценка нагрева)"});
+      drop+=amps*traceResistance(Math.hypot(s.a[0]-s.b[0],s.a[1]-s.b[1]),t.w,copperThickness(s.layer));
+    }
+    if(maxDrop&&drop>maxDrop)out.push({id:t.id,layer:t.l,at:end(t.a,0),
+      message:t.id+" · "+name+" · оценка падения "+drop.toFixed(3)+" В превышает "+maxDrop+" В"});
+  }
+  for(const t of trackList()) {
+    if(!hasCopper(t))continue;
+    const name=net.title(t.a),group=netClassForName(name);
+    if(!group?.targetOhm)continue;
+    for(const s of segments(t)) {
+      const z=approximateImpedance(t.w,s.layer);
+      const at=[(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2];
+      if(s.layer>1){out.push({id:t.id,layer:s.layer,at,advisory:true,
+        message:t.id+" · импеданс внутреннего слоя требует отдельного расчёта"});continue;}
+      if(!Number.isFinite(z)||Math.abs(z-group.targetOhm)>group.targetOhm*group.tolerancePct/100)
+        out.push({id:t.id,layer:s.layer,at,advisory:true,
+          message:t.id+" · "+name+" · импеданс ≈ "+z.toFixed(1)+" Ом вне "+group.targetOhm+" Ом ± "+group.tolerancePct+"%"});
+    }
+  }
+  return out;
+}
+function approximateImpedance(width,layerId,board=d) {
+  const s=stackupOf(board),i=copperIds(board).indexOf(layerId);
+  if(i<0||!Number.isFinite(width)||width<=0)return NaN;
+  const h=i===0?s.dielectricMm[0]:i===s.copperUm.length-1?s.dielectricMm.at(-1):
+    Math.min(s.dielectricMm[i-1],s.dielectricMm[i]);
+  const thickness=s.copperUm[i]/1000;
+  return 87/Math.sqrt(s.er+1.41)*Math.log(5.98*h/(.8*width+thickness));
+}
+function openStackup() {
+  const s=stackupOf(),ids=copperIds();
+  studioDialog("Стек платы",'<p>Толщина меди и диэлектриков влияет на оценку тока и импеданса. Сверьте стек с изготовителем.</p>'+
+    ids.map((id,i)=>'<label>'+copperName(id)+' · медь, мкм<input data-stack="cu" type="number" min="12" max="210" step="1" value="'+s.copperUm[i]+'"></label>'+
+      (i<ids.length-1?'<label>Диэлектрик после '+copperName(id)+', мм<input data-stack="di" type="number" min=".05" max="3.2" step=".01" value="'+s.dielectricMm[i]+'"></label>':"")).join("")+
+    '<label>Диэлектрическая проницаемость εr<input id="stackEr" type="number" min="2" max="12" step=".1" value="'+s.er+'"></label>'+
+    '<label>Допустимый нагрев, °C<input id="stackRise" type="number" min="1" max="100" step="1" value="'+s.riseC+'"></label>'+
+    '<p id="stackEstimate"></p><button class="blue" onclick="saveStackup()">Сохранить стек</button>');
+  $("studioBody").oninput=showStackupEstimate;
+  showStackupEstimate();
+}
+function stackupInput() {
+  return {copperUm:[...document.querySelectorAll('[data-stack="cu"]')].map(e=>+e.value),
+    dielectricMm:[...document.querySelectorAll('[data-stack="di"]')].map(e=>+e.value),
+    er:+$("stackEr").value,riseC:+$("stackRise").value};
+}
+function showStackupEstimate() {
+  if(!$("stackEr"))return;
+  const s=stackupInput();
+  if(!validStackup({copperCount:d.copperCount,stackup:s}))return $("stackEstimate").textContent="Проверьте толщины и параметры.";
+  const thickness=s.dielectricMm.reduce((a,b)=>a+b,0)+s.copperUm.reduce((a,b)=>a+b,0)/1000;
+  const z=approximateImpedance(.3,0,{...d,stackup:s});
+  $("stackEstimate").textContent="Общая толщина ≈ "+thickness.toFixed(2)+" мм · микрополосковая дорожка 0,30 мм на F.Cu ≈ "+(z>0?z.toFixed(0)+" Ом":"не рассчитывается")+". Это предварительная оценка без учёта маски и соседней меди.";
+}
+function saveStackup() {
+  const s=stackupInput();
+  if(!validStackup({copperCount:d.copperCount,stackup:s}))return showStackupEstimate();
+  mark();d.stackup=s;$("studioBody").oninput=null;$("studioBox").close();refresh();audit();
+}
+function openPowerPlanner() {
+  const known=[...new Set([...nets().names.values(),...(d.powerNets||[]).map(q=>q.name)])].sort();
+  studioDialog("Токи и цепи питания",'<p>Введите максимальный ток цепи или потребление в свойствах компонентов. По одной только модели детали ток не определяется. Зазор между цепями с заданным напряжением оценивается по случаю внешней меди без покрытия; проверьте его для своей платы и изготовителя.</p>'+
+    '<div id="powerRows">'+(d.powerNets||[]).map(powerRow).join("")+'</div>'+
+    '<p>Именованные цепи: '+esc(known.join(" · ")||"нет")+'</p>'+
+    '<button onclick="addPowerRow()">Добавить цепь</button><p id="powerStatus"></p>'+
+    '<button class="blue" onclick="savePowerPlanner()">Сохранить и проверить</button>');
+}
+function powerRow(q={name:"",currentA:0,voltageV:0,maxDropV:0,gapMm:0}) {
+  return '<div class="powerRow"><label>Цепь<input data-power="name" maxlength="55" value="'+esc(q.name)+'"></label>'+
+    [['currentA','Ток, А',0,30],['voltageV','Напряжение, В',-1000,1000],['maxDropV','Падение, В',0,100],['gapMm','Мин. зазор, мм',0,3]]
+    .map(([k,label,min,max])=>'<label>'+label+'<input data-power="'+k+'" type="number" min="'+min+'" max="'+max+'" step="any" value="'+q[k]+'"></label>').join("")+
+    '<button onclick="this.closest(\'.powerRow\').remove()">×</button></div>';
+}
+function addPowerRow() {if($("powerRows").childElementCount<100)$("powerRows").insertAdjacentHTML("beforeend",powerRow());}
+function savePowerPlanner() {
+  const rows=[...$("powerRows").children].map(el=>{
+    const v=k=>el.querySelector('[data-power="'+k+'"]').value;
+    return {name:v("name").trim(),currentA:+v("currentA"),voltageV:+v("voltageV"),maxDropV:+v("maxDropV"),gapMm:+v("gapMm")};
+  });
+  if(!validPowerNets({powerNets:rows}))return $("powerStatus").textContent="Проверьте имена цепей и числовые поля.";
+  mark();d.powerNets=rows;$("studioBox").close();refresh();audit();
 }
 
 </script>
@@ -11233,7 +11495,7 @@ function openRouter() {
   $("routeInfo").textContent = tracks.length
     ? "Соединений между площадками: " +
       tracks.length +
-      ". Ширина учитывает правила групп."
+      ". Ширина учитывает правила групп и заданные токи. Сначала ищется путь на одном слое."
     : "Сначала соедините выводы на схеме или плате.";
   $("routeStart").disabled = !tracks.length || !!net.conflict;
   $("router").showModal();
@@ -11258,6 +11520,7 @@ $("routeForm").onsubmit = async (e) => {
     scope = $("routeScope").value;
   const rules = {
     both: $("routeLayers").value === "both",
+    preferOne: $("routePreferOne").checked,
     vias: $("routeVias").checked,
     step: +$("routeGrid").value,
     gap: +$("routeGap").value,
@@ -11276,11 +11539,16 @@ $("routeForm").onsubmit = async (e) => {
   const fixed = tracks.filter((t) => !targets.includes(t));
   const groundWidth = +$("groundWidth").value,
     supplyWidth = +$("supplyWidth").value;
+  const allowed=rules.both?copperIds():[0];
   for (const [i, t] of targets.entries()) {
     const name = net.title(t.a);
     const requested = supplyName(name) ?
       (/^(?:[ADP]?GND|VSS|VSSA|ЗЕМЛЯ)$/i.test(name) ? groundWidth : supplyWidth) : t.w;
-    targets[i] = {...t, w:Math.max(trackMinWidth(t.a,net),requested)};
+    const electrical=Math.min(...allowed.map(l=>requiredPowerWidth(name,l,net)));
+    const baseWidth=Math.max(trackMinWidth(t.a,net),requested);
+    if(Math.max(baseWidth,electrical)>3){info.textContent=name+" · для "+netDemand(name,net).toFixed(2)+
+      " А нужна дорожка шире 3 мм. Увеличьте толщину меди или используйте полигон.";return;}
+    targets[i] = {...t, w:baseWidth};
   }
   routingBusy = true;
   stopRouting = false;
@@ -11338,7 +11606,7 @@ $("routeForm").onsubmit = async (e) => {
           t.id;
         await wait();
         if (stopRouting) break;
-        const search = routeSearch(
+        const search = routeSearchPreferOneLayer(
           t,
           [...fixed, ...result.values()],
           rules,
@@ -11383,7 +11651,7 @@ $("routeForm").onsubmit = async (e) => {
     for(const l of copperIds())visible[l]=true;
     $("router").close();
     view(0);
-    displayFindings([...layoutFindings(), ...zoneChecks()]);
+    displayFindings([...layoutFindings(), ...zoneChecks(), ...powerFindings()]);
     msg(
       "Проложено дорожек: " +
         result.size +
@@ -12111,7 +12379,7 @@ function placeComponents(items, connections, settings) {
         "Увеличьте плату или уменьшите отступ от края."),
       item.a.id);
   }
-  for (const [a, b] of connections)
+  for (const [a, b, weight=1, name=""] of connections)
     for (const [s, t] of [
       [a, b],
       [b, a],
@@ -12119,7 +12387,7 @@ function placeComponents(items, connections, settings) {
       const [u, i] = s.split("."),
         [v, j] = t.split(".");
       if (u !== v && byId.has(u) && byId.has(v))
-        byId.get(u).links.push({ i: +i - 1, j: +j - 1, to: byId.get(v) });
+        byId.get(u).links.push({ i: +i - 1, j: +j - 1, to: byId.get(v), weight, name });
     }
   const layouts = [];
   const eps = 1e-7;
@@ -12173,18 +12441,19 @@ function placeComponents(items, connections, settings) {
     let best = null,
       min = Infinity;
     for (const form of item.forms) {
-      const targets = links.map(({ i, j, to }) => {
+      const targets = links.map(({ i, j, to, weight }) => {
         const q = map.get(to);
         return [
           q.x + q.pins[j][0] - form.pins[i][0],
           q.y + q.pins[j][1] - form.pins[i][1],
+          weight,
         ];
       });
       const tx = targets.length
-        ? targets.reduce((s, p) => s + p[0], 0) / targets.length
+        ? targets.reduce((s, p) => s + p[0]*p[2], 0) / targets.reduce((s,p)=>s+p[2],0)
         : mid[0];
       const ty = targets.length
-        ? targets.reduce((s, p) => s + p[1], 0) / targets.length
+        ? targets.reduce((s, p) => s + p[1]*p[2], 0) / targets.reduce((s,p)=>s+p[2],0)
         : mid[1];
       const left = margin + form.w / 2,
         top = margin + form.h / 2,
@@ -12195,7 +12464,7 @@ function placeComponents(items, connections, settings) {
         x = Math.max(left, Math.min(right, x));
         y = Math.max(top, Math.min(bottom, y));
         let cost = 0;
-        for (const [u, v] of targets) cost += Math.hypot(u - x, v - y);
+        for (const [u, v, weight] of targets) cost += weight*Math.hypot(u - x, v - y);
         cost +=
           (targets.length ? 0.00001 : 1) * Math.hypot(mid[0] - x, mid[1] - y);
         if (cost >= min - 1e-8) return;
@@ -12252,7 +12521,7 @@ function placeComponents(items, connections, settings) {
           const rank =
             pass === 1
               ? i.links.filter((l) => map.has(l.to)).length * 10000 +
-                i.links.length * 100 +
+                i.links.reduce((s,l)=>s+l.weight,0) * 100 +
                 Math.sqrt(i.area)
               : i.area;
           if (rank > score) {
@@ -12281,12 +12550,28 @@ function placeComponents(items, connections, settings) {
       for (const l of i.links) {
         const p = map.get(l.to);
         length +=
-          Math.hypot(
+          l.weight*Math.hypot(
             q.x + q.pins[l.i][0] - p.x - p.pins[l.j][0],
             q.y + q.pins[l.i][1] - p.y - p.pins[l.j][1],
           ) / 2;
       }
-    layouts.push({ map, length });
+    const edges=[];
+    for(const [item,q] of map)for(const link of item.links) {
+      const peer=map.get(link.to);
+      if(!peer||item.a.id>=link.to.a.id)continue;
+      edges.push({a:[q.x+q.pins[link.i][0],q.y+q.pins[link.i][1]],
+        b:[peer.x+peer.pins[link.j][0],peer.y+peer.pins[link.j][1]],
+        from:item.a.id,to:link.to.a.id,name:link.name,weight:link.weight});
+    }
+    const orient=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    let crossings=0;
+    for(let i=0;i<edges.length;i++)for(let j=0;j<i;j++){
+      const x=edges[i],y=edges[j];
+      if(x.name&&x.name===y.name||[x.from,x.to].some(id=>id===y.from||id===y.to))continue;
+      if(orient(x.a,x.b,y.a)*orient(x.a,x.b,y.b)<-1e-8&&
+         orient(y.a,y.b,x.a)*orient(y.a,y.b,x.b)<-1e-8)crossings+=Math.max(x.weight,y.weight);
+    }
+    layouts.push({ map, length:length+20*crossings });
   }
   if (!layouts.length) {
     const { item, count } = failure;
@@ -12368,7 +12653,9 @@ $("placeForm").onsubmit = async (e) => {
   try {
     const items = parts.map(a=>({a,fixed:fixed(a),body:packageBounds(a)}));
     if (!dialog.open) return;
-    const links = planTracks().map((t) => [t.a, t.b]);
+    const net=nets();
+    const links = planTracks().map((t) => [t.a, t.b,
+      Math.min(12,1+netDemand(net.title(t.a),net)*3),net.title(t.a)]);
     const { map } = placeComponents(items, links, settings);
     if (parts.every(fixed)) {
       message.textContent = "Все детали закреплены. Снимите фиксацию хотя бы с одной.";
@@ -20913,7 +21200,7 @@ function gerberWriter(fn) {
   }
   function finish() {
     return [
-      "%TF.GenerationSoftware,PinBridge,Studio,0.26*%",
+      "%TF.GenerationSoftware,PinBridge,Studio,0.33*%",
       "%TF.SameCoordinates,Original*%",
       "%TF.FileFunction," + fn + "*%",
       ...(fn.startsWith("Profile")
@@ -20945,7 +21232,7 @@ function drillProgram(holes, nonPlated = false) {
   const out = [
     "M48",
     "; #@! TF.FileFunction," + (nonPlated ? "NonPlated,1,"+(d.copperCount||2)+",NPTH" : "Plated,1,"+(d.copperCount||2)+",PTH"),
-    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.26",
+    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.33",
     ";FORMAT={-:-/ absolute / metric / decimal}",
     "METRIC",
     "G90",
@@ -21092,7 +21379,45 @@ function fabricationFiles(settings) {
     });
   const mounting=boardMounts().map(([x,y,hole])=>({x,y,hole,nonPlated:true}));
   if(mounting.length)files.push({ext:"npth",name:"Сверловка NPTH",color:"#9efad0",data:drillProgram(mounting,true)});
+  const extraLayers=[[17,"GME","Mechanical","Other,Mechanical"],
+    [10,"GDL","Document","Other,Document"],
+    [18,"GTA","F.Assembly","AssemblyDrawing,Top"],
+    [19,"GBA","B.Assembly","AssemblyDrawing,Bot"]];
+  for(const [id,ext,name,fn] of extraLayers) {
+    const graphics=(d.graphics||[]).filter(g=>!g.sch&&(g.layer??10)===id);
+    const parts=id===18?d.parts.filter(a=>!power(a)&&!a.bottom):
+      id===19?d.parts.filter(a=>!power(a)&&a.bottom):[];
+    if(!graphics.length&&!parts.length)continue;
+    add(ext,name,colors[id],fn,w=>{
+      for(const g of graphics)plotDocumentGraphic(w,g);
+      for(const a of parts) {
+        const [x0,y0,x1,y1]=mechanicalBox(a);
+        w.line([[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]],.12);
+      }
+    });
+  }
   return { files, holes:[...holes,...mounting], warnings };
+}
+function plotDocumentGraphic(w,g) {
+  const [[x,y],[a,b]]=g.points;
+  const circle=(cx,cy,r,start=0,end=2*Math.PI)=>Array.from({length:49},(_,i)=>{
+    const theta=start+(end-start)*i/48;
+    return [cx+r*Math.cos(theta),cy+r*Math.sin(theta)];
+  });
+  if(g.kind==="rect")w.line([[x,y],[a,y],[a,b],[x,b],[x,y]],.12);
+  else if(g.kind==="circle")w.line(circle(x,y,Math.hypot(a-x,b-y)),.12);
+  else if(g.kind==="arc")w.line(circle((x+a)/2,(y+b)/2,Math.hypot(a-x,b-y)/2,
+    Math.atan2(y-b,x-a),Math.atan2(y-b,x-a)+Math.PI),.12);
+  else {
+    w.line([[x,y],[a,b]],.12);
+    if(g.kind==="arrow"||g.kind==="dimension"){
+      const angle=Math.atan2(b-y,a-x);
+      const head=(u,v,t)=>w.line([[u+Math.cos(t+.45),v+Math.sin(t+.45)],[u,v],
+        [u+Math.cos(t-.45),v+Math.sin(t-.45)]],.12);
+      head(a,b,angle+Math.PI);
+      if(g.kind==="dimension")head(x,y,angle);
+    }
+  }
 }
 
 </script>
@@ -21340,8 +21665,10 @@ function fabricationPreflight() {
   if (!pads.length) warnings.push("На плате нет площадок.");
   const invalidHoles = holes.some((p) => p.hole >= Math.min(p.w, p.h));
   if (invalidHoles) warnings.push("Сверление больше площадки или равно ей.");
-  const free = rows.filter((q) => q.advisory).length;
+  const free = rows.filter((q) => q.advisory&&q.message.includes("свободный вывод")).length;
   if (free) warnings.push("Свободных выводов: " + free + ". Проверьте назначение.");
+  const review = rows.filter((q) => q.advisory&&!q.message.includes("свободный вывод")).length;
+  if(review)warnings.push("Электрические оценки: "+review+". Проверьте у изготовителя.");
   const ready = (!!pads.length || !!d.cuts?.length || !!d.boardOutline || !!boardMounts().length) && !invalidHoles && !critical.length;
   return { rows, critical, warnings, ready, report: !ready ?
     "ZIP заблокирован: исправьте замечания на плате." :
@@ -22190,6 +22517,7 @@ function validStudio(b) {
             validPage(g) &&
             typeof g.sch === "boolean" &&
             graphicTools.includes(g.kind) &&
+            (g.layer===undefined||(!g.sch&&[10,17,18,19].includes(g.layer))) &&
             Array.isArray(g.points) &&
             g.points.length === 2 &&
             g.points.every(
@@ -22533,7 +22861,7 @@ function startPen(kind, name) {
     (kind === "slot" ? "Ширина" : kind === "hole" ? "Ø" : "Радиус") + " мм ";
   $("penSize").value = size ?? 0;
   if (size !== undefined) visible[3] = true;
-  if (graphicTools.includes(kind)) visible[10] = true;
+  if (graphicTools.includes(kind)) visible[sch?10:graphicLayer] = true;
   msg(
     ["rim", "cut"].includes(kind)
       ? "Укажите вершины. Замкните первой точкой или Enter · Backspace убирает точку"
@@ -22625,6 +22953,7 @@ function finishPen() {
         points,
         page: sch ? sheetIndex : 0,
         sch: !!sch,
+        ...(!sch?{layer:graphicLayer}:{}),
       });
     } else {
       const next = { ...d };
@@ -22707,11 +23036,11 @@ function putVia(e) {
     msg(err.message);
   }
 }
-function drawGraphic(kind, [[x, y], [a, b]], attr = "") {
+function drawGraphic(kind, [[x, y], [a, b]], attr = "", graphicColor) {
   const len = Math.hypot(a - x, b - y),
     angle = Math.atan2(b - y, a - x),
     p = x + "," + y + " " + a + "," + b;
-  const color = sch ? (kind === "bus" ? "#3259b1" : "#315475") : colors[10];
+  const color = graphicColor || (sch ? (kind === "bus" ? "#3259b1" : "#315475") : colors[graphicLayer]);
   let shape = '<path d="M' + p + '"/>';
   if (kind === "rect")
     shape =
@@ -22777,12 +23106,23 @@ function drawGraphic(kind, [[x, y], [a, b]], attr = "") {
   );
 }
 function editGraphic(i) {
-  studioDialog("Графический объект", '<div id="graphicOps"></div>');
+  const g=d.graphics[i];
+  studioDialog("Графический объект",(g.sch?"":'<label>Слой<select id="graphicLayerEdit">'+
+    [[10,"Document"],[17,"Mechanical"],[18,"F.Assembly"],[19,"B.Assembly"]]
+      .map(([id,name])=>'<option value="'+id+'" '+((g.layer??10)===id?'selected':'')+'>'+name+'</option>').join("")+
+    '</select></label><button onclick="saveGraphicLayer('+i+')">Перенести на слой</button>')+
+    '<div id="graphicOps"></div>');
   studioAction("graphicOps", "Удалить", () => {
     mark();
     d.graphics.splice(i, 1);
     refresh();
   });
+}
+function saveGraphicLayer(i) {
+  const next=+$("graphicLayerEdit").value;
+  if(!drawingLayerIds.includes(next))return;
+  mark();d.graphics[i].layer=next;graphicLayer=next;visible[next]=true;
+  $("studioBox").close();refresh();
 }
 function penPreview() {
   if (!pen) return "";
@@ -22791,7 +23131,7 @@ function penPreview() {
     w = +$("penSize").value;
   let shape = "";
   if (graphicTools.includes(kind) && points.length)
-    shape = drawGraphic(kind, p);
+    shape = drawGraphic(kind, p,"",colors[graphicLayer]);
   else if (kind === "hole")
     shape =
       '<circle cx="' +
@@ -22829,10 +23169,10 @@ function penPreview() {
 }
 function drawingOverlay() {
   let out = "";
-  if (sch || visible[10])
+  if (sch || objectVisible.graphics)
     for (const [i, g] of (d.graphics || []).entries())
-      if (g.sch === !!sch && (!sch || onPage(g)))
-        out += drawGraphic(g.kind, g.points, 'data-index="' + i + '"');
+      if (g.sch === !!sch && (sch ? onPage(g) : visible[g.layer??10]))
+        out += drawGraphic(g.kind, g.points, 'data-index="' + i + '"',sch?undefined:colors[g.layer??10]);
   if (!sch) return out + processLayers();
   const label = (key, v) => {
     const a = pinOwner(key);
@@ -23149,12 +23489,13 @@ function layerDialog() {
       return;
     }
     mark();
+    resizeStackup(count);
     d.copperCount = count;
     tool("select");
     refresh();
     layerDialog();
   };
-  for (const i of [...copperIds(), 2, 15, 3, 6, 7, 8,16, 9, 10, 4, 5]) {
+  for (const i of [...copperIds(), 2, 15, 3, 6, 7, 8,16, 9, 10,17,18,19, 4, 5]) {
     const row = document.createElement("div"),
       copper = copperIds().includes(i);
     row.innerHTML =
@@ -23165,7 +23506,8 @@ function layerDialog() {
       '"><button>' +
       (copper ? copperName(i) : names[i]) +
       "</button><small>" +
-      (copper ? (layer === i ? "Активный" : "Выбрать") : "Показать") +
+      (copper ? (layer === i ? "Активный" : "Выбрать") :
+        drawingLayerIds.includes(i)?(graphicLayer===i?"Активный":"Выбрать"):"Показать") +
       "</small>";
     row.children[0].onchange = (e) => {
       visible[i] = e.target.checked;

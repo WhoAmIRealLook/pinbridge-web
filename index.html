@@ -2911,12 +2911,43 @@ body.night #viewer aside h3 {
 }
 
 </style>
+    <style>
+#studioBox:not(.dropMenu) .pfStep{border:1px solid #d5dee9;border-radius:10px;padding:12px;margin:10px 0;background:#f8fafc;color:#202b3d}
+.pfStep h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+.pfStep .pfGood{color:#16815a;font-size:.85em}.pfStep .pfBad{color:#b84b2f;font-size:.85em}
+.pfRows{display:grid;gap:4px;max-height:190px;overflow:auto}.pfRows button{text-align:left;white-space:normal}
+.pfVerdict{font-weight:700;border-left:3px solid #c97840;padding:8px 12px}
+
+</style>
+    <style>
+.thermalInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.thermalActions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#thermalCanvas{display:block;width:100%;height:auto;max-height:46vh;border:1px solid #bac7d4;border-radius:8px;background:#1a293a}
+#thSummary{font-weight:600;line-height:1.55;margin:10px 0}
+#thPeaks{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 14px}
+@media(max-width:720px){.thermalInputs{grid-template-columns:1fr}}
+
+</style>
+    <style>
+.signalRows{display:grid;gap:6px;margin:12px 0;max-height:52vh;overflow:auto}
+.signalRows button{text-align:left;white-space:normal;border-left:3px solid #26996b}
+.signalRows button.warn{border-left-color:#d67a39}
+.signalRows small{display:block;margin-top:3px;line-height:1.4}
+
+</style>
+    <style>
+.workspaceCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.workspaceCards button{text-align:left;white-space:normal;padding:14px;border:1px solid #b8c5d5;border-radius:10px}
+.workspaceCards strong,.workspaceCards small{display:block}.workspaceCards small{margin-top:5px;line-height:1.4}
+@media(max-width:600px){.workspaceCards{grid-template-columns:1fr}}
+
+</style>
   </head>
   <body>
     <header id="topBar">
       <b>◈ PinBridge</b>
       <details class="fly" id="filesMenu"><summary>Файл</summary><div class="drop"><button onclick="fresh()">Новый</button>
-      <button onclick="$('file').click()">Открыть</button>
+      <button onclick="$('file').click()">Открыть PinBridge</button><button onclick="$('kicadFile').click()">Импорт KiCad PCB…</button>
       <button onclick="save()">Сохранить</button><button onclick="restoreDialog()">История автосохранений</button></div></details><details id="actions" class="fly">
         <summary>Правка</summary>
         <div>
@@ -2944,9 +2975,9 @@ body.night #viewer aside h3 {
       <details class="fly" id="routesMenu"><summary>Трассировка</summary><div class="drop"><button onclick="netManager()">Менеджер цепей</button><button id="netInspectorButton" onclick="openNetInspector()" aria-pressed="false">Подсветка цепи</button>
       <button id="zoneButton" onclick="openZones()">▨ Полигон</button><button id="octiTool" onclick="startOctiTool()" title="Трассировать с поворотами 45° и соблюдать зазоры">Трасса 45°</button>
       <button id="netClassButton" onclick="openNetClasses()">Группы цепей</button>
-      <button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button><button onclick="startShove()">45° с расталкиванием</button><button onclick="startPen('via','Переход')">Переход на дорожке</button></div></details><button id="reviewButton" onclick="auditProject()" title="Проверить схему и плату">Проверить</button><details class="fly" id="inspectMenu"><summary aria-label="Другие проверки" title="Другие проверки">▾</summary><div class="drop"><button onclick="auditProject()">Все проверки</button><button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">Схема · ERC</button><button onclick="audit()">Плата · DRC</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="svg()">Экспорт SVG</button>
+      <button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button><button onclick="startShove()">45° с расталкиванием</button><button onclick="startPen('via','Переход')">Переход на дорожке</button></div></details><button id="reviewButton" onclick="auditProject()" title="Проверить схему и плату">Проверить</button><details class="fly" id="inspectMenu"><summary aria-label="Другие проверки" title="Другие проверки">▾</summary><div class="drop"><button onclick="auditProject()">Все проверки</button><button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">Схема · ERC</button><button onclick="audit()">Плата · DRC</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button><button onclick="thermalDialog()">Тепловая карта</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="svg()">Экспорт SVG</button>
       <button onclick="pcb()">KiCad PCB</button>
-      <button id="gerber" onclick="openFabrication()">Gerber / производство</button>
+      <button onclick="productionPreflight()">Подготовить к производству</button><button id="gerber" onclick="openFabrication()">Gerber / производство</button>
       <button id="assemblyButton" onclick="openAssembly()">BOM / монтаж</button><button onclick="startGuide()">Пошаговый монтаж 3D</button><button id="fab" onclick="original()">Исходный комплект ZIP</button></div></details><button id="simulationMenu" onclick="Bench.open()">Симуляция</button><details class="fly" id="viewMenu"><summary>Вид</summary><div class="drop"><button onclick="themeDialog()">Тема и панели…</button><button onclick="fit(true)">Вписать в окно</button><button onclick="centerSelection()">К выделенному объекту</button><button onclick="zoom(1.25)">Приблизить</button><button onclick="zoom(.8)">Отдалить</button><hr><button onclick="toggleDock('left')">Левая панель</button><button onclick="toggleDock('right')">Правая панель</button><button onclick="toggleDock('both')">Скрыть / показать обе</button><button onclick="resetDocks()">Сбросить ширину панелей</button><button onclick="shortcutDialog()">Горячие клавиши</button></div></details>
       <span><small id="localState"></small></span>
     </header>
@@ -3063,7 +3094,7 @@ body.night #viewer aside h3 {
       <span id="scale"></span>
       <span>мм　 /　PinBridge</span>
     </footer>
-    <input hidden id="file" type="file" accept=".json,.pb" />
+    <input hidden id="file" type="file" accept=".json,.pb" /><input hidden id="kicadFile" type="file" accept=".kicad_pcb" />
     <dialog id="dlg">
       <div class="bar">
         <strong>✦　Сделать с помощью ИИ</strong>
@@ -5507,7 +5538,8 @@ function validateTree(a) {
   return a;
 }
 function boot() {
-  let demo = adapter(6, 2);
+  let demo = showcaseBoard();
+  validateBoard(copy(demo));
   ws = {
     format: "PB6",
     f: 0,
@@ -5518,21 +5550,35 @@ function boot() {
         name: "Мои платы",
         projects: [
           {
-            name: "Переходник 6 контактов",
-            versions: [
-              { name: "Обмен 2 и 3", board: demo },
-              { name: "Прямое соединение", board: adapter(6, 0) },
-            ],
+            name: "STM32 SensorHub · пример",
+            versions: [{ name: "Демонстрационная плата", board: demo }],
           },
+          {name:"Переходник 6 контактов",versions:[
+            {name:"Обмен 2 и 3",board:adapter(6,2)},
+            {name:"Прямое соединение",board:adapter(6,0)},
+          ]},
         ],
       },
     ],
   };
   try {
     let old = localStorage.getItem(STORE);
-    if (old) ws = validateTree(JSON.parse(old));
+    if (old) {
+      ws = validateTree(JSON.parse(old));
+      const projects=ws.folders[0]?.projects;
+      if(projects&&!projects.some(p=>p.name==="STM32 SensorHub · пример")){
+        const selected=ws.f===0&&ws.p===0&&ws.v===0&&
+          projects[0]?.name==="Переходник 6 контактов"&&
+          JSON.stringify(projects[0]?.versions[0]?.board)===JSON.stringify(adapter(6,2));
+        projects.unshift(projectOf("STM32 SensorHub · пример",demo));
+        if(ws.f===0)ws.p+=selected?0:1;
+        if(selected)ws.v=0;
+      }
+    }
   } catch {}
   switchBoard(ws.f, ws.p, ws.v, 0, false);
+  const mode=localStorage.getItem("pbWorkspaceMode");
+  if(mode)workspaceMode(mode,false);
 }
 function importData(x) {
   if (x.format === "PB6") {
@@ -6388,6 +6434,8 @@ function objectPropertyPanel(a) {
   if (!power(a) && !["R","C","L"].includes(a.type))
     top += propertyInput("loadA","Максимальное потребление, А",a.loadA,
       {type:"number",min:0,max:30,optional:true,placeholder:"По документации производителя"});
+  if (!power(a)) top += propertyInput("lossW","Выделяемое тепло, Вт",a.lossW,
+    {type:"number",min:0,max:50,optional:true,placeholder:"По документации или измерению"});
   const initial = sch ? "Схема" : "Плата";
   const posPCB = xy("x","y") + rotationSelect("angle","Поворот на плате",a.angle);
   const posSheet = xy("u","b") + rotationSelect("sheetAngle","Поворот на схеме",a.sheetAngle);
@@ -6395,6 +6443,11 @@ function objectPropertyPanel(a) {
   top += propertyGroup("Положение на схеме",posSheet,initial === "Схема" || power(a));
   if (power(a)) return top + "<small>Метка задаёт имя соединения, но не создаёт площадку или медь.</small>";
   top += '<button type="button" onclick="openCustomFootprint()">Своё посадочное место / 3D</button>';
+  const evidence=componentEvidence(a);
+  if(evidence)top += propertyGroup("Достоверность модели",
+    '<small>Символ: '+esc(evidence.symbol)+'<br>PCB: '+esc(evidence.footprint)+
+    '<br>3D: '+esc(evidence.model)+'</small>'+
+    (evidence.review?'<p>Сверьте маркировку, выводы и размеры по документации производителя.</p>':''));
   if (chip(a)) {
     const [family,pkg,pins] = DB[a.model];
     return top + (draftPackage(a) ?
@@ -6462,7 +6515,8 @@ function isValidPropertyData(x) {
     Object.keys(f).every(k=>Object.hasOwn(fabricationDefaults,k)) &&
     Object.entries(f).every(([k,v])=> k === "mask" ?
       Number.isFinite(v) && v>=0 && v<=.2 : typeof v === "boolean"))) &&
-    x.parts.every(a=> (a.footprint === undefined && a.customModel === undefined && a.customFootprintVerified === undefined ||
+    x.parts.every(a=> (a.lossW===undefined||Number.isFinite(a.lossW)&&a.lossW>=0&&a.lossW<=50) &&
+      (a.footprint === undefined && a.customModel === undefined && a.customFootprintVerified === undefined ||
        validateCustomPart(a)) && [["ratingW",1000],["ratingV",50000]].every(([k,max])=>
       a[k] === undefined || Number.isFinite(a[k]) && a[k]>=.001 && a[k]<=max));
 }
@@ -7129,7 +7183,7 @@ function draw() {
          '<circle cx="'+x+'" cy="'+y+'" r="'+diam/2+'" stroke="#ffad6b" fill="#211b2a" stroke-width=".12"/></g>').join("")+
        '</g>';
   }
-  v += (objectVisible.zones||sch?zoneDrawing():"")+sheetFrame();
+  v += (objectVisible.zones||sch?zoneDrawing():"")+sheetFrame()+thermalOverlaySvg();
   const drawn = sch ? schematicConnections().filter(onPageWire) : trackList();
   if (!sch)
     for (const t of drawn.filter((t) => t.pending&&visible[4]&&objectVisible.tracks)) {
@@ -8395,7 +8449,7 @@ function validateBoard(x) {
   if (x.w < 5 || x.h < 5 || x.w > 500 || x.h > 500) throw Error();
   let num = (v) => Number.isFinite(v) && Math.abs(v) < 10000;
   if (
-    !validStudio(x) || !validExtras(x) || !isValidPropertyData(x) || !validateOutlineData(x) || !validateNetClasses(x.netClasses) || !validStackup(x) || !validPowerNets(x) ||
+    !validStudio(x) || !validExtras(x) || !isValidPropertyData(x) || !validateOutlineData(x) || !validateNetClasses(x.netClasses) || !validStackup(x) || !validPowerNets(x) || !validThermal(x) ||
     x.parts.some(a=>a.loadA!==undefined&&(!Number.isFinite(a.loadA)||a.loadA<0||a.loadA>30)) ||
     x.parts.some(a=>!validAssemblyPart(a)) ||
     ![x.w, x.h].every(num) ||
@@ -8651,6 +8705,153 @@ function pcb() {
   audit();
 }
 
+
+</script>
+    <script>
+// Conservative PCB importer. Unsupported copper is rejected instead of dropped.
+function parseKiCadPCB(text) {
+  if(typeof text!=="string"||text.length>12_000_000)throw Error("Файл KiCad слишком большой (предел 12 МБ).");
+  let at=0,tokens=0;
+  const white=()=>{while(/\s/.test(text[at]||""))at++;};
+  const atom=()=>{
+    white();
+    if(text[at]==='"'){
+      const start=at++;
+      while(at<text.length){
+        if(text[at]==="\\"){at+=2;continue;}
+        if(text[at++]==='"')return JSON.parse(text.slice(start,at));
+      }
+      throw Error("Незакрытая строка KiCad.");
+    }
+    const start=at;
+    while(at<text.length&&!/[\s()]/.test(text[at]))at++;
+    if(start===at)throw Error("Неожиданный токен KiCad.");
+    return text.slice(start,at);
+  };
+  const list=(depth=0)=>{
+    if(depth>100||++tokens>500_000)throw Error("Слишком сложный файл KiCad.");
+    white();if(text[at++]!=="(")throw Error("Ожидалась секция KiCad.");
+    const out=[];
+    while(at<text.length){
+      white();
+      if(text[at]===")"){at++;return out;}
+      out.push(text[at]==="("?list(depth+1):atom());
+    }
+    throw Error("Незакрытая секция KiCad.");
+  };
+  const root=list();white();
+  if(at!==text.length||root[0]!=="kicad_pcb")throw Error("Ожидался файл .kicad_pcb.");
+  return root;
+}
+const kcChildren=(node,key)=>node.filter(v=>Array.isArray(v)&&v[0]===key);
+const kcOne=(node,key)=>kcChildren(node,key)[0];
+const kcNum=(v)=>{const n=Number(v);if(!Number.isFinite(n))throw Error("Недопустимая координата KiCad.");return n;};
+function importKiCadPCB(text,name="KiCad PCB") {
+  const root=parseKiCadPCB(text);
+  const unsupported=["via","zone","arc","gr_arc","gr_poly","gr_curve"].filter(k=>kcChildren(root,k).length);
+  if(unsupported.length)throw Error("Этот импорт пока не поддерживает: "+unsupported.join(", ")+". Плата оставлена без изменений.");
+  const outlines=kcChildren(root,"gr_rect").filter(q=>kcOne(q,"layer")?.[1]==="Edge.Cuts");
+  if(outlines.length!==1||kcChildren(root,"gr_line").some(q=>kcOne(q,"layer")?.[1]==="Edge.Cuts"))
+    throw Error("Для импорта нужен один прямоугольный контур Edge.Cuts без вырезов.");
+  const rect=outlines[0],start=kcOne(rect,"start"),end=kcOne(rect,"end");
+  if(!start||!end)throw Error("Не найден размер платы KiCad.");
+  const x0=Math.min(kcNum(start[1]),kcNum(end[1])),y0=Math.min(kcNum(start[2]),kcNum(end[2])),
+    w=Math.abs(kcNum(start[1])-kcNum(end[1])),h=Math.abs(kcNum(start[2])-kcNum(end[2]));
+  if(w<5||h<5||w>500||h>500)throw Error("Габариты KiCad вне диапазона PinBridge.");
+  const board={name,w,h,parts:[],tracks:[],assignments:{},routeSchema:1};
+  const padsByNet=new Map(),used=new Set();
+  for(const fp of kcChildren(root,"footprint")){
+    const layer=kcOne(fp,"layer")?.[1];
+    if(layer!=="F.Cu")throw Error("Импорт нижней стороны и иных слоёв компонентов пока не поддерживается.");
+    const pos=kcOne(fp,"at"),ref=kcChildren(fp,"property").find(q=>q[1]==="Reference")?.[2],
+      value=kcChildren(fp,"property").find(q=>q[1]==="Value")?.[2]||String(fp[1]||"Компонент"),
+      rawPads=kcChildren(fp,"pad");
+    if(!pos||!rawPads.length)throw Error("Компонент KiCad без позиции или площадок.");
+    if(rawPads.some(q=>!/^\d+$/.test(String(q[1])))){
+      if(String(fp[1]).startsWith("PB_MountingHole"))continue;
+      throw Error("Площадки без числовых номеров пока не поддерживаются.");
+    }
+    const count=rawPads.length,ic=Object.hasOwn(DB,value)&&DB[value][2].length===count;
+    if(count>(ic?176:24))throw Error("Для "+ref+" нужен компонент из библиотеки с "+count+" выводами.");
+    const prefix=ic?"DD":/^[RCL]\d+$/.test(ref||"")?ref[0]:"XP";
+    let serial=1;while(used.has(prefix+serial))serial++;
+    const id=prefix+serial;used.add(id);
+    const fx=kcNum(pos[1])-x0,fy=kcNum(pos[2])-y0,angle=(kcNum(pos[3]||0)*Math.PI/180),
+      ca=Math.cos(angle),sa=Math.sin(angle),pads=[];
+    for(const node of rawPads){
+      const n=+node[1],loc=kcOne(node,"at"),size=kcOne(node,"size"),drill=kcOne(node,"drill"),
+        layerNames=kcOne(node,"layers")||[];
+      if(!Number.isInteger(n)||n<1||n>count||pads[n-1]||!loc||!size)
+        throw Error("Повтор или пропуск номера площадки у "+ref+".");
+      if(!["smd","thru_hole"].includes(node[2])||
+        !["circle","rect","roundrect","oval"].includes(node[3])||
+        (node[2]==="smd"&&!layerNames.includes("F.Cu")))
+        throw Error("Площадка "+ref+"."+n+" имеет неподдерживаемую форму или слой.");
+      const px=kcNum(loc[1]),py=kcNum(loc[2]),wx=kcNum(size[1]),hy=kcNum(size[2]),
+        hole=drill?kcNum(drill[1]):0;
+      pads[n-1]=[+(ca*px-sa*py).toFixed(6),+(sa*px+ca*py).toFixed(6),wx,hy,hole,node[3]];
+      const net=kcOne(node,"net");
+      if(net){
+        const k=id+"."+n,netId=String(net[1]);
+        if(net[2])board.assignments[k]=String(net[2]);
+        if(!padsByNet.has(netId))padsByNet.set(netId,[]);
+        padsByNet.get(netId).push({key:k,x:fx+pads[n-1][0],y:fy+pads[n-1][1]});
+      }
+    }
+    if(pads.some(p=>!p))throw Error("Неполная нумерация площадок у "+ref+".");
+    const box=[Math.min(...pads.map(p=>p[0]-p[2]/2))-.25,Math.min(...pads.map(p=>p[1]-p[3]/2))-.25,
+      Math.max(...pads.map(p=>p[0]+p[2]/2))+.25,Math.max(...pads.map(p=>p[1]+p[3]/2))+.25];
+    const a={...examplePart(ic?value:prefix),id,x:fx,y:fy,u:fx*1.5,b:fy*1.5,
+      v:String(value),n:count,footprint:{name:String(fp[1]).slice(0,65),pads,box}};
+    if(ref&&ref!==id)a.caption=String(ref).slice(0,96);
+    board.parts.push(a);
+  }
+  const segments=kcChildren(root,"segment"),byNet=new Map(),layers={"F.Cu":0,"B.Cu":1};
+  for(const s of segments){
+    const net=String(kcOne(s,"net")?.[1]||0),layer=kcOne(s,"layer")?.[1],
+      start=kcOne(s,"start"),end=kcOne(s,"end"),width=kcOne(s,"width");
+    if(!start||!end||!width||!Object.hasOwn(layers,layer))
+      throw Error("Неподдерживаемая дорожка KiCad.");
+    if(!byNet.has(net))byNet.set(net,[]);
+    byNet.get(net).push({a:[kcNum(start[1])-x0,kcNum(start[2])-y0],
+      b:[kcNum(end[1])-x0,kcNum(end[2])-y0],w:kcNum(width[1]),l:layers[layer]});
+  }
+  const pointKey=p=>p.map(v=>v.toFixed(3)).join(",");
+  for(const [net,items] of byNet){
+    const pads=padsByNet.get(net)||[];
+    if(pads.length!==2||new Set(items.map(q=>q.l)).size!==1||
+      new Set(items.map(q=>q.w.toFixed(5))).size!==1)
+      throw Error("Цепь "+net+" имеет ветвление, переходы или разные ширины. Импорт остановлен без изменений.");
+    const graph=new Map();
+    for(const s of items)for(const [a,b] of [[s.a,s.b],[s.b,s.a]]){
+      const k=pointKey(a);if(!graph.has(k))graph.set(k,[]);graph.get(k).push(b);
+    }
+    const [first,last]=pads,from=pointKey([first.x,first.y]),to=pointKey([last.x,last.y]);
+    if(!graph.has(from)||!graph.has(to)||[...graph.values()].some(v=>v.length>2))
+      throw Error("Цепь "+net+" не является простой трассой между двумя площадками.");
+    const path=[],seen=new Set();let here=from,previous="";
+    while(here!==to){
+      const options=graph.get(here)||[],next=options.find(p=>pointKey(p)!==previous);
+      if(!next||seen.has(here))throw Error("Неполная трасса цепи "+net+".");
+      seen.add(here);previous=here;here=pointKey(next);
+      if(here!==to)path.push(next);
+    }
+    if(seen.size!==graph.size-1)throw Error("Цепь "+net+" содержит дополнительные сегменты.");
+    board.tracks.push({id:"T"+(board.tracks.length+1),a:first.key,b:last.key,
+      l:items[0].l,w:items[0].w,path,sheet:[],pending:false});
+  }
+  validateBoard(copy(board));
+  return board;
+}
+$("kicadFile").onchange=async e=>{
+  const file=e.target.files?.[0];e.target.value="";
+  if(!file)return;
+  try{
+    const board=importKiCadPCB(await file.text(),file.name.replace(/\.kicad_pcb$/i,""));
+    newVersion(board,"Импорт KiCad · "+file.name.slice(0,55));
+    msg("KiCad PCB импортирован: "+board.parts.length+" компонентов, "+board.tracks.length+" дорожек. Проверьте Э3 и DRC.");
+  }catch(error){msg(error.message);}
+};
 
 </script>
     <script>
@@ -9253,6 +9454,7 @@ function surfaceTexture(bottom) {
     for(const [x,y,dia] of boardMounts())circle(x,y,dia/2);
     g.globalCompositeOperation="source-over";
   }
+  if(!bottom)thermalTexture(g);
   return cv;
 }
 // Only the mounted preview can overhang. Do not change the manufactured board
@@ -10627,7 +10829,7 @@ function jumpERC(i){
     b.setAttribute("aria-pressed",String(j===i)));
 }
 function ercMarker(){
-  if(!sch||!ercFocus||!($("schematicERCReport")||$("projectReview")))return "";
+  if(!sch||!ercFocus)return "";
   const a=find(ercFocus.split(".")[0]);
   if(!a||!onPage(a))return "";
   const [x,y]=end(ercFocus,1);
@@ -10663,6 +10865,92 @@ function auditProject() {
     '</div></div>';
   $("warn").parentElement.scrollTop = 0;
   draw();
+}
+
+</script>
+    <script>
+function componentEvidence(a) {
+  if (power(a) || a.type === "TXT") return null;
+  if (a.customModel || a.footprint) return {
+    symbol: a.userSymbol ? "Создан в проекте" : "Типовой символ",
+    footprint: a.customFootprintVerified ? "Проверен в проекте" : "Пользовательский / типовой",
+    model: a.customModel ? "Загружен в проект" : "Типовая геометрия",
+    review: !a.customFootprintVerified,
+  };
+  if (chip(a)) {
+    const pkg = DB[a.model]?.[1];
+    return {
+      symbol: catalogSources[a.model] ? "Каталог KiCad" : "Источник не указан",
+      footprint: pkg && PAD[pkg]?.length === a.n ? "Геометрия каталога" : "Проверьте площадки",
+      model: pkg && meshes[pkg] ? "Модель каталога KiCad" : "Типовая геометрия",
+      review: !catalogSources[a.model] || !pkg || PAD[pkg]?.length !== a.n || draftPackage(a),
+    };
+  }
+  return {symbol:"Типовой символ",footprint:"Типовое исполнение",model:"Типовая геометрия",review:true};
+}
+function showEvidence(id) {
+  const a=find(id),e=a&&componentEvidence(a);
+  if(!e)return;
+  $("studioBox").close();
+  choose(id);
+  msg(id+" · символ: "+e.symbol+"; место: "+e.footprint+"; 3D: "+e.model);
+}
+function productionPreflight() {
+  const erc=runSchematicERC(),drc=allFindings(),unrouted=planTracks().filter(t=>t.pending);
+  const uncertain=d.parts.filter(a=>componentEvidence(a)?.review);
+  const hardErc=erc.filter(q=>q.severity==="error");
+  const hardDrc=drc.filter(q=>!q.advisory);
+  const status=(count)=>'<b class="'+(count?'pfBad':'pfGood')+'">'+(count?count+' замечаний':'Готово')+'</b>';
+  const step=(title,count,body)=>'<section class="pfStep"><h3>'+esc(title)+' '+status(count)+'</h3>'+body+'</section>';
+  const linkRows=(rows,action)=>rows.map((q,i)=>({q,i}))
+    .sort((a,b)=>Number(!!a.q.advisory)-Number(!!b.q.advisory))
+    .slice(0,12).map(({q,i})=>
+    '<button onclick="$(\'studioBox\').close();'+action+'('+i+')">'+esc(q.message)+'</button>').join("");
+  // Keep the inspected result arrays stable while this report is open.
+  ercRows=erc; findings=drc;
+  studioDialog("Подготовка к производству",
+    '<p>Проверка текущего варианта · '+esc(d.name)+'. Перед заказом сверяйте корпус, распиновку и правила выбранной фабрики.</p>'+
+    step("Схема · ERC",hardErc.length,
+      '<div class="pfRows">'+(linkRows(erc,"jumpERC")||"Электрических ошибок не найдено.")+'</div>')+
+    step("PCB · DRC",hardDrc.length,
+      '<div class="pfRows">'+(linkRows(drc,"jumpFinding")||"Нарушений геометрии не найдено.")+'</div>')+
+    step("Неразведённые связи",unrouted.length,
+      '<p>'+unrouted.length+' соединений требуют медной трассы или подтверждённого полигона.</p>')+
+    step("Модели и посадочные места",uncertain.length,
+      '<div class="pfRows">'+uncertain.slice(0,12).map(a=>
+        '<button onclick="showEvidence(\''+a.id+'\')">'+esc(a.id+' · '+a.v)+'</button>').join("")+
+      (uncertain.length>12?'<small>Показаны первые 12 из '+uncertain.length+'.</small>':'')+'</div>')+
+    step("Выходные файлы",0,
+      '<p>Сформируйте Gerber и сверловку, затем сравните предпросмотр с PCB. Экспорт не подтверждает технологичность у конкретной фабрики.</p><button onclick="$(\'studioBox\').close();openFabrication()">Открыть предпросмотр Gerber</button>')+
+    '<p class="pfVerdict">'+(hardErc.length||hardDrc.length||unrouted.length||uncertain.length?
+      'Проект пока не готов к отправке на производство.':'Автоматические проверки пройдены; сверьте документацию компонентов и фабрики.')+'</p>');
+}
+
+</script>
+    <script>
+const workspaceModes = [
+  ["schematic","Схема","Листы, символы и соединения"],
+  ["layout","Разводка","Компоненты, цепи и слои PCB"],
+  ["review","Проверка","ERC, DRC и критические сигналы"],
+  ["production","Производство","Файлы платы и проверка перед заказом"],
+];
+function workspaceMode(mode,openTask=true) {
+  if(!workspaceModes.some(row=>row[0]===mode))return;
+  localStorage.setItem("pbWorkspaceMode",mode);
+  $("studioBox").close();
+  if(mode==="schematic"){view(1);panel(1);}
+  else if(mode==="layout"){view(0);panel(2);}
+  else if(mode==="review"){view(0);panel(0);if(openTask)auditProject();}
+  else {view(0);panel(0);if(openTask)productionPreflight();}
+  document.body.dataset.workspaceMode=mode;
+}
+function workspaceModeDialog() {
+  const active=localStorage.getItem("pbWorkspaceMode")||"layout";
+  studioDialog("Рабочее место",
+    '<p>Выберите задачу. Редактор покажет нужный документ и панель; остальные функции остаются в меню.</p>'+
+    '<div class="workspaceCards">'+workspaceModes.map(([id,title,info])=>
+      '<button class="'+(active===id?'chosen':'')+'" onclick="workspaceMode(\''+id+'\')"><strong>'+title+
+      '</strong><small>'+info+'</small></button>').join("")+'</div>');
 }
 
 </script>
@@ -11937,6 +12225,72 @@ function commitPairTracks(tracks) {
   for(const t of tracks) visible[t.l]=true;
   sel=tracks[0].id;
   view(0);
+}
+
+</script>
+    <script>
+function signalReview() {
+  const net=nets(),groups=(d.netClasses||[]).filter(q=>q.targetOhm),rows=[];
+  const routed=trackList().filter(hasCopper),
+    byName=new Map();
+  for(const t of routed){
+    const name=net.title(t.a);
+    if(!name)continue;
+    if(!byName.has(name))byName.set(name,[]);
+    byName.get(name).push(t);
+  }
+  const planeCovers=(layer,x,y)=> (d.zones||[]).some(q=>{
+    if(!/^(?:GND|VSS|VSSA|AGND|DGND)$/i.test(q.name)||q.layer!==layer)return false;
+    if(!q.points)return true;
+    let hit=false;
+    for(let i=0,j=q.points.length-1;i<q.points.length;j=i++){
+      const a=q.points[i],b=q.points[j];
+      if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;
+    }
+    return hit;
+  });
+  for(const group of groups)for(const name of group.nets){
+    const traces=byName.get(name)||[];
+    if(!traces.length){rows.push({kind:"warn",name,text:"Нет разведённой трассы",id:""});continue;}
+    const length=traces.reduce((sum,t)=>sum+trackLength(t),0),
+      id=traces[0].id;
+    let worst=0,broken=0,unestimated=0;
+    for(const t of traces)for(const s of segments(t)){
+      if(![0,1].includes(s.layer)){unestimated++;continue;}
+      const z=approximateImpedance(t.w,s.layer);
+      if(Number.isFinite(z))worst=Math.max(worst,Math.abs(z-group.targetOhm));
+      else unestimated++;
+      const opposite=s.layer===0?copperIds()[1]:copperIds().at(-2);
+      for(const p of [s.a,[(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2],s.b])
+        if(!planeCovers(opposite,...p)){broken++;break;}
+    }
+    const tolerance=group.targetOhm*group.tolerancePct/100;
+    const issues=[];
+    if(worst>tolerance)issues.push("оценка импеданса вне допуска");
+    if(broken)issues.push("нет сплошной опорной GND под "+broken+" участками");
+    if(unestimated)issues.push("внутренний слой: нужна отдельная модель импеданса");
+    rows.push({kind:issues.length?"warn":"ok",name,id,
+      text:length.toFixed(1)+" мм · "+group.targetOhm+" Ом ± "+group.tolerancePct+"% · "+
+        (issues.join("; ")||"предварительные условия выполнены")});
+  }
+  const seen=new Set();
+  for(const row of rows.slice()){
+    const match=/^(.*?)(?:_P|\+)$/.exec(row.name);
+    if(!match||seen.has(match[1]))continue;
+    const mate=rows.find(q=>q.name===match[1]+"_N"||q.name===match[1]+"-");
+    if(!mate)continue;
+    seen.add(match[1]);
+    const length=name=>(byName.get(name)||[]).reduce((sum,t)=>sum+trackLength(t),0),
+      delta=Math.abs(length(row.name)-length(mate.name));
+    rows.push({kind:delta>1?"warn":"ok",name:match[1]+" ±",id:row.id||mate.id,
+      text:"Разница длин "+delta.toFixed(2)+" мм (ориентир 1 мм; задайте предел по интерфейсу и стеку)."});
+  }
+  studioDialog("Критические сигналы",
+    '<p>Используются группы цепей с целевым импедансом. Оценка внешней микрополосковой дорожки не учитывает маску, соседнюю медь и переходы; для выпуска нужна проверка стека изготовителя.</p>'+
+    '<button onclick="$(\'studioBox\').close();openNetClasses()">Настроить группы цепей</button>'+
+    (rows.length?'<div class="signalRows">'+rows.map(row=>
+      '<button class="'+row.kind+'" '+(row.id?'onclick="$(\'studioBox\').close();view(0);choose(\''+row.id+'\')"':'disabled')+'><b>'+esc(row.name)+'</b><small>'+esc(row.text)+'</small></button>').join("")+'</div>':
+      '<p>Добавьте группе цепей целевой импеданс, затем проложите дорожки.</p>'));
 }
 
 </script>
@@ -21305,7 +21659,7 @@ function gerberWriter(fn) {
   }
   function finish() {
     return [
-      "%TF.GenerationSoftware,PinBridge,Studio,0.34*%",
+      "%TF.GenerationSoftware,PinBridge,Studio,0.35*%",
       "%TF.SameCoordinates,Original*%",
       "%TF.FileFunction," + fn + "*%",
       ...(fn.startsWith("Profile")
@@ -21337,7 +21691,7 @@ function drillProgram(holes, nonPlated = false) {
   const out = [
     "M48",
     "; #@! TF.FileFunction," + (nonPlated ? "NonPlated,1,"+(d.copperCount||2)+",NPTH" : "Plated,1,"+(d.copperCount||2)+",PTH"),
-    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.34",
+    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.35",
     ";FORMAT={-:-/ absolute / metric / decimal}",
     "METRIC",
     "G90",
@@ -23490,6 +23844,9 @@ function placeMenu() {
 function designMenu() {
   showMenu("designMenu", [
     ["Правка",benchActions()],
+    ["Рабочее место",[["Выбрать задачу…",workspaceModeDialog],["Схема",()=>workspaceMode("schematic")],
+      ["Разводка",()=>workspaceMode("layout")],["Проверка",()=>workspaceMode("review")],
+      ["Производство",()=>workspaceMode("production")]]],
     [
       "Документы",
       [
@@ -23499,6 +23856,8 @@ function designMenu() {
         ["Сравнить ревизии", openRevisionCompare],
         ["Слои PCB", layerDialog, "layers"],
         ["Горячие клавиши", shortcutDialog],
+        ["Критические сигналы",signalReview],
+        ["Тепловая карта",thermalDialog],
       ],
     ],
   ]);
@@ -30686,6 +31045,323 @@ Bench.thermoTracks = [
     drill: 0.3,
   },
 ];
+
+</script>
+    <script>
+// Precomputed copper for the editable STM32 showcase. Re-route in the editor after moving parts.
+const showcaseRoutes = [
+  {"id":"T67","a":"DD1.14","b":"XP9.5","w":0.2,"l":0,"sheet":[],"path":[[43.75,58.91]],"pending":false,"bridge":"PA4","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T68","a":"DD1.15","b":"XP9.6","w":0.2,"l":0,"sheet":[],"path":[[44.25,46.6625],[49.25,51.6625],[49.25,64.6625],[48.2125,65.7]],"pending":false,"bridge":"PA5","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T85","a":"DD2.1","b":"DD2.3","w":0.4,"l":0,"sheet":[],"path":[[18.3625,50.05],[19.3625,51.05],[18.4625,51.95]],"pending":false,"bridge":"+5V","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T89","a":"C9.1","b":"HL1.1","w":0.4,"l":0,"sheet":[],"path":[[80.6,37.4]],"pending":false,"bridge":"+5V","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T86","a":"DD2.3","b":"C3.1","w":0.4,"l":0,"sheet":[],"path":[[16,53.8125]],"pending":false,"bridge":"+5V","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T87","a":"DD2.3","b":"XP6.1","w":0.4,"l":0,"sheet":[],"path":[[17.8125,52]],"pending":false,"bridge":"+5V","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T88","a":"DD2.1","b":"C9.1","w":0.4,"l":0,"sheet":[],"path":[[18.3625,50.05],[19.3625,51.05],[31.3625,51.05],[47.3625,67.05],[50.8625,67.05],[78.9125,39]],"pending":false,"bridge":"+5V","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T62","a":"C1.1","b":"R1.2","w":0.2,"l":0,"sheet":[],"path":[[24.65,16.65]],"pending":false,"bridge":"TEMP","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T63","a":"R1.2","b":"R2.1","w":0.2,"l":0,"sheet":[],"path":[],"pending":false,"bridge":"TEMP","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T70","a":"R4.1","b":"XP3.2","w":0.2,"l":0,"sheet":[],"path":[[20.46,39.54]],"pending":false,"bridge":"KEY","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T75","a":"DD3.4","b":"R7.2","w":0.2,"l":0,"sheet":[],"path":[[70.975,15.625]],"pending":false,"bridge":"I2C_SCL","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T83","a":"R8.1","b":"HL1.4","w":0.2,"l":0,"sheet":[],"path":[[83.85,43]],"pending":false,"bridge":"RGB_DATA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T77","a":"DD4.6","b":"XP8.4","w":0.2,"l":0,"sheet":[],"path":[[77.975,38.635],[81.975,34.635],[86.975,34.635],[86.99,34.62]],"pending":false,"bridge":"I2C_SCL","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T76","a":"DD3.4","b":"DD4.6","w":0.2,"l":0,"sheet":[],"path":[[73.975,28.975],[73.975,37.975],[74.635,38.635]],"pending":false,"bridge":"I2C_SCL","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T79","a":"R6.2","b":"DD3.3","w":0.2,"l":0,"sheet":[],"path":[[66,15.65],[66,21.65],[69.5,25.15],[70,25.15],[70.325,25.475]],"pending":false,"bridge":"I2C_SDA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T81","a":"DD4.5","b":"XP8.3","w":0.2,"l":0,"sheet":[],"path":[[74.975,39.405],[74.475,39.405],[71.975,36.905],[71.975,31.905],[67.975,27.905],[67.975,13.405],[68.475,12.905],[69.975,12.905],[86.475,29.405],[86.475,30.405],[88,31.93]],"pending":false,"bridge":"I2C_SDA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T80","a":"DD3.3","b":"DD4.5","w":0.2,"l":0,"sheet":[],"path":[[70.325,26.475],[73.325,29.475],[73.325,38.475],[74.755,39.905]],"pending":false,"bridge":"I2C_SDA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T61","a":"DD1.10","b":"C1.1","w":0.2,"l":0,"sheet":[],"path":[[37.75,29.75]],"pending":false,"bridge":"TEMP","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T29","a":"DD1.7","b":"R5.2","w":0.2,"l":0,"sheet":[],"path":[[45.8375,28.25],[54.3375,19.75],[58.8375,19.75],[58.9375,19.65]],"pending":false,"bridge":"RESET","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T78","a":"DD1.43","b":"R6.2","w":0.2,"l":0,"sheet":[],"path":[[45.75,22.8375],[54.9375,13.65]],"pending":false,"bridge":"I2C_SDA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T84","a":"R3.2","b":"XP1.1","w":0.2,"l":0,"sheet":[],"path":[[67,18.65],[73.5,12.15],[86.5,12.15],[86.65,12]],"pending":false,"bridge":"LED_A","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T69","a":"DD1.18","b":"R4.1","w":0.2,"l":0,"sheet":[],"path":[[45.75,31.1625],[45.25,30.6625],[43.25,30.6625],[36.25,37.6625],[23.25,37.6625],[22.9125,38]],"pending":false,"bridge":"KEY","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T74","a":"DD1.42","b":"DD3.4","w":0.2,"l":0,"sheet":[],"path":[[46.25,24.8375],[45.75,25.3375],[43.25,25.3375],[42.75,24.8375],[42.75,22.8375],[54.75,10.8375],[69.25,10.8375],[86.75,28.3375],[88.75,28.3375],[89.25,28.8375],[89.25,32.8375],[88.75,33.3375],[79.75,33.3375],[72.25,25.8375],[72.1125,25.975]],"pending":false,"bridge":"I2C_SCL","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T65","a":"DD1.12","b":"XP9.3","w":0.2,"l":0,"sheet":[],"path":[[40.8375,31.75],[47.3375,38.25],[47.3375,51.25],[46.3375,52.25],[46.3375,56.25],[48,57.9125]],"pending":false,"bridge":"PA2","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T66","a":"DD1.13","b":"XP9.4","w":0.2,"l":0,"sheet":[],"path":[[43.25,54.6625],[42.75,55.1625],[48,60.4125]],"pending":false,"bridge":"PA3","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T30","a":"DD1.7","b":"R10.2","w":0.2,"l":0,"sheet":[],"path":[[37.8375,28.25],[25.3375,15.75],[19.3375,15.75],[8.3375,26.75],[8.3375,54.75],[13.3375,59.75],[25.8375,59.75],[29.9375,55.65]],"pending":false,"bridge":"RESET","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T71","a":"DD1.30","b":"XP4.3","w":0.2,"l":0,"sheet":[],"path":[[51.1625,28.25],[62.6625,39.75],[62.6625,53.75],[67.9925,59.08]],"pending":false,"bridge":"TX","vias":[2],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T82","a":"DD1.45","b":"R8.1","w":0.2,"l":0,"sheet":[],"path":[[44.75,22.3375],[56.25,22.3375],[76.75,42.8375],[76.9125,43]],"pending":false,"bridge":"RGB_DATA","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T72","a":"DD1.34","b":"XP7.2","w":0.2,"l":0,"sheet":[],"path":[[52.1625,26.25],[71.1625,45.25],[79.1625,53.25],[85.6625,53.25],[85.9525,53.54]],"pending":false,"bridge":"SWDIO","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T31","a":"R5.2","b":"XP7.4","w":0.2,"l":0,"sheet":[],"path":[[67.5,27.15],[67.5,30.15],[71,33.65],[87,49.65],[88,49.65],[88.5,50.15],[88.5,57.15],[87.03,58.62]],"pending":false,"bridge":"RESET","vias":[2],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T28","a":"DD1.2","b":"XP1.2","w":0.2,"l":0,"sheet":[],"path":[[40.8375,25.75],[40.3375,25.25],[42.3375,23.25],[42.3375,22.25],[54.3375,10.25],[83.3375,10.25],[87.6275,14.54]],"pending":false,"bridge":"STATUS","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T64","a":"DD1.11","b":"XP2.1","w":0.2,"l":0,"sheet":[],"path":[[42.8375,30.25],[43.8375,29.25],[43.8375,22.25],[46.8375,19.25],[66.3375,19.25],[66.8375,19.75],[86.8375,19.75],[87.5875,19]],"pending":false,"bridge":"PWM","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T73","a":"DD1.37","b":"XP7.3","w":0.2,"l":0,"sheet":[],"path":[[49.25,23.8375],[49.75,23.3375],[70.25,43.8375],[70.25,45.3375],[80.75,55.8375],[85.75,55.8375],[85.9925,56.08]],"pending":false,"bridge":"SWCLK","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T14","a":"DD3.2","b":"DD3.8","w":0.4,"l":0,"sheet":[],"path":[[69.675,26.475],[69.025,27.125]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T13","a":"C7.1","b":"DD3.2","w":0.4,"l":0,"sheet":[],"path":[[72,24],[69.5,26.5],[69.5,27],[69.675,26.825]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T8","a":"C6.1","b":"R5.1","w":0.4,"l":0,"sheet":[],"path":[[58.5,20.5],[59,20],[61.5,20],[61,19.5],[61,19]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T15","a":"DD3.8","b":"DD3.6","w":0.4,"l":0,"sheet":[],"path":[[69.025,27.525],[69.525,27.025],[70.025,27.025],[70.325,27.325]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T49","a":"DD3.7","b":"DD3.5","w":0.4,"l":0,"sheet":[],"path":[[69.675,28.525],[70.175,29.025],[70.675,29.025],[70.975,28.725]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T17","a":"DD4.8","b":"C8.1","w":0.4,"l":0,"sheet":[],"path":[[77.57,34]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T11","a":"R3.1","b":"R7.1","w":0.4,"l":0,"sheet":[],"path":[[67,13.5],[68.5,12]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T10","a":"R6.1","b":"R3.1","w":0.4,"l":0,"sheet":[],"path":[[67,15]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T52","a":"C8.2","b":"C9.2","w":0.4,"l":0,"sheet":[],"path":[[79,36.65],[79,38.65],[80,39.65]],"pending":false,"bridge":"GND","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T50","a":"DD3.5","b":"C7.2","w":0.4,"l":0,"sheet":[],"path":[[70.975,29.025],[74.975,25.025],[74.975,24.025],[75,24.0]],"pending":false,"bridge":"GND","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T9","a":"R5.1","b":"R6.1","w":0.4,"l":0,"sheet":[],"path":[[63,15],[63,12.5],[63.5,12]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T7","a":"C5.1","b":"C2.1","w":0.4,"l":0,"sheet":[],"path":[[38,20]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T38","a":"C5.2","b":"C2.2","w":0.4,"l":0,"sheet":[],"path":[[35,22.65]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T25","a":"R10.1","b":"C4.1","w":0.4,"l":0,"sheet":[],"path":[[25,59]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T45","a":"C3.2","b":"C4.2","w":0.4,"l":0,"sheet":[],"path":[],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T56","a":"XP8.2","b":"XP2.2","w":0.4,"l":1,"sheet":[],"path":[[86.5,28.04],[86.5,23.04]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T39","a":"C2.2","b":"C1.2","w":0.4,"l":0,"sheet":[],"path":[[30.5,18.65],[28,21.15],[27.5,20.65]],"pending":false,"bridge":"GND","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T53","a":"C9.2","b":"DD4.4","w":0.4,"l":0,"sheet":[],"path":[[78,41.65],[78,42.65],[77,43.65],[75,43.65],[72,40.65],[71.255,39.905]],"pending":false,"bridge":"GND","vias":[0,4],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T44","a":"XP6.2","b":"C3.2","w":0.4,"l":1,"sheet":[],"path":[[14.5,59.04],[14.5,60.54],[14.61,60.65]],"pending":false,"bridge":"GND","vias":[1],"viaLayers":[0],"diameter":0.7,"drill":0.3},
+  {"id":"T43","a":"DD2.2","b":"XP6.2","w":0.4,"l":0,"sheet":[],"path":[[13.8625,51],[10.3225,54.54]],"pending":false,"bridge":"GND","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T12","a":"R3.1","b":"C7.1","w":0.4,"l":0,"sheet":[],"path":[[67,15],[69,15],[70,16],[70,17],[72,19],[74,21]],"pending":false,"bridge":"+3V3","vias":[0,1,3,4],"viaLayers":[1,0,1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T26","a":"C4.1","b":"DD2.5","w":0.4,"l":0,"sheet":[],"path":[[24,52.5],[21.5,50],[21.45,50.05]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T40","a":"C1.2","b":"R2.2","w":0.4,"l":0,"sheet":[],"path":[],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T20","a":"R1.1","b":"XP5.1","w":0.4,"l":0,"sheet":[],"path":[[19,14]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T58","a":"R9.2","b":"XP4.1","w":0.4,"l":0,"sheet":[],"path":[[62,49.65],[66.5,54.15],[66.65,54]],"pending":false,"bridge":"GND","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T54","a":"C9.2","b":"HL1.3","w":0.4,"l":0,"sheet":[],"path":[[82.5,40.65],[84.5,38.65],[86,38.65],[88.5,36.15],[90.5,36.15],[91,36.65],[91,38.65],[89.45,40.2]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T55","a":"C8.2","b":"XP8.2","w":0.4,"l":0,"sheet":[],"path":[[80.5,34.15],[85,29.65],[86.5,29.65],[86.61,29.54]],"pending":false,"bridge":"GND","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T51","a":"DD3.5","b":"C8.2","w":0.4,"l":0,"sheet":[],"path":[[72.475,29.525],[72.475,30.025],[77.475,35.025],[77.975,35.025],[78.6,35.65]],"pending":false,"bridge":"GND","vias":[1,3],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T18","a":"C8.1","b":"XP8.1","w":0.4,"l":0,"sheet":[],"path":[[78,33],[85,26],[85.5,26],[86.5,27]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T42","a":"R4.2","b":"DD2.2","w":0.4,"l":0,"sheet":[],"path":[[16.5,45.15],[16.5,50.15],[17.35,51]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T41","a":"R2.2","b":"R4.2","w":0.4,"l":0,"sheet":[],"path":[[20,35.65],[23,38.65]],"pending":false,"bridge":"GND","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T57","a":"DD4.4","b":"R9.2","w":0.4,"l":0,"sheet":[],"path":[[70.525,42.905],[73.525,45.905],[71.525,47.905],[61.525,47.905],[61.025,47.905],[60.77,47.65]],"pending":false,"bridge":"GND","vias":[0,1,2,3],"viaLayers":[1,0,1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T59","a":"R9.2","b":"XP9.2","w":0.4,"l":0,"sheet":[],"path":[[52.5,55.15],[50,55.15],[49.5,55.15],[49.11,55.54]],"pending":false,"bridge":"GND","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T46","a":"R2.2","b":"XP5.2","w":0.4,"l":0,"sheet":[],"path":[[14.5,22.15],[10,17.65]],"pending":false,"bridge":"GND","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T19","a":"C2.1","b":"R1.1","w":0.4,"l":0,"sheet":[],"path":[[33,15]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T27","a":"DD2.5","b":"XP3.1","w":0.4,"l":0,"sheet":[],"path":[[17.6375,47.55],[11.6375,41.55],[11.6375,38.55],[10.0875,37]],"pending":false,"bridge":"+3V3","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T24","a":"XP9.1","b":"R10.1","w":0.4,"l":0,"sheet":[],"path":[[44.5,53],[31,53]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T21","a":"C8.1","b":"XP7.1","w":0.4,"l":0,"sheet":[],"path":[[77.5,34],[77,34.5],[77,37],[77,38.5],[87,48.5]],"pending":false,"bridge":"+3V3","vias":[2,4],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T22","a":"XP7.1","b":"XP4.2","w":0.4,"l":0,"sheet":[],"path":[[81.46,56.54]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T60","a":"XP4.1","b":"XP7.5","w":0.4,"l":0,"sheet":[],"path":[[68,54.5],[66.5,56],[66.5,62],[67.5,63],[85,63],[86.84,61.16]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T23","a":"XP4.2","b":"XP9.1","w":0.4,"l":1,"sheet":[],"path":[[64,52.54],[49.5,52.54],[49.04,53]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+];
+
+</script>
+    <script>
+// Editable showcase, deliberately kept separate from the small adapter generator.
+// It demonstrates the editor and simulation; its fabrication files require review.
+function showcaseBoard() {
+  const b = thermostatBoard();
+  const layout = {
+    DD1:[46,28], R1:[20,15],R2:[20,26],C1:[27,19],C2:[35,17],
+    R3:[67,16],XP1:[88,12],XP2:[88,19],XP3:[10,37],R4:[22,38],
+    XP4:[68,54],XP5:[10,14],R5:[60,18],
+  };
+  for (const a of b.parts) {
+    [a.x,a.y] = layout[a.id];
+    a.u=a.x*1.65; a.b=a.y*1.75;
+    if(a.variant==="R125")applyPassive(a,"R0603");
+    if(a.variant==="Cdisc")applyPassive(a,"C0603");
+  }
+  // The thermostat's routes were drawn for a different footprint arrangement.
+  // Keep their logical connections and let the router build new copper here.
+  b.tracks.forEach(clearCopper);
+  b.name = "STM32 SensorHub · демонстрационный проект";
+  b.w = 100; b.h = 70;
+  b.copperCount = 2;
+  b.stackup = {copperUm:[35,35], dielectricMm:[1.53], er:4.2, riseC:20};
+  b.appearance = {mask:"#252d39", ink:"#f4df82", finish:"#edbc62", thick:"1.6"};
+  b.mountHoles = [[4.5,4.5,3.2],[95.5,4.5,3.2],[4.5,65.5,3.2],[95.5,65.5,3.2]];
+  b.boardOutline = [[0,0,2],[100,0,2],[100,70,2],[0,70,2]];
+  b.zones = [
+    {name:"+3V3",layer:0,gap:.25,edge:.6},
+    {name:"GND",layer:1,gap:.25,edge:.6},
+  ];
+  b.powerNets = [
+    {name:"+3V3",currentA:.2,voltageV:3.3,maxDropV:.15,gapMm:.2},
+    {name:"+5V",currentA:.45,voltageV:5,maxDropV:.25,gapMm:.2},
+    {name:"GND",currentA:.3,voltageV:0,maxDropV:.15,gapMm:.2},
+  ];
+  b.nc = [];
+  const add = (id, model, x, y, value, names = [], count = 0, loadA = 0) => {
+    const a = {...examplePart(model),id,x,y,u:x*1.65,b:y*1.75,v:value || model,page:0};
+    if (count) a.n = count;
+    if (loadA) a.loadA = loadA;
+    b.parts.push(a);
+    names.forEach((net,i) => {if (net) b.assignments[id+"."+(i+1)] = net;});
+    return a;
+  };
+  const addChip = (id,model,x,y,value,connections,loadA=0) => {
+    const pins = DB[model][2];
+    const a = add(id,model,x,y,value,pins.map(pin=>connections[pin]||""),0,loadA);
+    pins.forEach((pin,i)=>{if(pin==="NC")b.nc.push(id+"."+(i+1));});
+    return a;
+  };
+  addChip("DD2","AP2112K-3.3",19,51,"AP2112K · 3,3 В",
+    {VIN:"+5V",GND:"GND",EN:"+5V",VOUT:"+3V3"},.08);
+  addChip("DD3","BME280",70,27,"BME280 · среда",
+    {GND:"GND",VDD:"+3V3",VDDIO:"+3V3",SDI:"I2C_SDA",SCK:"I2C_SCL",CSB:"+3V3",SDO:"GND"},.01);
+  addChip("DD4","M24C02-WMN",73,38,"M24C02 · память",
+    {VCC:"+3V3",VSS:"GND",SDA:"I2C_SDA",SCL:"I2C_SCL"},.01);
+  addChip("HL1","WS2812B",87,39,"RGB",
+    {VDD:"+5V",VSS:"GND",DIN:"RGB_DATA"},.06);
+  b.parts.find(a=>a.id==="DD1").lossW=.24;
+  b.parts.find(a=>a.id==="DD2").lossW=.14;
+  b.parts.find(a=>a.id==="HL1").lossW=.08;
+  add("XP6","XP",10,52,"Питание 5 В",["+5V","GND"],2);
+  add("XP7","XP",87,51,"SWD",["+3V3","SWDIO","SWCLK","RESET","GND"],5);
+  add("XP8","XP",88,27,"I²C",["+3V3","GND","I2C_SDA","I2C_SCL"],4);
+  add("XP9","XP",48,53,"GPIO",["+3V3","GND","PA2","PA3","PA4","PA5"],6);
+  for (const [id,x,y,value,nets] of [
+    ["R6",64,12,"4,7 кОм",["+3V3","I2C_SDA"]],
+    ["R7",69,12,"4,7 кОм",["+3V3","I2C_SCL"]],
+    ["R8",78,43,"330 Ом",["RGB_DATA","RGB_IN"]],
+    ["R9",60,46,"10 кОм",["BOOT0","GND"]],
+    ["R10",30,54,"10 кОм",["+3V3","RESET"]],
+  ]) add(id,"R0603",x,y,value,nets);
+  for (const [id,x,y,value,nets] of [
+    ["C3",16,59,"10 мкФ",["+5V","GND"]],
+    ["C4",24,59,"10 мкФ",["+3V3","GND"]],
+    ["C5",38,24,"100 нФ",["+3V3","GND"]],
+    ["C6",54,25,"100 нФ",["+3V3","GND"]],
+    ["C7",75,21,"100 нФ",["+3V3","GND"]],
+    ["C8",79,34,"100 нФ",["+3V3","GND"]],
+    ["C9",79,39,"100 нФ",["+5V","GND"]],
+  ]) add(id,"C0603",x,y,value,nets);
+  const mcu = b.parts.find(a=>a.id==="DD1");
+  const signalPins = {PA10:"UART_RX",PB6:"I2C_SCL",PB7:"I2C_SDA",PA13:"SWDIO",PA14:"SWCLK",PA2:"PA2",PA3:"PA3",PA4:"PA4",PA5:"PA5",PB8:"RGB_DATA"};
+  DB[mcu.model][2].forEach((pin,i)=>{if(signalPins[pin])b.assignments["DD1."+(i+1)]=signalPins[pin];});
+  b.notes = [
+    ["PINBRIDGE / STM32",48,6.6,2.1],
+    ["SENSOR HUB  •  v0.35",48,10,1.05],
+    ["POWER / 5V → 3V3",20,64,1],
+    ["BME280 + EEPROM",75,19,1],
+    ["SWD / DEBUG",86,66.5,1],
+    ["GPIO EXPANSION",49,66.5,1],
+  ].map(([v,x,y,size],i)=>({id:"TXT"+(i+1),type:"TXT",v,x,y,size,sheet:false,page:0,silk:"top"}));
+  b.tracks=b.tracks.map(t=>showcaseRoutes.find(r=>r.id===t.id)||t);
+  b.tracks.push(...showcaseRoutes.filter(t=>!b.tracks.some(r=>r.id===t.id)));
+  return b;
+}
+
+</script>
+    <script>
+let thermalView = null;
+const thermalDefaults = {ambientC:25, convection:12, load:1};
+function validThermal(board) {
+  const q=board.thermal;
+  return q===undefined || q && Object.keys(q).every(k=>Object.hasOwn(thermalDefaults,k)) &&
+    Number.isFinite(q.ambientC)&&q.ambientC>=-40&&q.ambientC<=100 &&
+    Number.isFinite(q.convection)&&q.convection>=2&&q.convection<=100 &&
+    Number.isFinite(q.load)&&q.load>=0&&q.load<=2;
+}
+function thermalSettings() {return {...thermalDefaults,...d.thermal};}
+function thermalColor(v,lo,hi) {
+  const t=Math.max(0,Math.min(1,(v-lo)/Math.max(1,hi-lo)));
+  const hue=Math.round(218*(1-t));
+  return `hsl(${hue} 90% 50%)`;
+}
+function thermalSolve(settings=thermalSettings()) {
+  const nx=Math.max(8,Math.min(90,Math.ceil(d.w/2))),
+    ny=Math.max(8,Math.min(90,Math.ceil(d.h/2))),n=nx*ny,
+    dx=d.w/nx/1000,dy=d.h/ny/1000,
+    index=(x,y)=>Math.min(ny-1,Math.max(0,Math.floor(y/d.h*ny)))*nx+
+      Math.min(nx-1,Math.max(0,Math.floor(x/d.w*nx))),
+    heat=new Float64Array(n),cu=new Float64Array(n),temp=new Float64Array(n).fill(settings.ambientC),
+    cellArea=dx*dy,base=.3*Number(appearance().thick)/1000,
+    zoneContains=(q,x,y)=>{
+      if(!q.points)return true;
+      let inside=false;
+      for(let i=0,j=q.points.length-1;i<q.points.length;j=i++){
+        const a=q.points[i],b=q.points[j];
+        if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+      }
+      return inside;
+    };
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+    const at=(y+.5)*nx+x,px=(x+.5)*d.w/nx,py=(y+.5)*d.h/ny;
+    for(const q of d.zones||[])if(zoneContains(q,px,py))cu[at]+=copperThickness(q.layer)/35;
+  }
+  const net=nets();let traceW=0,partW=0,unknown=0;
+  for(const a of d.parts){
+    if(power(a))continue;
+    if(a.lossW>0){const p=a.lossW*settings.load;heat[index(a.x,a.y)]+=p;partW+=p;}
+    else unknown++;
+  }
+  for(const t of trackList().filter(hasCopper)){
+    const amp=netDemand(net.title(t.a),net)*settings.load;
+    for(const s of segments(t)){
+      const length=Math.hypot(s.a[0]-s.b[0],s.a[1]-s.b[1]);
+      if(length<1e-6)continue;
+      const samples=Math.max(1,Math.ceil(length/Math.min(d.w/nx,d.h/ny)));
+      const p=amp*amp*traceResistance(length,Math.max(.05,t.w),copperThickness(s.layer));
+      traceW+=p;
+      for(let i=0;i<samples;i++){
+        const k=(i+.5)/samples,x=s.a[0]*(1-k)+s.b[0]*k,y=s.a[1]*(1-k)+s.b[1]*k,
+          cell=index(x,y);
+        heat[cell]+=p/samples;
+        cu[cell]+=Math.min(.4,t.w/Math.max(.1,d.w/nx))/samples;
+      }
+    }
+  }
+  const lateral=Float64Array.from(cu,v=>base+400*35e-6*Math.min(4,v));
+  const conv=settings.convection*cellArea*2;
+  for(let iteration=0;iteration<1100;iteration++){
+    let delta=0;
+    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+      const i=y*nx+x;let sum=heat[i]+conv*settings.ambientC,weight=conv;
+      const neighbor=(j,factor)=>{
+        const g=Math.min(lateral[i],lateral[j])*factor;
+        sum+=g*temp[j];weight+=g;
+      };
+      if(x)neighbor(i-1,dy/dx);
+      if(x<nx-1)neighbor(i+1,dy/dx);
+      if(y)neighbor(i-nx,dx/dy);
+      if(y<ny-1)neighbor(i+nx,dx/dy);
+      const next=temp[i]+1.55*(sum/weight-temp[i]);
+      delta=Math.max(delta,Math.abs(next-temp[i]));temp[i]=next;
+    }
+    if(delta<.003)break;
+  }
+  const max=Math.max(...temp),min=Math.min(...temp);
+  const chosen=[];
+  for(const i of [...temp.keys()].sort((a,b)=>temp[b]-temp[a])){
+    if(chosen.every(j=>Math.abs(i%nx-j%nx)>=3||Math.abs(Math.floor(i/nx)-Math.floor(j/nx))>=3))chosen.push(i);
+    if(chosen.length===5)break;
+  }
+  const peaks=chosen.map(i=>({x:(i%nx+.5)*d.w/nx,y:(Math.floor(i/nx)+.5)*d.h/ny,c:temp[i]}));
+  return {board:d,nx,ny,temp:Array.from(temp),min,max,ambient:settings.ambientC,partW,traceW,unknown,peaks};
+}
+function thermalOverlaySvg() {
+  const q=thermalView;
+  if(sch||q?.board!==d)return "";
+  const w=d.w/q.nx,h=d.h/q.ny,lo=q.ambient,hi=Math.max(lo+5,q.max);
+  let html='<g id="thermalOverlay" pointer-events="none" opacity=".38">';
+  for(let y=0;y<q.ny;y++)for(let x=0;x<q.nx;x++)
+    html+='<rect x="'+(x*w)+'" y="'+(y*h)+'" width="'+(w+.01)+'" height="'+(h+.01)+
+      '" fill="'+thermalColor(q.temp[y*q.nx+x],lo,hi)+'"/>';
+  return html+'</g>';
+}
+function thermalTexture(g) {
+  const q=thermalView;
+  if(q?.board!==d)return;
+  const w=d.w/q.nx,h=d.h/q.ny,lo=q.ambient,hi=Math.max(lo+5,q.max);
+  g.save();g.globalAlpha=.43;
+  for(let y=0;y<q.ny;y++)for(let x=0;x<q.nx;x++){
+    g.fillStyle=thermalColor(q.temp[y*q.nx+x],lo,hi);
+    g.fillRect(x*w,y*h,w+.01,h+.01);
+  }
+  g.restore();
+}
+function thermalDialog() {
+  const s=thermalSettings();
+  studioDialog("Тепловая карта PCB",
+    '<p>Оценка установившейся температуры по мощности деталей и потерям в дорожках. Нужны реальные токи и потери; результат не заменяет измерение.</p>'+
+    '<div class="thermalInputs"><label>Температура воздуха, °C<input id="thAmbient" type="number" min="-40" max="100" value="'+s.ambientC+'"></label>'+
+    '<label>Теплоотдача, Вт/(м²·К)<input id="thConv" type="number" min="2" max="100" value="'+s.convection+'"></label>'+
+    '<label>Нагрузка<select id="thLoad"><option value="0.25">Ожидание · 25%</option><option value="1">Типовая · 100%</option><option value="1.5">Пиковая · 150%</option></select></label></div>'+
+    '<div class="thermalActions"><button class="blue" onclick="calculateThermal()">Рассчитать</button><button onclick="thermalView=null;draw();$(\'thSummary\').textContent=\'Наложение скрыто\'">Скрыть наложение</button><button onclick="if(thermalView)showView(3)">Показать в 3D</button></div>'+
+    '<canvas id="thermalCanvas" width="720" height="480"></canvas><div id="thSummary"></div><div id="thPeaks"></div>'+
+    '<small>Модель: двумерная теплопроводность FR-4 и заданных медных полигонов, теплоотдача с обеих сторон. Не учитываются корпус изделия, точная форма меди, тепловые переходы и изменение температуры во времени.</small>');
+  $("thLoad").value=String(s.load);
+  calculateThermal(false);
+}
+function calculateThermal(save=true) {
+  const s={ambientC:+$("thAmbient").value,convection:+$("thConv").value,load:+$("thLoad").value};
+  if(!validThermal({thermal:s}))return $("thSummary").textContent="Проверьте параметры расчёта.";
+  if(save){mark();d.thermal=s;}
+  const q=thermalView=thermalSolve(s),canvas=$("thermalCanvas"),g=canvas.getContext("2d");
+  const w=canvas.width/q.nx,h=canvas.height/q.ny,hi=Math.max(q.ambient+5,q.max);
+  for(let y=0;y<q.ny;y++)for(let x=0;x<q.nx;x++){
+    g.fillStyle=thermalColor(q.temp[y*q.nx+x],q.ambient,hi);
+    g.fillRect(x*w,y*h,w+1,h+1);
+  }
+  $("thSummary").textContent="Воздух "+q.ambient.toFixed(1)+" °C · плата "+q.min.toFixed(1)+"…"+q.max.toFixed(1)+
+    " °C · детали "+q.partW.toFixed(3)+" Вт · дорожки "+q.traceW.toFixed(3)+" Вт. У "+q.unknown+" деталей мощность не задана.";
+  $("thPeaks").innerHTML=q.peaks.map(p=>'<button onclick="$(\'studioBox\').close();view(0);cx='+p.x+';cy='+p.y+';draw()">'+
+    p.c.toFixed(1)+' °C · X '+p.x.toFixed(1)+' · Y '+p.y.toFixed(1)+'</button>').join("");
+  draw();
+}
 
 </script>
     <script>

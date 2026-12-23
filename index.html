@@ -1950,6 +1950,8 @@ main .tabs button {
   border: none;
 }
 
+#partCards{grid-template-columns:repeat(3,minmax(0,1fr))}#catalogPads{grid-column:1/-1;width:100%;height:100%;min-height:0}#guideStep{color:inherit;background:transparent;border:1px solid currentColor}
+
 </style>
     <style>
 body {
@@ -2923,9 +2925,14 @@ body.night #viewer aside h3 {
 .thermalInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .thermalActions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #thermalCanvas{display:block;width:100%;height:auto;max-height:46vh;border:1px solid #bac7d4;border-radius:8px;background:#1a293a}
+#thScale{margin:.5rem auto;text-align:center;font-variant-numeric:tabular-nums}#thScale::before{content:"";display:inline-block;width:7em;height:.65em;margin-right:.5em;background:linear-gradient(to right,#1369ed,#14e3e3,#44ef16,#f1d41a,#ef1919)}
 #thSummary{font-weight:600;line-height:1.55;margin:10px 0}
 #thPeaks{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 14px}
 @media(max-width:720px){.thermalInputs{grid-template-columns:1fr}}
+
+#thermalCanvas{width:auto;max-width:100%;margin:auto;border:0;border-radius:0;cursor:crosshair}#thProbe,#thPowerResult{display:block;padding:.45em;font-variant-numeric:tabular-nums}
+
+#thScale:empty{display:none}
 
 </style>
     <style>
@@ -2974,7 +2981,7 @@ body.night #viewer aside h3 {
       <button id="designMenu" onclick="designMenu()">Проект ▾</button>
       <details class="fly" id="routesMenu"><summary>Трассировка</summary><div class="drop"><button onclick="netManager()">Менеджер цепей</button><button id="netInspectorButton" onclick="openNetInspector()" aria-pressed="false">Подсветка цепи</button>
       <button id="zoneButton" onclick="openZones()">▨ Полигон</button><button id="octiTool" onclick="startOctiTool()" title="Трассировать с поворотами 45° и соблюдать зазоры">Трасса 45°</button>
-      <button id="netClassButton" onclick="openNetClasses()">Группы цепей</button>
+      <button onclick="routeViaAtCursor()">Переход в текущей трассе · V</button><button id="netClassButton" onclick="openNetClasses()">Группы цепей</button>
       <button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button><button onclick="startShove()">45° с расталкиванием</button><button onclick="startPen('via','Переход')">Переход на дорожке</button></div></details><button id="reviewButton" onclick="auditProject()" title="Проверить схему и плату">Проверить</button><details class="fly" id="inspectMenu"><summary aria-label="Другие проверки" title="Другие проверки">▾</summary><div class="drop"><button onclick="auditProject()">Все проверки</button><button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">Схема · ERC</button><button onclick="audit()">Плата · DRC</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button><button onclick="thermalDialog()">Тепловая карта</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="svg()">Экспорт SVG</button>
       <button onclick="pcb()">KiCad PCB</button>
       <button onclick="productionPreflight()">Подготовить к производству</button><button id="gerber" onclick="openFabrication()">Gerber / производство</button>
@@ -3091,7 +3098,7 @@ body.night #viewer aside h3 {
     <footer>
       <span id="msg"></span>
       <span id="xy"></span>
-      <span id="scale"></span>
+      <button id="guideStep" hidden onclick="nextDesignStep()"></button><span id="scale"></span>
       <span>мм　 /　PinBridge</span>
     </footer>
     <input hidden id="file" type="file" accept=".json,.pb" /><input hidden id="kicadFile" type="file" accept=".kicad_pcb" />
@@ -3104,7 +3111,7 @@ body.night #viewer aside h3 {
         Переходники Harwin, 2,54 → 2,00 мм. Укажите 2–10 выводов и при
         необходимости одну соседнюю пару для обмена.
       </p>
-      <textarea id="request" rows="4">
+      <textarea oninput="$('requestParts').replaceChildren()" id="request" rows="4">
 Переходник на 6 пинов, поменяй 2 и 3 местами</textarea
       >
       <button onclick="$('request').value='Прямой переходник на 4 контакта'">
@@ -3115,8 +3122,9 @@ body.night #viewer aside h3 {
       >
         8 с обменом
       </button>
+      <button onclick="$('request').value='STM32 SensorHub';previewRequest()">Шаблон STM32 SensorHub</button>
       <p id="error"></p>
-      <button class="blue" onclick="generate()">Открыть в редакторе</button>
+      <button onclick="previewRequest()">Проверить требования и компоненты</button><div id="requestParts"></div><button class="blue" onclick="generate()">Открыть в редакторе</button>
       <p>
         Локальная нейросеть распознаёт тип соединения. Геометрия взята из 54
         проверенных вариантов. Результат сохранится как новый вариант.
@@ -3143,7 +3151,7 @@ body.night #viewer aside h3 {
         <div id="partCards">
         <div><strong>3D · корпус</strong><button onclick="resetInspect()">Сброс</button><div id="part3d"></div><small id="partQuality"></small></div>
         <div><strong>Э3 · выводы</strong><button onclick="resetSymbol()">Вписать</button><svg id="partSymbol"></svg><small>Колесо — масштаб · тяните для сдвига</small></div>
-        </div><div id="pinlist"></div></div>
+        <div><strong>PCB · площадки</strong><svg id="catalogPads" aria-label="Посадочное место"></svg><small id="catalogSize"></small></div></div><div id="pinlist"></div></div>
       </div>
       <div class="bar">
         <span id="matches" aria-live="polite"></span>
@@ -4751,6 +4759,12 @@ function preview(k) {
   const footprintUrl = source && "https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/"+
     sourceRevision.footprint+"/"+encodeURIComponent(source[1].split(':')[0])+".pretty/"+
     encodeURIComponent(source[1].split(':')[1])+".kicad_mod";
+  const docs={
+    STM32F103C8Tx:"https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+    BME280:"https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+    "M24C02-WMN":"https://www.st.com/resource/en/datasheet/m24c02-w.pdf"
+  };
+  const doc=docs[k]?'<a href="'+docs[k]+'" target="_blank" rel="noopener">Документация производителя</a>':"";
   const sourceInfo = source
     ? '<p class="catalogSource">Источник записи: <a target="_blank" rel="noopener noreferrer" href="'+symbolUrl+'">символ KiCad</a> · <a target="_blank" rel="noopener noreferrer" href="'+footprintUrl+'">посадочное место KiCad</a>. Соответствие конкретному изделию проверьте по документации производителя.</p>'
     : '<p class="catalogSource">Источник этой записи в каталоге не указан. Перед изготовлением проверьте маркировку, выводы и посадочное место по документации производителя.</p>';
@@ -4763,7 +4777,7 @@ function preview(k) {
     esc(pkg) +
     " · " +
     pins.length +
-    " выв.</p>" + sourceInfo +
+    " выв.</p>" + doc + sourceInfo +
     (k==="MIK32_Amur_K1948VK018" ?
       "<p><strong>PCB: предварительное место.</strong> Распиновка сверена по Микрону. Для выпуска платы замените посадочное место проверенным.</p>" : "") +
     pins
@@ -5217,19 +5231,50 @@ function adapter(n, k) {
 }
 function ai() {
   $("error").textContent = "";
+  $("requestParts").replaceChildren();
   $("dlg").showModal();
+}
+function requestedBoard(){
+  const prompt=$("request").value.trim();
+  if(/^(stm32\s+sensorhub|sensorhub)$/i.test(prompt))return showcaseBoard();
+  return adapter(...parsePrompt(prompt));
 }
 function generate() {
   try {
     newVersion(
-      adapter(...parsePrompt($("request").value)),
+      requestedBoard(),
       "ИИ · " + (currentProject().versions.length + 1),
     );
     $("dlg").close();
-    panel(0);
+    beginDesignSteps();
   } catch (e) {
     $("error").textContent = e.message;
   }
+}
+
+function previewRequest(){
+  try{
+    const board=requestedBoard();
+    $("error").textContent="";
+    $("requestParts").textContent=board.parts.map(a=>a.id+" · "+a.v+" · "+a.n+" контактов").join("  /  ")+
+      " · "+board.w+" × "+board.h+" мм";
+  }catch(e){$("requestParts").replaceChildren();$("error").textContent=e.message;}
+}
+
+let designStep=0, guidedBoard=null;
+function beginDesignSteps(){
+  guidedBoard=d;designStep=0;nextDesignStep();
+}
+function nextDesignStep(){
+  if(guidedBoard!==d){$("guideStep").hidden=true;return;}
+  const steps=[
+    [()=>{view(1);panel(0);},"К расстановке →"],
+    [()=>{view(0);panel(0);},"К трассировке →"],
+    [()=>openRouter(),"К проверке →"],
+    [()=>productionPreflight(),""]
+  ];
+  const [action,next]=steps[designStep++];action();
+  $("guideStep").hidden=!next;$("guideStep").textContent=next;
 }
 
 </script>
@@ -5278,6 +5323,7 @@ $("nameForm").onsubmit = (e) => {
 };
 function switchBoard(f, p, v, documentView = 0, reveal = true) {
   clearFindings();
+  if($("guideStep"))$("guideStep").hidden=true;
   ws.f = f;
   ws.p = p;
   ws.v = v;
@@ -5551,7 +5597,7 @@ function boot() {
         projects: [
           {
             name: "STM32 SensorHub · пример",
-            versions: [{ name: "Демонстрационная плата", board: demo }],
+            versions: [{ name: "Демонстрационная плата 0.36", board: demo }],
           },
           {name:"Переходник 6 контактов",versions:[
             {name:"Обмен 2 и 3",board:adapter(6,2)},
@@ -5566,6 +5612,10 @@ function boot() {
     if (old) {
       ws = validateTree(JSON.parse(old));
       const projects=ws.folders[0]?.projects;
+      const showcase=projects?.find(p=>p.name==="STM32 SensorHub · пример");
+      if(showcase && !showcase.versions.some(v=>v.board.showcaseRevision===36)){
+        showcase.versions.push({name:"Демонстрационная плата 0.36",board:demo});
+      }
       if(projects&&!projects.some(p=>p.name==="STM32 SensorHub · пример")){
         const selected=ws.f===0&&ws.p===0&&ws.v===0&&
           projects[0]?.name==="Переходник 6 контактов"&&
@@ -5597,6 +5647,7 @@ window.addEventListener("pagehide", syncWorkspace);
 </script>
     <script>
 function mark() {
+  if(typeof thermalView!=="undefined")thermalView=null;
   if(typeof backupBoard==="function")backupBoard();
   hist.push(copy(d));
   if (hist.length > 80) hist.shift();
@@ -6184,7 +6235,7 @@ function finishWire(key) {
     ends.some((k) => {
       let [r, i] = k.split("."),
         a = find(r);
-      return (chip(a) || a.footprint) && !partPad(a,i - 1)[4] && layer!==(a.bottom?1:0);
+      return (chip(a) || a.footprint) && !partPad(a,i - 1)[4] && (k===route.a?(route.transitions?.[0]?.from??layer):layer)!==(a.bottom?1:0);
     })
   ) {
     msg("Выберите сторону SMD или добавьте переход через свойства дорожки");
@@ -6224,7 +6275,7 @@ function finishWire(key) {
       existing.a === route.a ? bends : bends.slice().reverse();
     if (route.octi) existing.w=width;
     else existing.w=Math.max(existing.w,trackMinWidth(ends,net));
-    existing.l = layer;
+    Object.assign(existing,route.transitions?.length?manualRouteLayers(bends,existing.a!==route.a):{l:layer});
     visible[layer] = true;
     route = null;
     sel = existing.id;
@@ -6244,7 +6295,7 @@ function finishWire(key) {
     a: route.a,
     b: key,
     w: width,
-    l: sch ? 0 : layer,
+    ...(route.transitions?.length?manualRouteLayers(bends,false):{l:sch?0:layer}),
     pending: !!sch,
     path: sch ? [] : bends,
     sheet: sch ? bends : [],
@@ -7655,9 +7706,10 @@ window.onkeydown = (e) => {
     /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)
   )
     return;
+  if(route?.octi&&e.code==="KeyV"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();routeViaAtCursor();return;}
   if(route?.octi&&e.code==="Space"){e.preventDefault();route.flip=!route.flip;route.octiResult=null;updateOctiPreview(closestOctiKey||"");return}
   if(route&&sch&&rightAngle&&e.code==="Space"){e.preventDefault();route.vertical=!route.vertical;draw();return}
-  if(route&&e.key==="Backspace"){e.preventDefault();route.bends.pop();draw();return}
+  if(route&&e.key==="Backspace"){e.preventDefault();if(route.transitions?.at(-1)?.index===route.bends.length-1)layer=route.transitions.pop().from;route.bends.pop();route.octiCache=route.octiResult=null;draw();return}
   if(pen&&penKey(e))return;
   if (zoneDraft) {
     if (e.key === "Escape") tool("select");
@@ -10806,7 +10858,7 @@ function auditSchematic(){
   const errors=ercRows.filter(r=>r.severity==="error").length;
   $("warn").innerHTML='<div id="schematicERCReport"><div class="reportTitle">ERC · '+
     errors+' ошибок · '+(ercRows.length-errors)+' предупрежд.'+
-    '<button onclick="clearFindings();draw()" aria-label="Закрыть ERC">×</button></div>'+
+    '<button onclick="clearFindings();ercFocus=\'\';draw()" aria-label="Закрыть ERC">×</button></div>'+
     '<div class="reportList">'+(ercRows.map((r,i)=>
       '<button class="finding" data-erc-index="'+i+'" aria-pressed="false" onclick="jumpERC('+i+')">'+esc(r.message)+
       '<small>'+(r.severity==="error"?"Ошибка":"Предупреждение")+'</small></button>').join("")||
@@ -10851,10 +10903,21 @@ function auditProject() {
     '<button class="finding" data-erc-index="' + i + '" aria-pressed="false" onclick="jumpERC(' + i + ')">' +
     esc(row.message) + '<small>' + (row.severity === "error" ? "Ошибка" : "Предупреждение") + '</small></button>',
   ).join("");
-  const drcItems = findings.map((row, i) =>
-    '<button class="finding" data-drc-index="' + i + '" aria-pressed="false" onclick="jumpFinding(' + i + ')">' +
-    esc(row.message) + '<small>X ' + row.at[0].toFixed(2) + ' · Y ' + row.at[1].toFixed(2) + ' мм</small></button>',
-  ).join("");
+  const net=nets(),groups=new Map();
+  findings.forEach((row,i)=>{
+    const item=find(row.id),keys=row.message.match(/[A-Z]+[0-9]+\.[0-9]+/g)||[];
+    if(item?.a)keys.push(item.a);
+    const names=[...new Set(keys.map(k=>net.title(k)).filter(Boolean))];
+    const group=names.join(" / ")||(row.advisory?"Рекомендации":"Геометрия и монтаж");
+    if(!groups.has(group))groups.set(group,[]);
+    const hint=row.message.includes("нет медного соединения")?"Соедините выделенные площадки дорожкой или полигоном.":
+      /зазор|пересекаются/.test(row.message)?"Раздвиньте объекты или перенесите участок на другой слой.":
+      row.message.includes("свободный вывод")?"Проверьте назначение вывода на схеме.":"Проверьте объект в отмеченной точке.";
+    groups.get(group).push('<button class="finding" data-drc-index="'+i+'" onclick="jumpFinding('+i+')">'+
+      esc(row.message)+'<small>'+hint+'</small></button>');
+  });
+  const drcItems=[...groups].map(([name,buttons])=>'<details open><summary>'+esc(name)+' · '+buttons.length+
+    '</summary>'+buttons.join("")+'</details>').join("");
   $("warn").innerHTML =
     '<div id="projectReview"><div class="reportTitle">Проверка проекта' +
     '<button onclick="clearFindings();ercFocus=\'\';draw()" aria-label="Закрыть проверку">×</button></div>' +
@@ -10896,7 +10959,7 @@ function showEvidence(id) {
   msg(id+" · символ: "+e.symbol+"; место: "+e.footprint+"; 3D: "+e.model);
 }
 function productionPreflight() {
-  const erc=runSchematicERC(),drc=allFindings(),unrouted=planTracks().filter(t=>t.pending);
+  const erc=runSchematicERC(),drc=allFindings(),unrouted=drc.filter(row=>row.connection);
   const uncertain=d.parts.filter(a=>componentEvidence(a)?.review);
   const hardErc=erc.filter(q=>q.severity==="error");
   const hardDrc=drc.filter(q=>!q.advisory);
@@ -11799,12 +11862,13 @@ function octiPreview(p,key="",commit=false) {
     const stamp=layer+"|"+width+"|"+key;
     if(!commit&&route.octiCache?.stamp===stamp)prepared=route.octiCache.prepared;
     else {
-      prepared=obstacles(t,shoveEnabled?trackList().filter(q=>!movableTrace(q)):trackList(),{gap:clearanceRule()},alias);
+      prepared=obstacles(t,shoveEnabled&&!route.transitions?.length?trackList().filter(q=>!movableTrace(q)):trackList(),{gap:clearanceRule()},alias);
       route.octiCache={stamp,prepared};
     }
     const rules={both:false,vias:false,step:Math.min(.5,Math.max(.2,Number($("grid").value)||.25)),
       gap:clearanceRule(),diameter:0,drill:0,forceLayer:layer,from:start,to:p,maxNodes:commit?18000:1100};
-    const prior=[end(route.a,0),...route.bends];
+    const lastVia=route.transitions?.at(-1)?.index;
+    const prior=lastVia===undefined?[end(route.a,0),...route.bends]:route.bends.slice(lastVia);
     const valid=prior.every((b,i)=>!i||prepared.clear(prior[i-1],b,layer));
     if(valid){
       if(Math.hypot(start[0]-p[0],start[1]-p[1])<1e-8)result={path:[],width};
@@ -11823,7 +11887,7 @@ function octiPreview(p,key="",commit=false) {
       }
     }
   }
-  if(result&&shoveEnabled&&key&&commit){
+  if(result&&shoveEnabled&&!route.transitions?.length&&key&&commit){
     const t={a:route.a,b:key,w:result.width,l:layer,path:[...route.bends,...result.path]};
     const real=nets(),a=real(route.a),b=real(key),owner=Symbol();
     const alias=k=>k===route.a||k===key||a&&real(k)===a||b&&real(k)===b?owner:real(k)||k;
@@ -11838,6 +11902,20 @@ function octiPreview(p,key="",commit=false) {
   route.octiResult={sig,result};
   return result;
 }
+function previewCopperGap(points,width,key){
+  const net=nets(), names=new Set([net(route.a),key&&net(key)].filter(Boolean));
+  const other=k=>k!==route.a&&k!==key&&!names.has(net(k));
+  const traces=trackList().filter(hasCopper);
+  const pads=[...boardPads(),...viaPads(traces)].filter(p=>padOn(p,layer)&&other(p.t?.a??padKey(p)));
+  const copper=traces.filter(t=>other(t.a)).flatMap(segments).filter(s=>s.layer===layer);
+  let nearest=Infinity;
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i];
+    for(const p of pads)nearest=Math.min(nearest,padGap(p,a,b)-width/2);
+    for(const s of copper)nearest=Math.min(nearest,segmentGap(a,b,s.a,s.b)-(width+s.t.w)/2);
+  }
+  return nearest;
+}
 function updateOctiPreview(key) {
   closestOctiKey=key;
   if(!route?.octi||!$("rubber"))return;
@@ -11849,7 +11927,11 @@ function updateOctiPreview(key) {
   $("rubber").setAttribute("stroke-width",result?.width||.2);
   $("rubber").dataset.blocked=String(!result);
   if(!result)msg("Трасса 45° · не найден безопасный проход здесь");
-  else msg("Трасса 45° · "+result.width.toLocaleString("ru-RU")+" мм · пробел меняет изгиб · щелчок фиксирует участок");
+  else {
+    const gap=previewCopperGap([points.at(-1),...result.path,cursor],result.width,key);
+    const measured=Number.isFinite(gap)?" · до чужой меди "+gap.toFixed(2)+" мм":"";
+    msg("Трасса 45° · "+result.width+" мм · "+copperName(layer)+measured+" · V переход");
+  }
 }
 function holdOctiPoint(p) {
   const result=octiPreview(p,"",true);
@@ -11861,6 +11943,39 @@ function holdOctiPoint(p) {
   route.bends=points;
   route.octiResult=null;
   draw();
+}
+
+function routeViaAtCursor(){
+  if(!route?.octi)return msg("Начните трассу 45° от площадки");
+  const drill=Math.max(.3,boardRule("minDrill"));
+  const diameter=drill+Math.max(.3,2*boardRule("viaAnnular"));
+  const from=layer,to=from===0?1:0;
+  const t={a:route.a,l:from,w:Number($("width").value)||.4};
+  const guard=obstacles(t,trackList(),{gap:clearanceRule(),diameter},nets());
+  if(!guard.clear(cursor,cursor,to,true)||route.transitions?.some(v=>
+    Math.hypot(...cursor.map((n,i)=>n-route.bends[v.index][i]))<diameter+clearanceRule()))
+    return msg("Переход не помещается с заданным зазором");
+  if(shoveEnabled && !route.transitions?.length){
+    const fixed=obstacles(t,trackList(),{gap:clearanceRule()},nets());
+    const preview=octiPreview(cursor,"",true);
+    if(!preview)return;
+    const points=[end(route.a,0),...route.bends,...preview.path,cursor];
+    if(points.slice(1).some((b,i)=>!fixed.clear(points[i],b,from)))
+      return msg("Перед переходом обойдите медь на текущем слое");
+  }
+  holdOctiPoint(cursor.slice());
+  if(!route.bends.length||!samePoint(route.bends.at(-1),cursor))return;
+  route.transitions??=[];
+  route.transitions.push({index:route.bends.length-1,from,to});
+  route.viaSize={diameter,drill};layer=to;visible[to]=true;
+  route.octiResult=route.octiCache=null;draw();msg("Переход на "+copperName(to));
+}
+function manualRouteLayers(bends,reverse){
+  const stops=route.transitions;
+  if(!stops?.length)return {l:layer};
+  return {l:reverse?layer:stops[0].from,...route.viaSize,
+    vias:reverse?stops.map(v=>bends.length-1-v.index).reverse():stops.map(v=>v.index),
+    viaLayers:reverse?stops.map(v=>v.from).reverse():stops.map(v=>v.to)};
 }
 
 </script>
@@ -21221,10 +21336,12 @@ function zoneChecks() {
   }
   for (const [id, groupsForNet] of groups) {
     const [main, ...isolated] = groupsForNet.values();
-    for (const { p, key } of isolated)
+    for (const { p, key } of isolated){
       report((net.names.get(id) || "Цепь " + id) +
         " · нет медного соединения " + main.key + " ↔ " + key,
         key, [p.x, p.y]);
+      rows.at(-1).connection=[main.key,key];
+    }
   }
   return rows;
 }
@@ -21659,7 +21776,7 @@ function gerberWriter(fn) {
   }
   function finish() {
     return [
-      "%TF.GenerationSoftware,PinBridge,Studio,0.35*%",
+      "%TF.GenerationSoftware,PinBridge,Studio,0.36*%",
       "%TF.SameCoordinates,Original*%",
       "%TF.FileFunction," + fn + "*%",
       ...(fn.startsWith("Profile")
@@ -21691,7 +21808,7 @@ function drillProgram(holes, nonPlated = false) {
   const out = [
     "M48",
     "; #@! TF.FileFunction," + (nonPlated ? "NonPlated,1,"+(d.copperCount||2)+",NPTH" : "Plated,1,"+(d.copperCount||2)+",PTH"),
-    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.35",
+    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.36",
     ";FORMAT={-:-/ absolute / metric / decimal}",
     "METRIC",
     "G90",
@@ -23844,9 +23961,7 @@ function placeMenu() {
 function designMenu() {
   showMenu("designMenu", [
     ["Правка",benchActions()],
-    ["Рабочее место",[["Выбрать задачу…",workspaceModeDialog],["Схема",()=>workspaceMode("schematic")],
-      ["Разводка",()=>workspaceMode("layout")],["Проверка",()=>workspaceMode("review")],
-      ["Производство",()=>workspaceMode("production")]]],
+    ["Рабочее место",[["Выбрать задачу…",workspaceModeDialog]]],
     [
       "Документы",
       [
@@ -23857,7 +23972,6 @@ function designMenu() {
         ["Слои PCB", layerDialog, "layers"],
         ["Горячие клавиши", shortcutDialog],
         ["Критические сигналы",signalReview],
-        ["Тепловая карта",thermalDialog],
       ],
     ],
   ]);
@@ -24288,6 +24402,7 @@ function inspectPart(k) {
   $("partSymbol").replaceChildren();
   $("partQuality").textContent = "";
   $("part3d").hidden = true;
+  $("catalogPads").replaceChildren();$("catalogSize").textContent="";
   if (!k) return;
   const a = examplePart(k);
   previewSymbol(a);
@@ -24295,6 +24410,7 @@ function inspectPart(k) {
     $("partQuality").textContent = "Метка цепи без физического корпуса";
     return;
   }
+  catalogFootprint(a);
   $("part3d").hidden = false;
   requestAnimationFrame(async () => {
     if (seq !== inspectSeq) return;
@@ -24385,6 +24501,21 @@ $("catalog").addEventListener("close", () => {
   inspectSeq++;
   clearInspect();
 });
+
+function catalogFootprint(a){
+  const pads=partPads(a);
+  const x=Math.min(...pads.map(p=>p[0]-p[2]/2)),y=Math.min(...pads.map(p=>p[1]-p[3]/2));
+  const w=Math.max(...pads.map(p=>p[0]+p[2]/2))-x,h=Math.max(...pads.map(p=>p[1]+p[3]/2))-y;
+  const svg=$("catalogPads");
+  svg.setAttribute("viewBox",[x-.7,y-.7,w+1.4,h+1.4].join(" "));
+  svg.innerHTML=pads.map(([px,py,pw,ph,hole,shape],i)=>{
+    const r=shape==="rect"?0:shape==="roundrect"?Math.min(pw,ph)*.25:Math.min(pw,ph)/2;
+    return '<g><title>Вывод '+(i+1)+'</title><rect x="'+(px-pw/2)+'" y="'+(py-ph/2)+'" width="'+pw+
+      '" height="'+ph+'" rx="'+r+'" fill="'+(i?"#b88139":"#218c89")+'"/>'+
+      (hole?'<circle cx="'+px+'" cy="'+py+'" r="'+hole/2+'" fill="white"/>':'')+'</g>';
+  }).join("");
+  $("catalogSize").textContent="По меди "+w.toFixed(2)+" × "+h.toFixed(2)+" мм";
+}
 
 </script>
     <script>
@@ -31050,6 +31181,27 @@ Bench.thermoTracks = [
     <script>
 // Precomputed copper for the editable STM32 showcase. Re-route in the editor after moving parts.
 const showcaseRoutes = [
+  {"id":"T15","a":"DD3.8","b":"DD3.6","w":0.4,"l":0,"sheet":[],"path":[[69.025,27.525],[69.525,27.025],[70.025,27.025],[70.325,27.325]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T14","a":"DD3.2","b":"DD3.8","w":0.4,"l":0,"sheet":[],"path":[[69.675,26.475],[69.025,27.125]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T17","a":"DD4.8","b":"C8.1","w":0.4,"l":0,"sheet":[],"path":[[77.57,34]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T18","a":"C8.1","b":"XP8.1","w":0.4,"l":0,"sheet":[],"path":[[78,33],[85,26],[85.5,26],[86.5,27]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T7","a":"C5.1","b":"C2.1","w":0.4,"l":0,"sheet":[],"path":[[38,20]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T9","a":"R5.1","b":"R6.1","w":0.4,"l":0,"sheet":[],"path":[[63,15],[63,12.5],[63.5,12]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T19","a":"C2.1","b":"R1.1","w":0.4,"l":0,"sheet":[],"path":[[33,15]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T20","a":"R1.1","b":"XP5.1","w":0.4,"l":0,"sheet":[],"path":[[19,14]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T21","a":"C8.1","b":"XP7.1","w":0.4,"l":0,"sheet":[],"path":[[77.5,34],[77,34.5],[77,37],[77,38.5],[87,48.5]],"pending":false,"bridge":"+3V3","vias":[2,4],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T8","a":"C6.1","b":"R5.1","w":0.4,"l":0,"sheet":[],"path":[[58.5,20.5],[59,20],[61.5,20],[61,19.5],[61,19]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T10","a":"R6.1","b":"R3.1","w":0.4,"l":0,"sheet":[],"path":[[67,15]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T22","a":"XP7.1","b":"XP4.2","w":0.4,"l":0,"sheet":[],"path":[[81.46,56.54]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T23","a":"XP4.2","b":"XP9.1","w":0.4,"l":1,"sheet":[],"path":[[64,52.54],[49.5,52.54],[49.04,53]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T11","a":"R3.1","b":"R7.1","w":0.4,"l":0,"sheet":[],"path":[[67,13.5],[68.5,12]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T24","a":"XP9.1","b":"R10.1","w":0.4,"l":0,"sheet":[],"path":[[44.5,53],[31,53]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T26","a":"C4.1","b":"DD2.5","w":0.4,"l":0,"sheet":[],"path":[[24,52.5],[21.5,50],[21.45,50.05]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T27","a":"DD2.5","b":"XP3.1","w":0.4,"l":0,"sheet":[],"path":[[17.6375,47.55],[11.6375,41.55],[11.6375,38.55],[10.0875,37]],"pending":false,"bridge":"+3V3","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T13","a":"C7.1","b":"DD3.2","w":0.4,"l":0,"sheet":[],"path":[[72,24],[69.5,26.5],[69.5,27],[69.675,26.825]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
+  {"id":"T25","a":"R10.1","b":"C4.1","w":0.4,"l":0,"sheet":[],"path":[[25,59]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T31","a":"R5.2","b":"XP7.4","w":0.2,"l":0,"sheet":[],"path":[[67.5,27.15],[67.5,30.15],[71,33.65],[87,49.65],[88,49.65],[88.5,50.15],[88.5,57.15],[87.03,58.62]],"pending":false,"bridge":"RESET","vias":[2],"viaLayers":[1],"diameter":0.7,"drill":0.3},
+  {"id":"T12","a":"R3.1","b":"C7.1","w":0.4,"l":0,"sheet":[],"path":[[67,15],[69,15],[70,16],[70,17],[72,19],[74,21]],"pending":false,"bridge":"+3V3","vias":[0,1,3,4],"viaLayers":[1,0,1,0],"diameter":0.7,"drill":0.3},
   {"id":"T67","a":"DD1.14","b":"XP9.5","w":0.2,"l":0,"sheet":[],"path":[[43.75,58.91]],"pending":false,"bridge":"PA4","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T68","a":"DD1.15","b":"XP9.6","w":0.2,"l":0,"sheet":[],"path":[[44.25,46.6625],[49.25,51.6625],[49.25,64.6625],[48.2125,65.7]],"pending":false,"bridge":"PA5","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T85","a":"DD2.1","b":"DD2.3","w":0.4,"l":0,"sheet":[],"path":[[18.3625,50.05],[19.3625,51.05],[18.4625,51.95]],"pending":false,"bridge":"+5V","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
@@ -31067,63 +31219,57 @@ const showcaseRoutes = [
   {"id":"T79","a":"R6.2","b":"DD3.3","w":0.2,"l":0,"sheet":[],"path":[[66,15.65],[66,21.65],[69.5,25.15],[70,25.15],[70.325,25.475]],"pending":false,"bridge":"I2C_SDA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T81","a":"DD4.5","b":"XP8.3","w":0.2,"l":0,"sheet":[],"path":[[74.975,39.405],[74.475,39.405],[71.975,36.905],[71.975,31.905],[67.975,27.905],[67.975,13.405],[68.475,12.905],[69.975,12.905],[86.475,29.405],[86.475,30.405],[88,31.93]],"pending":false,"bridge":"I2C_SDA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T80","a":"DD3.3","b":"DD4.5","w":0.2,"l":0,"sheet":[],"path":[[70.325,26.475],[73.325,29.475],[73.325,38.475],[74.755,39.905]],"pending":false,"bridge":"I2C_SDA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T61","a":"DD1.10","b":"C1.1","w":0.2,"l":0,"sheet":[],"path":[[37.75,29.75]],"pending":false,"bridge":"TEMP","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T29","a":"DD1.7","b":"R5.2","w":0.2,"l":0,"sheet":[],"path":[[45.8375,28.25],[54.3375,19.75],[58.8375,19.75],[58.9375,19.65]],"pending":false,"bridge":"RESET","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T78","a":"DD1.43","b":"R6.2","w":0.2,"l":0,"sheet":[],"path":[[45.75,22.8375],[54.9375,13.65]],"pending":false,"bridge":"I2C_SDA","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T84","a":"R3.2","b":"XP1.1","w":0.2,"l":0,"sheet":[],"path":[[67,18.65],[73.5,12.15],[86.5,12.15],[86.65,12]],"pending":false,"bridge":"LED_A","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
   {"id":"T69","a":"DD1.18","b":"R4.1","w":0.2,"l":0,"sheet":[],"path":[[45.75,31.1625],[45.25,30.6625],[43.25,30.6625],[36.25,37.6625],[23.25,37.6625],[22.9125,38]],"pending":false,"bridge":"KEY","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T74","a":"DD1.42","b":"DD3.4","w":0.2,"l":0,"sheet":[],"path":[[46.25,24.8375],[45.75,25.3375],[43.25,25.3375],[42.75,24.8375],[42.75,22.8375],[54.75,10.8375],[69.25,10.8375],[86.75,28.3375],[88.75,28.3375],[89.25,28.8375],[89.25,32.8375],[88.75,33.3375],[79.75,33.3375],[72.25,25.8375],[72.1125,25.975]],"pending":false,"bridge":"I2C_SCL","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T65","a":"DD1.12","b":"XP9.3","w":0.2,"l":0,"sheet":[],"path":[[40.8375,31.75],[47.3375,38.25],[47.3375,51.25],[46.3375,52.25],[46.3375,56.25],[48,57.9125]],"pending":false,"bridge":"PA2","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
   {"id":"T66","a":"DD1.13","b":"XP9.4","w":0.2,"l":0,"sheet":[],"path":[[43.25,54.6625],[42.75,55.1625],[48,60.4125]],"pending":false,"bridge":"PA3","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
-  {"id":"T30","a":"DD1.7","b":"R10.2","w":0.2,"l":0,"sheet":[],"path":[[37.8375,28.25],[25.3375,15.75],[19.3375,15.75],[8.3375,26.75],[8.3375,54.75],[13.3375,59.75],[25.8375,59.75],[29.9375,55.65]],"pending":false,"bridge":"RESET","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T71","a":"DD1.30","b":"XP4.3","w":0.2,"l":0,"sheet":[],"path":[[51.1625,28.25],[62.6625,39.75],[62.6625,53.75],[67.9925,59.08]],"pending":false,"bridge":"TX","vias":[2],"viaLayers":[1],"diameter":0.7,"drill":0.3},
-  {"id":"T82","a":"DD1.45","b":"R8.1","w":0.2,"l":0,"sheet":[],"path":[[44.75,22.3375],[56.25,22.3375],[76.75,42.8375],[76.9125,43]],"pending":false,"bridge":"RGB_DATA","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
   {"id":"T72","a":"DD1.34","b":"XP7.2","w":0.2,"l":0,"sheet":[],"path":[[52.1625,26.25],[71.1625,45.25],[79.1625,53.25],[85.6625,53.25],[85.9525,53.54]],"pending":false,"bridge":"SWDIO","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
-  {"id":"T31","a":"R5.2","b":"XP7.4","w":0.2,"l":0,"sheet":[],"path":[[67.5,27.15],[67.5,30.15],[71,33.65],[87,49.65],[88,49.65],[88.5,50.15],[88.5,57.15],[87.03,58.62]],"pending":false,"bridge":"RESET","vias":[2],"viaLayers":[1],"diameter":0.7,"drill":0.3},
-  {"id":"T28","a":"DD1.2","b":"XP1.2","w":0.2,"l":0,"sheet":[],"path":[[40.8375,25.75],[40.3375,25.25],[42.3375,23.25],[42.3375,22.25],[54.3375,10.25],[83.3375,10.25],[87.6275,14.54]],"pending":false,"bridge":"STATUS","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T64","a":"DD1.11","b":"XP2.1","w":0.2,"l":0,"sheet":[],"path":[[42.8375,30.25],[43.8375,29.25],[43.8375,22.25],[46.8375,19.25],[66.3375,19.25],[66.8375,19.75],[86.8375,19.75],[87.5875,19]],"pending":false,"bridge":"PWM","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
   {"id":"T73","a":"DD1.37","b":"XP7.3","w":0.2,"l":0,"sheet":[],"path":[[49.25,23.8375],[49.75,23.3375],[70.25,43.8375],[70.25,45.3375],[80.75,55.8375],[85.75,55.8375],[85.9925,56.08]],"pending":false,"bridge":"SWCLK","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
-  {"id":"T14","a":"DD3.2","b":"DD3.8","w":0.4,"l":0,"sheet":[],"path":[[69.675,26.475],[69.025,27.125]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T13","a":"C7.1","b":"DD3.2","w":0.4,"l":0,"sheet":[],"path":[[72,24],[69.5,26.5],[69.5,27],[69.675,26.825]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T8","a":"C6.1","b":"R5.1","w":0.4,"l":0,"sheet":[],"path":[[58.5,20.5],[59,20],[61.5,20],[61,19.5],[61,19]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T15","a":"DD3.8","b":"DD3.6","w":0.4,"l":0,"sheet":[],"path":[[69.025,27.525],[69.525,27.025],[70.025,27.025],[70.325,27.325]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T49","a":"DD3.7","b":"DD3.5","w":0.4,"l":0,"sheet":[],"path":[[69.675,28.525],[70.175,29.025],[70.675,29.025],[70.975,28.725]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T17","a":"DD4.8","b":"C8.1","w":0.4,"l":0,"sheet":[],"path":[[77.57,34]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T11","a":"R3.1","b":"R7.1","w":0.4,"l":0,"sheet":[],"path":[[67,13.5],[68.5,12]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T10","a":"R6.1","b":"R3.1","w":0.4,"l":0,"sheet":[],"path":[[67,15]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T52","a":"C8.2","b":"C9.2","w":0.4,"l":0,"sheet":[],"path":[[79,36.65],[79,38.65],[80,39.65]],"pending":false,"bridge":"GND","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T50","a":"DD3.5","b":"C7.2","w":0.4,"l":0,"sheet":[],"path":[[70.975,29.025],[74.975,25.025],[74.975,24.025],[75,24.0]],"pending":false,"bridge":"GND","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T9","a":"R5.1","b":"R6.1","w":0.4,"l":0,"sheet":[],"path":[[63,15],[63,12.5],[63.5,12]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T7","a":"C5.1","b":"C2.1","w":0.4,"l":0,"sheet":[],"path":[[38,20]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T50","a":"DD3.5","b":"C7.2","w":0.4,"l":0,"sheet":[],"path":[[70.975,29.025],[74.975,25.025],[74.975,24.025],[75,24]],"pending":false,"bridge":"GND","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
   {"id":"T38","a":"C5.2","b":"C2.2","w":0.4,"l":0,"sheet":[],"path":[[35,22.65]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T25","a":"R10.1","b":"C4.1","w":0.4,"l":0,"sheet":[],"path":[[25,59]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T45","a":"C3.2","b":"C4.2","w":0.4,"l":0,"sheet":[],"path":[],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T56","a":"XP8.2","b":"XP2.2","w":0.4,"l":1,"sheet":[],"path":[[86.5,28.04],[86.5,23.04]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T39","a":"C2.2","b":"C1.2","w":0.4,"l":0,"sheet":[],"path":[[30.5,18.65],[28,21.15],[27.5,20.65]],"pending":false,"bridge":"GND","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
   {"id":"T53","a":"C9.2","b":"DD4.4","w":0.4,"l":0,"sheet":[],"path":[[78,41.65],[78,42.65],[77,43.65],[75,43.65],[72,40.65],[71.255,39.905]],"pending":false,"bridge":"GND","vias":[0,4],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
   {"id":"T44","a":"XP6.2","b":"C3.2","w":0.4,"l":1,"sheet":[],"path":[[14.5,59.04],[14.5,60.54],[14.61,60.65]],"pending":false,"bridge":"GND","vias":[1],"viaLayers":[0],"diameter":0.7,"drill":0.3},
   {"id":"T43","a":"DD2.2","b":"XP6.2","w":0.4,"l":0,"sheet":[],"path":[[13.8625,51],[10.3225,54.54]],"pending":false,"bridge":"GND","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
-  {"id":"T12","a":"R3.1","b":"C7.1","w":0.4,"l":0,"sheet":[],"path":[[67,15],[69,15],[70,16],[70,17],[72,19],[74,21]],"pending":false,"bridge":"+3V3","vias":[0,1,3,4],"viaLayers":[1,0,1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T26","a":"C4.1","b":"DD2.5","w":0.4,"l":0,"sheet":[],"path":[[24,52.5],[21.5,50],[21.45,50.05]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
   {"id":"T40","a":"C1.2","b":"R2.2","w":0.4,"l":0,"sheet":[],"path":[],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T20","a":"R1.1","b":"XP5.1","w":0.4,"l":0,"sheet":[],"path":[[19,14]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T58","a":"R9.2","b":"XP4.1","w":0.4,"l":0,"sheet":[],"path":[[62,49.65],[66.5,54.15],[66.65,54]],"pending":false,"bridge":"GND","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
   {"id":"T54","a":"C9.2","b":"HL1.3","w":0.4,"l":0,"sheet":[],"path":[[82.5,40.65],[84.5,38.65],[86,38.65],[88.5,36.15],[90.5,36.15],[91,36.65],[91,38.65],[89.45,40.2]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T55","a":"C8.2","b":"XP8.2","w":0.4,"l":0,"sheet":[],"path":[[80.5,34.15],[85,29.65],[86.5,29.65],[86.61,29.54]],"pending":false,"bridge":"GND","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
   {"id":"T51","a":"DD3.5","b":"C8.2","w":0.4,"l":0,"sheet":[],"path":[[72.475,29.525],[72.475,30.025],[77.475,35.025],[77.975,35.025],[78.6,35.65]],"pending":false,"bridge":"GND","vias":[1,3],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T18","a":"C8.1","b":"XP8.1","w":0.4,"l":0,"sheet":[],"path":[[78,33],[85,26],[85.5,26],[86.5,27]],"pending":false,"bridge":"+3V3","vias":[0,2],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
   {"id":"T42","a":"R4.2","b":"DD2.2","w":0.4,"l":0,"sheet":[],"path":[[16.5,45.15],[16.5,50.15],[17.35,51]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T41","a":"R2.2","b":"R4.2","w":0.4,"l":0,"sheet":[],"path":[[20,35.65],[23,38.65]],"pending":false,"bridge":"GND","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
   {"id":"T57","a":"DD4.4","b":"R9.2","w":0.4,"l":0,"sheet":[],"path":[[70.525,42.905],[73.525,45.905],[71.525,47.905],[61.525,47.905],[61.025,47.905],[60.77,47.65]],"pending":false,"bridge":"GND","vias":[0,1,2,3],"viaLayers":[1,0,1,0],"diameter":0.7,"drill":0.3},
   {"id":"T59","a":"R9.2","b":"XP9.2","w":0.4,"l":0,"sheet":[],"path":[[52.5,55.15],[50,55.15],[49.5,55.15],[49.11,55.54]],"pending":false,"bridge":"GND","vias":[1],"viaLayers":[1],"diameter":0.7,"drill":0.3},
   {"id":"T46","a":"R2.2","b":"XP5.2","w":0.4,"l":0,"sheet":[],"path":[[14.5,22.15],[10,17.65]],"pending":false,"bridge":"GND","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
-  {"id":"T19","a":"C2.1","b":"R1.1","w":0.4,"l":0,"sheet":[],"path":[[33,15]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T27","a":"DD2.5","b":"XP3.1","w":0.4,"l":0,"sheet":[],"path":[[17.6375,47.55],[11.6375,41.55],[11.6375,38.55],[10.0875,37]],"pending":false,"bridge":"+3V3","vias":[0],"viaLayers":[1],"diameter":0.7,"drill":0.3},
-  {"id":"T24","a":"XP9.1","b":"R10.1","w":0.4,"l":0,"sheet":[],"path":[[44.5,53],[31,53]],"pending":false,"bridge":"+3V3","vias":[0,1],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T21","a":"C8.1","b":"XP7.1","w":0.4,"l":0,"sheet":[],"path":[[77.5,34],[77,34.5],[77,37],[77,38.5],[87,48.5]],"pending":false,"bridge":"+3V3","vias":[2,4],"viaLayers":[1,0],"diameter":0.7,"drill":0.3},
-  {"id":"T22","a":"XP7.1","b":"XP4.2","w":0.4,"l":0,"sheet":[],"path":[[81.46,56.54]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
   {"id":"T60","a":"XP4.1","b":"XP7.5","w":0.4,"l":0,"sheet":[],"path":[[68,54.5],[66.5,56],[66.5,62],[67.5,63],[85,63],[86.84,61.16]],"pending":false,"bridge":"GND","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
-  {"id":"T23","a":"XP4.2","b":"XP9.1","w":0.4,"l":1,"sheet":[],"path":[[64,52.54],[49.5,52.54],[49.04,53]],"pending":false,"bridge":"+3V3","vias":[],"viaLayers":[],"diameter":0.7,"drill":0.3},
+  {"id":"T100","a":"C6.1","b":"DD1.36","l":0,"sheet":[],"path":[[53.75,25.25]],"bridge":"+3V3","w":0.16,"pending":false,"vias":[],"viaLayers":[],"diameter":0.6,"drill":0.3},
+  {"id":"T101","a":"C6.2","b":"DD1.35","l":0,"sheet":[],"path":[[53.1,25.75]],"bridge":"GND","w":0.16,"pending":false,"vias":[],"viaLayers":[],"diameter":0.6,"drill":0.3},
+  {"id":"T107","a":"C5.1","b":"DD1.36","l":0,"sheet":[],"path":[[44.5,17.5],[52,17.5],[52,21],[54,21],[54.5,20.5],[50.1625,24.8375]],"bridge":"+3V3","w":0.16,"pending":false,"vias":[0,1,2,4],"viaLayers":[1,0,1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T108","a":"C8.1","b":"C7.1","l":0,"sheet":[],"path":[[76,31],[76,22]],"bridge":"+3V3","w":0.16,"pending":false,"vias":[0,1],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T109","a":"C6.2","b":"DD3.7","l":0,"sheet":[],"path":[[66,26.65],[68,26.65],[71,29.65],[71.5,29.65],[70.5,28.65],[70,28.65],[69.675,28.325]],"bridge":"GND","w":0.16,"pending":false,"vias":[0,3],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T110","a":"DD3.5","b":"DD1.44","l":0,"sheet":[],"path":[[70.975,28.525],[70.475,29.025],[69.975,29.025],[62.475,21.525],[62.475,20.025],[62.475,18.525],[53.975,18.525],[51.975,16.525],[50.975,16.525],[45.475,22.025],[45.475,22.525],[45.25,22.75]],"bridge":"GND","w":0.16,"pending":false,"vias":[2,4,5,8],"viaLayers":[1,0,1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T111","a":"DD3.7","b":"DD3.1","l":0,"sheet":[],"path":[[69.675,28.275],[70.425,29.025],[71.925,29.025],[70.675,27.775],[69.175,27.775],[68.675,27.275],[68.675,25.275],[69.025,25.625]],"bridge":"GND","w":0.16,"pending":false,"vias":[2,6],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T300","a":"DD1.8","b":"C5.2","l":0,"sheet":[],"path":[[40.8375,28.75],[38,25.9125]],"bridge":"GND","w":0.16,"pending":false,"vias":[],"viaLayers":[],"diameter":0.6,"drill":0.3},
+  {"id":"T301","a":"DD1.1","b":"DD1.48","l":0,"sheet":[],"path":[],"bridge":"+3V3","w":0.16,"pending":false,"vias":[],"viaLayers":[],"diameter":0.6,"drill":0.3},
+  {"id":"T302","a":"DD1.23","b":"DD1.35","l":0,"sheet":[],"path":[[48.25,26.6625],[49.1625,25.75]],"bridge":"GND","w":0.16,"pending":false,"vias":[],"viaLayers":[],"diameter":0.6,"drill":0.3},
+  {"id":"T303","a":"DD1.48","b":"C5.1","l":0,"sheet":[],"path":[[43.0875,24]],"bridge":"+3V3","w":0.16,"pending":false,"vias":[],"viaLayers":[],"diameter":0.6,"drill":0.3},
+  {"id":"T82","a":"DD1.45","b":"R8.1","w":0.2,"l":0,"sheet":[],"path":[[44.75,22.3375],[57.25,22.3375],[77.25,42.3375],[77.9125,43]],"pending":false,"bridge":"RGB_DATA","vias":[0,2],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T74","a":"DD1.42","b":"DD3.4","w":0.2,"l":0,"sheet":[],"path":[[46.25,22.8375],[49.25,22.8375],[50.75,21.3375],[52.75,19.3375],[64.75,19.3375],[69.75,24.3375],[70.975,25.5625]],"pending":false,"bridge":"I2C_SCL","vias":[2,5],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T64","a":"DD1.11","b":"XP2.1","w":0.2,"l":0,"sheet":[],"path":[[43.8375,30.25],[56.3375,17.75],[64.8375,17.75],[66.8375,19.75],[86.8375,19.75],[87.5875,19]],"pending":false,"bridge":"PWM","vias":[1],"viaLayers":[1],"diameter":0.6,"drill":0.3},
+  {"id":"T61","a":"DD1.10","b":"C1.1","w":0.2,"l":0,"sheet":[],"path":[[37.75,29.75]],"pending":false,"bridge":"TEMP","vias":[],"viaLayers":[],"diameter":0.6,"drill":0.3},
+  {"id":"T4","a":"DD1.36","b":"DD1.24","w":0.16,"l":0,"sheet":[],"path":[[50.1625,24.75],[57.1625,17.75],[56.1625,16.75],[52.1625,20.75],[49.1625,20.75],[48.1625,21.75],[44.1625,21.75],[44.1625,26.25],[49.6625,31.75],[49.25,32.1625]],"pending":false,"bridge":"+3V3","vias":[4,8],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T30","a":"DD1.7","b":"R10.2","w":0.2,"l":0,"sheet":[],"path":[[43.3375,28.25],[30.3375,41.25],[30.3375,54.25],[30.8375,54.75],[30,55.5875]],"pending":false,"bridge":"RESET","vias":[0,3],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T29","a":"DD1.7","b":"R5.2","w":0.2,"l":0,"sheet":[],"path":[[43.8375,28.25],[46.8375,25.25],[49.3375,22.75],[56.3375,22.75],[56.8375,23.25],[60,20.0875]],"pending":false,"bridge":"RESET","vias":[1,4],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T28","a":"DD1.2","b":"XP1.2","w":0.2,"l":0,"sheet":[],"path":[[43.3375,25.75],[43.3375,17.75],[50.3375,10.75],[89.3375,10.75],[89.3375,13.25],[88.0475,14.54]],"pending":false,"bridge":"STATUS","vias":[0],"viaLayers":[1],"diameter":0.6,"drill":0.3},
+  {"id":"T106","a":"C6.2","b":"DD1.47","l":0,"sheet":[],"path":[[55,25.65],[54,24.65],[54,23.65],[54,22.15],[57.5,18.65],[47.5,18.65],[43.5,22.65],[43.75,22.9]],"bridge":"GND","w":0.16,"pending":false,"vias":[0,2,4,5],"viaLayers":[1,0,1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T104","a":"C5.1","b":"DD1.9","l":0,"sheet":[],"path":[[40,26],[40,29],[40.5,29],[40.75,29.25]],"bridge":"+3V3","w":0.16,"pending":false,"vias":[0,1],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
+  {"id":"T103","a":"C5.2","b":"DD1.47","l":0,"sheet":[],"path":[[38.5,25.65],[39,26.15],[42.5,22.65],[43.5,22.65],[43.75,22.9]],"bridge":"GND","w":0.16,"pending":false,"vias":[1,2],"viaLayers":[1,0],"diameter":0.6,"drill":0.3},
 ];
 
 </script>
@@ -31163,6 +31309,7 @@ function showcaseBoard() {
     {name:"GND",currentA:.3,voltageV:0,maxDropV:.15,gapMm:.2},
   ];
   b.nc = [];
+  b.showcaseRevision=36;
   const add = (id, model, x, y, value, names = [], count = 0, loadA = 0) => {
     const a = {...examplePart(model),id,x,y,u:x*1.65,b:y*1.75,v:value || model,page:0};
     if (count) a.n = count;
@@ -31213,14 +31360,15 @@ function showcaseBoard() {
   DB[mcu.model][2].forEach((pin,i)=>{if(signalPins[pin])b.assignments["DD1."+(i+1)]=signalPins[pin];});
   b.notes = [
     ["PINBRIDGE / STM32",48,6.6,2.1],
-    ["SENSOR HUB  •  v0.35",48,10,1.05],
+    ["SENSOR HUB  •  STM32",48,10,1.05],
     ["POWER / 5V → 3V3",20,64,1],
     ["BME280 + EEPROM",75,19,1],
     ["SWD / DEBUG",86,66.5,1],
     ["GPIO EXPANSION",49,66.5,1],
   ].map(([v,x,y,size],i)=>({id:"TXT"+(i+1),type:"TXT",v,x,y,size,sheet:false,page:0,silk:"top"}));
-  b.tracks=b.tracks.map(t=>showcaseRoutes.find(r=>r.id===t.id)||t);
-  b.tracks.push(...showcaseRoutes.filter(t=>!b.tracks.some(r=>r.id===t.id)));
+  const routes=copy(showcaseRoutes);
+  b.tracks=b.tracks.map(t=>routes.find(r=>r.id===t.id)||t);
+  b.tracks.push(...routes.filter(t=>!b.tracks.some(r=>r.id===t.id)));
   return b;
 }
 
@@ -31249,23 +31397,20 @@ function thermalSolve(settings=thermalSettings()) {
       Math.min(nx-1,Math.max(0,Math.floor(x/d.w*nx))),
     heat=new Float64Array(n),cu=new Float64Array(n),temp=new Float64Array(n).fill(settings.ambientC),
     cellArea=dx*dy,base=.3*Number(appearance().thick)/1000,
-    zoneContains=(q,x,y)=>{
-      if(!q.points)return true;
-      let inside=false;
-      for(let i=0,j=q.points.length-1;i<q.points.length;j=i++){
-        const a=q.points[i],b=q.points[j];
-        if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
-      }
-      return inside;
-    };
+    active=new Uint8Array(n),
+    ctx=document.createElement("canvas").getContext("2d"),
+    pours=filledZones().filter(q=>q.svg).map(q=>({
+      path:new Path2D(q.svg), thickness:copperThickness(q.zone.layer)/35
+    }));
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
-    const at=(y+.5)*nx+x,px=(x+.5)*d.w/nx,py=(y+.5)*d.h/ny;
-    for(const q of d.zones||[])if(zoneContains(q,px,py))cu[at]+=copperThickness(q.layer)/35;
+    const i=y*nx+x, px=(x+.5)*d.w/nx, py=(y+.5)*d.h/ny;
+    active[i]=boardEdgeDistance([px,py])>=0;
+    for(const pour of pours)if(ctx.isPointInPath(pour.path,px,py,"evenodd"))cu[i]+=pour.thickness;
   }
   const net=nets();let traceW=0,partW=0,unknown=0;
   for(const a of d.parts){
     if(power(a))continue;
-    if(a.lossW>0){const p=a.lossW*settings.load;heat[index(a.x,a.y)]+=p;partW+=p;}
+    if(Number.isFinite(a.lossW)){const p=a.lossW*settings.load;heat[index(a.x,a.y)]+=p;partW+=p;}
     else unknown++;
   }
   for(const t of trackList().filter(hasCopper)){
@@ -31280,7 +31425,7 @@ function thermalSolve(settings=thermalSettings()) {
         const k=(i+.5)/samples,x=s.a[0]*(1-k)+s.b[0]*k,y=s.a[1]*(1-k)+s.b[1]*k,
           cell=index(x,y);
         heat[cell]+=p/samples;
-        cu[cell]+=Math.min(.4,t.w/Math.max(.1,d.w/nx))/samples;
+        cu[cell]+=length*t.w/(samples*cellArea*1e6)*copperThickness(s.layer)/35;
       }
     }
   }
@@ -31289,8 +31434,9 @@ function thermalSolve(settings=thermalSettings()) {
   for(let iteration=0;iteration<1100;iteration++){
     let delta=0;
     for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
-      const i=y*nx+x;let sum=heat[i]+conv*settings.ambientC,weight=conv;
+      const i=y*nx+x;if(!active[i])continue;let sum=heat[i]+conv*settings.ambientC,weight=conv;
       const neighbor=(j,factor)=>{
+        if(!active[j])return;
         const g=Math.min(lateral[i],lateral[j])*factor;
         sum+=g*temp[j];weight+=g;
       };
@@ -31303,14 +31449,15 @@ function thermalSolve(settings=thermalSettings()) {
     }
     if(delta<.003)break;
   }
-  const max=Math.max(...temp),min=Math.min(...temp);
+  const material=temp.filter((_,i)=>active[i]);
+  const max=material.length?Math.max(...material):settings.ambientC,min=material.length?Math.min(...material):settings.ambientC;
   const chosen=[];
-  for(const i of [...temp.keys()].sort((a,b)=>temp[b]-temp[a])){
+  for(const i of [...temp.keys()].filter(i=>active[i]).sort((a,b)=>temp[b]-temp[a])){
     if(chosen.every(j=>Math.abs(i%nx-j%nx)>=3||Math.abs(Math.floor(i/nx)-Math.floor(j/nx))>=3))chosen.push(i);
     if(chosen.length===5)break;
   }
   const peaks=chosen.map(i=>({x:(i%nx+.5)*d.w/nx,y:(Math.floor(i/nx)+.5)*d.h/ny,c:temp[i]}));
-  return {board:d,nx,ny,temp:Array.from(temp),min,max,ambient:settings.ambientC,partW,traceW,unknown,peaks};
+  return {board:d,nx,ny,active,temp:Array.from(temp),min,max,ambient:settings.ambientC,partW,traceW,unknown,peaks};
 }
 function thermalOverlaySvg() {
   const q=thermalView;
@@ -31318,7 +31465,7 @@ function thermalOverlaySvg() {
   const w=d.w/q.nx,h=d.h/q.ny,lo=q.ambient,hi=Math.max(lo+5,q.max);
   let html='<g id="thermalOverlay" pointer-events="none" opacity=".38">';
   for(let y=0;y<q.ny;y++)for(let x=0;x<q.nx;x++)
-    html+='<rect x="'+(x*w)+'" y="'+(y*h)+'" width="'+(w+.01)+'" height="'+(h+.01)+
+    if(q.active[y*q.nx+x])html+='<rect x="'+(x*w)+'" y="'+(y*h)+'" width="'+(w+.01)+'" height="'+(h+.01)+
       '" fill="'+thermalColor(q.temp[y*q.nx+x],lo,hi)+'"/>';
   return html+'</g>';
 }
@@ -31326,8 +31473,9 @@ function thermalTexture(g) {
   const q=thermalView;
   if(q?.board!==d)return;
   const w=d.w/q.nx,h=d.h/q.ny,lo=q.ambient,hi=Math.max(lo+5,q.max);
-  g.save();g.globalAlpha=.43;
+  g.save();g.globalCompositeOperation="source-atop";g.globalAlpha=.58;
   for(let y=0;y<q.ny;y++)for(let x=0;x<q.nx;x++){
+    if(!q.active[y*q.nx+x])continue;
     g.fillStyle=thermalColor(q.temp[y*q.nx+x],lo,hi);
     g.fillRect(x*w,y*h,w+.01,h+.01);
   }
@@ -31340,27 +31488,80 @@ function thermalDialog() {
     '<div class="thermalInputs"><label>Температура воздуха, °C<input id="thAmbient" type="number" min="-40" max="100" value="'+s.ambientC+'"></label>'+
     '<label>Теплоотдача, Вт/(м²·К)<input id="thConv" type="number" min="2" max="100" value="'+s.convection+'"></label>'+
     '<label>Нагрузка<select id="thLoad"><option value="0.25">Ожидание · 25%</option><option value="1">Типовая · 100%</option><option value="1.5">Пиковая · 150%</option></select></label></div>'+
-    '<div class="thermalActions"><button class="blue" onclick="calculateThermal()">Рассчитать</button><button onclick="thermalView=null;draw();$(\'thSummary\').textContent=\'Наложение скрыто\'">Скрыть наложение</button><button onclick="if(thermalView)showView(3)">Показать в 3D</button></div>'+
-    '<canvas id="thermalCanvas" width="720" height="480"></canvas><div id="thSummary"></div><div id="thPeaks"></div>'+
-    '<small>Модель: двумерная теплопроводность FR-4 и заданных медных полигонов, теплоотдача с обеих сторон. Не учитываются корпус изделия, точная форма меди, тепловые переходы и изменение температуры во времени.</small>');
+    '<div class="thermalActions"><button class="blue" onclick="calculateThermal()">Рассчитать</button><button onclick="hideThermalOverlay()">Скрыть наложение</button><button onclick="if(thermalView){this.closest(&quot;dialog&quot;).close();showView(3)}">Показать в 3D</button></div>'+
+    thermalPowerForm()+
+    '<output id="thProbe">Наведите курсор на плату</output><canvas aria-label="Температура платы, вид сверху" id="thermalCanvas" width="720" height="480"></canvas><div id="thScale" aria-label="Шкала температуры"></div><div id="thSummary"></div><div id="thPeaks"></div>'+
+    '<small>Модель: двумерная теплопроводность FR-4 и заданных медных полигонов, теплоотдача с обеих сторон. Ток каждой цепи принят одинаковым на всех её ветвях. Влияние корпуса изделия и тепловых переходов требует отдельной оценки.</small>');
   $("thLoad").value=String(s.load);
+  if($("thPart")){
+    $("thPart").onchange=()=>{
+      const a=find($("thPart").value),input=a?.thermalInput;
+      const valid=input && Math.abs(input.voltage*input.current-a.lossW)<1e-8;
+      $("thVoltage").value=valid?input.voltage:"";
+      $("thCurrent").value=valid?input.current:"";
+      $("thPowerResult").textContent=Number.isFinite(a?.lossW)?a.lossW.toFixed(3)+" Вт":"";
+    };
+    $("thPart").onchange();
+  }
   calculateThermal(false);
+}
+function hideThermalOverlay(){
+  thermalView=null;
+  const canvas=$("thermalCanvas");
+  canvas.getContext("2d").drawImage(surfaceTexture(false),0,0,canvas.width,canvas.height);
+  canvas.onpointermove=canvas.onpointerdown=canvas.onpointerleave=null;
+  $("thProbe").textContent="Наложение скрыто";
+  $("thScale").textContent="";
+  $("thPeaks").replaceChildren();
+  draw();
 }
 function calculateThermal(save=true) {
   const s={ambientC:+$("thAmbient").value,convection:+$("thConv").value,load:+$("thLoad").value};
-  if(!validThermal({thermal:s}))return $("thSummary").textContent="Проверьте параметры расчёта.";
+  if(!$("thAmbient").value.trim()||!$("thConv").value.trim()||!validThermal({thermal:s}))return $("thSummary").textContent="Проверьте параметры расчёта.";
   if(save){mark();d.thermal=s;}
   const q=thermalView=thermalSolve(s),canvas=$("thermalCanvas"),g=canvas.getContext("2d");
-  const w=canvas.width/q.nx,h=canvas.height/q.ny,hi=Math.max(q.ambient+5,q.max);
-  for(let y=0;y<q.ny;y++)for(let x=0;x<q.nx;x++){
-    g.fillStyle=thermalColor(q.temp[y*q.nx+x],q.ambient,hi);
-    g.fillRect(x*w,y*h,w+1,h+1);
-  }
+  const scale=Math.min(1000/d.w,520/d.h);
+  canvas.width=Math.max(2,Math.round(d.w*scale));
+  canvas.height=Math.max(2,Math.round(d.h*scale));
+  g.drawImage(surfaceTexture(false),0,0,canvas.width,canvas.height);
+  $("thScale").textContent=q.ambient.toFixed(1)+" °C — "+Math.max(q.ambient+5,q.max).toFixed(1)+" °C";
+  canvas.onpointermove=canvas.onpointerdown=e=>{
+    const rect=canvas.getBoundingClientRect();
+    const x=(e.clientX-rect.left)*d.w/rect.width,y=(e.clientY-rect.top)*d.h/rect.height;
+    const i=Math.floor(y*q.ny/d.h)*q.nx+Math.floor(x*q.nx/d.w);
+    $("thProbe").textContent=boardEdgeDistance([x,y])>=0&&q.active[i]?
+      "≈ "+q.temp[i].toFixed(1)+" °C · X "+x.toFixed(1)+" · Y "+y.toFixed(1)+" мм":"Вне платы";
+  };
+  canvas.onpointerleave=()=>$("thProbe").textContent="Наведите курсор на плату";
   $("thSummary").textContent="Воздух "+q.ambient.toFixed(1)+" °C · плата "+q.min.toFixed(1)+"…"+q.max.toFixed(1)+
     " °C · детали "+q.partW.toFixed(3)+" Вт · дорожки "+q.traceW.toFixed(3)+" Вт. У "+q.unknown+" деталей мощность не задана.";
   $("thPeaks").innerHTML=q.peaks.map(p=>'<button onclick="$(\'studioBox\').close();view(0);cx='+p.x+';cy='+p.y+';draw()">'+
     p.c.toFixed(1)+' °C · X '+p.x.toFixed(1)+' · Y '+p.y.toFixed(1)+'</button>').join("");
+  if(save)syncWorkspace();
   draw();
+}
+
+function thermalPowerForm(){
+  const parts=d.parts.filter(a=>!power(a));
+  if(!parts.length)return "";
+  return '<details><summary>Задать нагрев компонента по напряжению и току</summary><div class="thermalInputs"><label>Деталь<select id="thPart">'+
+    parts.map(a=>'<option>'+esc(a.id)+'</option>').join("")+'</select></label>'+
+    '<label>Падение на детали, В<input type="number" step="any" min="0" id="thVoltage"></label>'+
+    '<label>Ток через деталь, А<input type="number" step="any" min="0" id="thCurrent"></label></div>'+
+    '<small>Для резистора или проходного элемента линейного стабилизатора потери равны U × I. Для микроконтроллера задайте потери в ваттах в свойствах.</small>'+
+    '<button onclick="applyThermalPower()">Применить к детали</button><output id="thPowerResult"></output></details>';
+}
+function applyThermalPower(){
+  const a=find($("thPart").value),u=$("thVoltage").valueAsNumber,i=$("thCurrent").valueAsNumber;
+  const watts=u*i;
+  if(!a||!Number.isFinite(watts)||u<0||i<0||watts>50){
+    $("thPowerResult").textContent="Введите напряжение и ток для потерь от 0 до 50 Вт.";return;
+  }
+  if(!$("thAmbient").value.trim()||!validThermal({thermal:{ambientC:+$("thAmbient").value,convection:+$("thConv").value,load:+$("thLoad").value}})){
+    $("thPowerResult").textContent="Проверьте параметры среды.";return;
+  }
+  mark();a.lossW=watts;a.thermalInput={voltage:u,current:i};d.thermal={ambientC:+$("thAmbient").value,convection:+$("thConv").value,load:+$("thLoad").value};syncWorkspace();calculateThermal(false);
+  $("thPowerResult").textContent=a.id+" · "+watts.toFixed(3)+" Вт";
 }
 
 </script>

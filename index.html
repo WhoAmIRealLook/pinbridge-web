@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <title>PinBridge Studio 0.38 • Редактор</title>
+    <title>PinBridge Studio 0.39 • Редактор</title>
     <style>
 * {
   box-sizing: border-box;
@@ -3016,6 +3016,39 @@ body:not(.night) :is(#props,#placement,#router) :is(input,select):focus { border
 @media(max-width:1100px) { body > nav :is(#autoPlace,#autoRoute) svg { display:none; } }
 
 </style>
+    <style>
+/* Keep the board under the pointer as the routing controls appear. */
+section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
+#routeBar:not([hidden]) {
+  position:absolute; inset:0 0 auto; z-index:5; min-height:34px;
+  padding:3px 5px; gap:4px; background:#162c45; border:0;
+  color:#e7f2ff; box-shadow:0 2px 6px #07162540; align-items:center;
+}
+#routeBar button,#routeBar select,#routeBar input {
+  font:500 12px/18px "Segoe UI",sans-serif; background:#274664;
+  color:#fff; border:1px solid #446282; border-radius:4px; height:27px;
+  padding:2px 6px; width:auto;
+}
+#routeBar button:hover,#routeBar button:focus-visible {background:#395d84}
+#routeBar #routeLabel {color:#81ece5;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#routeBar .wireSize {display:flex;align-items:center}
+#routeBar .wireSize button {font-size:16px}
+#routeBar input#routeWidth {width:50px;text-align:center;padding:0;background:#f8fbff;color:#122b45}
+#routeWidth::-webkit-inner-spin-button { appearance:none }
+#routeBar .park {background:#116acf;border-color:#388aea;margin-left:auto}
+#routeBar [aria-pressed=true] {background:#006c5f;border-color:#35d4c2}
+#routeReadout {color:#acdeff;font-size:12px}
+#routeReadout.blocked {color:#ffb5a8}
+#canvas .movingTrace {opacity:.22}
+@media (max-width:1250px) {
+  #routeBar:not([hidden]) {gap:3px}
+  #routeBar button,#routeBar select {padding-inline:4px}
+  #routeReadout {display:none}
+  #routeBar #routeLabel {max-width:65px}
+  section:has(#routeBar:not([hidden])) .tools {top:74px}
+}
+
+</style>
   </head>
   <body>
     <header id="topBar">
@@ -3105,11 +3138,19 @@ body:not(.night) :is(#props,#placement,#router) :is(input,select):focus { border
         </div>
         <div id="routeBar" hidden>
           <strong id="routeLabel"></strong>
-          <label>мм <input id="routeWidth" type="number" min=".15" max="3" step=".05" onchange="changeRouteWidth(this)"></label>
-          <button onclick="flipRoute()">Изгиб · Space</button>
-          <button onclick="routeViaAtCursor()">Переход · V</button>
-          <button onclick="undoRoutePoint()" title="Отменить последний щелчок">↶ Назад</button>
-          <button onclick="cancelRoute()">✕ Esc</button>
+          <div class="wireSize">
+            <button type="button" aria-label="Уменьшить ширину" title="Уже · −" onclick="stepRouteWidth(-1)">−</button>
+            <input id="routeWidth" aria-label="Ширина дорожки, мм" title="Ширина дорожки, мм" type="number" min=".15" max="3" step="any" onchange="changeRouteWidth(this)">
+            <button type="button" aria-label="Увеличить ширину" title="Шире · +" onclick="stepRouteWidth(1)">+</button>
+          </div>
+          <select id="routeLayer" title="Слой через переход · B низ, T верх" aria-label="Целевой слой" onchange="const next=+this.value;this.value=layer;this.blur();routeViaAtCursor(next)"></select>
+          <button onclick="flipRoute()" title="Сменить изгиб · Space">Изгиб</button>
+          <button onclick="routeViaAtCursor()" title="Сменить сторону через отверстие · V">Переход</button>
+          <button id="routeShove" onclick="toggleRouteShove()" title="Переложить мешающие дорожки">Расталкивать</button>
+          <button onclick="undoRoutePoint()" title="Назад · Backspace">↶</button>
+          <span id="routeReadout" role="status"></span>
+          <button class="park" onclick="parkRoute()" title="Сохранить до последнего щелчка · ПКМ">Закончить</button>
+          <button onclick="cancelRoute()" title="Отменить трассу · Esc">✕</button>
         </div>
         <div id="sketchBar" hidden><strong id="penName"></strong><label id="penLabel">мм <input type="number" step=".1" min="0" max="100" id="penSize" value="0" oninput="draw()"></label><button onclick="penUndo()">↶ Точка</button><button onclick="finishPen()">Готово ↵</button><button onclick="tool('select')">Отмена Esc</button></div>
         <svg xmlns="http://www.w3.org/2000/svg" id="canvas"></svg>
@@ -5811,6 +5852,9 @@ function hasCopper(t) {
   return t.pending !== true;
 }
 function clearCopper(t) {
+  delete t.tapA;
+  delete t.tapB;
+  delete t.openEnd;
   t.pending = true;
   t.path = [];
   delete t.vias;
@@ -5819,7 +5863,7 @@ function clearCopper(t) {
   delete t.drill;
 }
 function schematicConnections() {
-  return d.tracks.filter((t) => !t.bridge);
+  return d.tracks.filter((t) => !t.bridge && !t.openEnd);
 }
 function migrateRouteState(board, exactTemplate) {
   if (board.routeSchema === 1) return 0;
@@ -5873,7 +5917,8 @@ function end(key, s = sch) {
   return pin(find(id), i - 1, s);
 }
 function points(t, s = sch) {
-  return [end(t.a, s), ...(s ? t.sheet : t.path), end(t.b, s)];
+  if (s) return [end(t.a,1), ...t.sheet, end(t.b,1)];
+  return [t.tapA?.at || end(t.a,0), ...t.path, t.openEnd || t.tapB?.at || end(t.b,0)];
 }
 function idFor(type) {
   let i = 1;
@@ -6358,6 +6403,7 @@ function finishWire(key) {
   if (
     !sch &&
     ends.some((k) => {
+      if((k===route.a&&route.tapA)||(k===key&&route.tapB))return false;
       let [r, i] = k.split("."),
         a = find(r);
       return (chip(a) || a.footprint) && !partPad(a,i - 1)[4] && (k===route.a?(route.transitions?.[0]?.from??layer):layer)!==(a.bottom?1:0);
@@ -6366,9 +6412,7 @@ function finishWire(key) {
     msg("Выберите сторону SMD или добавьте переход через свойства дорожки");
     return false;
   }
-  const existing = d.tracks.find(
-    (t) => ends.includes(t.a) && ends.includes(t.b),
-  );
+  const existing = matchingWire(ends);
   const wireBends=sch?[...route.bends,...wireElbow(end(key,1))]:route.bends;
   if (existing && sch && !existing.bridge && !existing.sheet.length) {
     mark();
@@ -6381,13 +6425,13 @@ function finishWire(key) {
   let plan=[];
   let bends=wireBends, width=Math.max(trackMinWidth(ends,net),Math.min(3,+$("width").value||.4));
   if(route.octi && (!existing || existing.pending)){
-    const checked=octiPreview(end(key,0),key,true);
+    const checked=octiPreview(route.tapB?.at||end(key,0),key,true);
     if(!checked) {
       msg("Трасса заблокирована. Выберите промежуточный участок в обход или другой слой.");
       return false;
     }
     bends=[...bends,...checked.path];
-    const last=bends.at(-1), finish=end(key,0);
+    const last=bends.at(-1), finish=route.tapB?.at||end(key,0);
     if(last&&Math.hypot(last[0]-finish[0],last[1]-finish[1])<1e-8)bends.pop();
     width=checked.width;plan=checked.plan||[];
     if(bends.length>TRACK_VERTEX_LIMIT)return msg("Слишком много изгибов."),false;
@@ -6395,12 +6439,15 @@ function finishWire(key) {
   if (existing?.pending && !sch) {
     mark();
     for(const t of plan)find(t.id).path=t.path;
+    dropResumed();
+    const reverse = route.tapA ? existing.b===route.a || existing.b===find(route.tapA.id).b : existing.a!==route.a;
+    attachJunctions(existing,reverse);
     existing.pending = false;
     existing.path =
-      existing.a === route.a ? bends : bends.slice().reverse();
+      reverse ? bends.slice().reverse() : bends;
     if (route.octi) existing.w=width;
     else existing.w=Math.max(existing.w,trackMinWidth(ends,net));
-    Object.assign(existing,route.transitions?.length?manualRouteLayers(bends,existing.a!==route.a):{l:layer});
+    Object.assign(existing,route.transitions?.length?manualRouteLayers(bends,reverse):{l:layer});
     visible[layer] = true;
     route = null;
     sel = existing.id;
@@ -6414,7 +6461,8 @@ function finishWire(key) {
   }
   mark();
   for(const t of plan)find(t.id).path=t.path;
-  sel = idFor("T");
+  dropResumed();
+  sel = route.resume||idFor("T");
   d.tracks.push({
     id: sel,
     a: route.a,
@@ -6425,6 +6473,7 @@ function finishWire(key) {
     path: sch ? [] : bends,
     sheet: sch ? bends : [],
   });
+  attachJunctions(d.tracks.at(-1),false);
   visible[layer] = true;
   route = null;
   refresh();
@@ -6439,7 +6488,13 @@ function release(e) {
     let g = gesture;
     gesture = null;
     if (route && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 3) {
-      if (finishWire(closestPad(e))) return;
+      const key=closestPad(e);
+      if (finishWire(key)) return;
+      const tap=!key&&route?.octi&&junctionAt(e);
+      if(tap){
+        finishJunction(tap);
+        if(!route)return;
+      }
       if(g.quick&&route.octi){
         mode="wire";octiTool=true;
         document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool==="wire"));
@@ -6756,7 +6811,7 @@ function readTrackVertices(raw, schematic = false) {
 }
 function buildTrackEdit(t, fields, schematic = false) {
   const { path, vias,to=Array(vias.length).fill(null) } = readTrackVertices(fields.vertices, schematic);
-  const pts = [end(t.a, Number(schematic)), ...path, end(t.b, Number(schematic))];
+  const pts = points({...t,path,sheet:path},Number(schematic));
   if (!pts.every((p) => p?.every(Number.isFinite)))
     throw Error("Не удалось определить координаты выводов.");
   for (let i = 1; i < pts.length; i++) {
@@ -6774,7 +6829,7 @@ function buildTrackEdit(t, fields, schematic = false) {
   let dest=l;
   const viaLayers=to.map(v=>dest=v??(dest>1?0:dest^1));
   if(!validCopperTrack({l,vias,viaLayers},d))throw Error("Некорректный переход слоя");
-  if (!pinOnLayer(t.a,l)||!pinOnLayer(t.b,dest))
+  if ((!t.tapA&&!pinOnLayer(t.a,l))||(!t.tapB&&!t.openEnd&&!pinOnLayer(t.b,dest)))
     throw Error("Дорожка должна входить в SMD-площадку со стороны монтажа.");
   const clear = ([x, y]) => typeof boardEdgeDistance==="function" ?
     boardEdgeDistance([x,y]) : Math.min(x, y, d.w - x, d.h - y);
@@ -6878,20 +6933,20 @@ function applyTrackLength() {
   } catch(e) {err(e.message);}
 }
 function trackPropertyPanel(t) {
-  const a = end(t.a, Number(sch)), b = end(t.b, Number(sch));
+  const geometry=points(t,Number(sch)),a=geometry[0],b=geometry.at(-1);
   const size = (n) => Number.isFinite(n) ? n.toFixed(2) : "—";
-  const label = "<p>" + esc(t.a) + " → " + esc(t.b) + "</p>";
+  const label = "<p>" + esc(t.tapA?.id||t.a) + " → " + esc(t.openEnd?"Свободный конец":t.tapB?.id||t.b) + "</p>";
   if (!sch && !trackHasPCB(t)) return label + "<p>Связь только на схеме: медных площадок для неё нет.</p>";
   if (sch && t.bridge) return label + "<p>Дорожка полигона: связь определяется именем цепи.</p>";
   const schematic = !!sch, pending = !hasCopper(t);
   const vias = t.vias || [];
   const status = schematic ? "Изгибы провода на схеме не меняют медь."
-    : pending ? "Не разведена" : "Разведена · " + size(trackLength(t)) + " мм";
+    : t.openEnd ? "Продолжите клавишей W от отмеченного конца" : pending ? "Не разведена" : "Разведена · " + size(trackLength(t)) + " мм";
   const field = (id, text, value, min, max) => "<label for='" + id + "'>" + text +
     "<input id='" + id + "' type='number' min='" + min + "' max='" + max +
     "' step='any' required value='" + esc(value) + "'></label>";
   const layerName = (l) => l>1?copperName(l):l ? "B.Cu (низ)" : "F.Cu (верх)";
-  const exact = !schematic && !pending && t.path.length<=1 && !vias.length ?
+  const exact = !schematic && !pinnedCopper(t) && !pending && t.path.length<=1 && !vias.length ?
     '<label>Целевая длина, мм<input id="trackTargetLength" type="number" step="any" min="0.001" max="2000" aria-label="Целевая длина, мм"/></label>' +
     '<button onclick="applyTrackLength()">Задать одним изгибом</button>' : "";
   return label + "<p><strong>" + status + "</strong></p>" + exact +
@@ -6916,7 +6971,7 @@ function trackPropertyPanel(t) {
     '<div id="trackPropertyError" role="status"></div><button class="blue" type="submit">' +
     (schematic ? "Применить изгибы" : pending ? "Проложить по точкам" : "Применить дорожку") +
     "</button></form>" + (schematic ? "" :
-    '<button onclick="openRouter()">Автотрассировка</button>' +
+    (pinnedCopper(t)?"":'<button onclick="openRouter()">Автотрассировка</button>') +
     (pending ? "" : '<button onclick="removeCopper()">Удалить медь, оставить связь</button>'));
 }
 
@@ -7077,7 +7132,7 @@ function setPinName(i, v) {
 }
 function activate(i) {
   if(route?.octi&&copperIds().includes(i)&&i!==layer){
-    msg("Переход на другой слой во время трассировки · V");return;
+    routeViaAtCursor(i);return;
   }
   if (copperIds().includes(i)) layer = i;
   if (drawingLayerIds.includes(i)) graphicLayer=i;
@@ -7165,7 +7220,7 @@ function removeCopper() {
   const t = find(sel);
   if (sch || !t || !hasCopper(t)) return;
   mark();
-  if (t.bridge) {
+  if (t.bridge || t.openEnd) {
     // A generated bridge carries no logical edge; labels keep the connection.
     d.tracks = d.tracks.filter((q) => q !== t);
     sel = "";
@@ -7219,7 +7274,7 @@ function tool(t) {
     .forEach((b) => b.classList.toggle("on", b.dataset.tool === t));
   msg(
     t === "wire"
-      ? "Тяните от вывода до вывода или ставьте точки щелчком. Esc отменяет"
+      ? "Щелчок по площадке или дорожке · ПКМ сохраняет участок · Esc отменяет"
       : t === "select"
         ? "Тяните за вывод для соединения · Alt + мышь — перенос · R — поворот · E — правка"
         : t === "move"
@@ -7300,9 +7355,12 @@ function zoom(f) {
 function draw() {
   $("routeBar").hidden=!(route?.octi&&!gesture);
   if(!$("routeBar").hidden){
-    $("routeLabel").textContent=route.a+" · "+copperName(layer);
+    $("routeLabel").textContent=(nets().title(route.a)||route.a);
+    $("routeLabel").title=route.a;
+    $("routeLayer").innerHTML=copperIds().map(l=>'<option value="'+l+'" '+(layer===l?'selected':'')+'>'+copperName(l)+'</option>').join("");
+    $("routeShove").setAttribute("aria-pressed",String(shoveEnabled));
     $("routeWidth").value=route.width||Math.max(trackMinWidth(route.a,nets()),+$("width").value);
-    $("routeWidth").disabled=!!route.transitions?.length;
+    $("routeWidth").min=trackMinWidth(route.a,nets());
   }
   let w = c.clientWidth / z,
     h = c.clientHeight / z,
@@ -7376,7 +7434,7 @@ function draw() {
        '</g>';
   }
   v += (objectVisible.zones||sch?zoneDrawing():"")+sheetFrame()+thermalOverlaySvg();
-  const drawn = sch ? schematicConnections().filter(onPageWire) : trackList();
+  const drawn = sch ? schematicConnections().filter(onPageWire) : draftTracks();
   if (!sch)
     for (const t of drawn.filter((t) => t.pending&&visible[4]&&objectVisible.tracks)) {
       const p = points(t, 0);
@@ -7586,7 +7644,10 @@ function draw() {
     }
     v += "</g>";
   }
-  if(route?.octi)v+=routeHighlights(line,netOf);
+  if(!sch)v+=junctionMarkers(drawn);
+  if(route?.octi)v+=routeHighlights(line,netOf)+
+    '<g pointer-events="none" id="shovePreview"></g>'+
+    '<polyline id="routeClearance" fill="none" pointer-events="none" stroke-linejoin="round" stroke-linecap="round" opacity=".23"/>';
   if (route)
     v += line(
       route.octi?activeRoutePoints():[end(route.a), ...route.bends,...wireElbow(cursor),cursor],
@@ -7658,6 +7719,8 @@ c.onpointerdown = (e) => {
     return;
   }
   if (mode === "wire") {
+    const hit=!key&&junctionAt(e);
+    if(hit)return route?finishJunction(hit):beginJunction(hit);
     if (!route) {
       if (!key) return msg("Начните с вывода детали");
       startWire(key, e, false);
@@ -7766,7 +7829,16 @@ c.onpointermove = (e) => {
       a = find(r);
     if (chip(a)) msg(hover + " · " + titlePin(a.model, i - 1));
   }
-  cursor = hover && route ? end(hover) : pos(e);
+  const junction=!hover&&!drag&&junctionAt(e);
+  cursor = junction ? junction.at : hover && route ? end(hover) : pos(e);
+  if(route?.octi)route.hoverTap=junction||null;
+  if(junction&&$("snapRing")){
+    const ring=$("snapRing");
+    ring.style.display="";
+    ring.setAttribute("cx",cursor[0]);
+    ring.setAttribute("cy",cursor[1]);
+    msg((junction.resume?"Продолжить ":"Ответвление · ")+junction.id);
+  }
   $("xy").textContent =
     "X " + cursor[0].toFixed(2) + "　Y " + cursor[1].toFixed(2);
   if(pen&&!drag){draw();return}
@@ -7855,8 +7927,15 @@ window.onkeydown = (e) => {
   if(route?.octi&&(e.key==="Backspace"||((e.ctrlKey||e.metaKey)&&e.code==="KeyZ"))){
     e.preventDefault();undoRoutePoint();return;
   }
+  if(route?.octi&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    const target={KeyB:1,KeyT:0}[e.code];
+    if(target!==undefined){e.preventDefault();if(!e.repeat)routeViaAtCursor(target);return;}
+    if(["+","-","="].includes(e.key)||["NumpadAdd","NumpadSubtract"].includes(e.code)){
+      e.preventDefault();stepRouteWidth(e.key==="-"||e.code==="NumpadSubtract"?-1:1);return;
+    }
+  }
   if(route?.octi&&e.key==="Escape"){e.preventDefault();cancelRoute();return;}
-  if(route?.octi&&e.code==="KeyV"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();routeViaAtCursor();return;}
+  if(route?.octi&&e.code==="KeyV"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)routeViaAtCursor();return;}
   if(route?.octi&&e.code==="Space"){e.preventDefault();flipRoute();return}
   if(route&&sch&&rightAngle&&e.code==="Space"){e.preventDefault();route.vertical=!route.vertical;draw();return}
   if(route&&e.key==="Backspace"){e.preventDefault();if(route.transitions?.at(-1)?.index===route.bends.length-1)layer=route.transitions.pop().from;route.bends.pop();route.octiCache=route.octiResult=null;draw();return}
@@ -11298,8 +11377,10 @@ function applyDimensions(board, center) {
     for (const zone of board.zones || [])
       if (zone.points)
         zone.points = zone.points.map(([x, y]) => [x + dx, y + dy]);
-    for (const t of board.tracks)
+    for (const t of board.tracks) {
       t.path = t.path.map(([x, y]) => [x + dx, y + dy]);
+      for(const p of [t.openEnd,t.tapA?.at,t.tapB?.at])if(p){p[0]+=dx;p[1]+=dy;}
+    }
   }
   board.w = w;
   board.h = h;
@@ -11323,6 +11404,10 @@ function resizeBoard() {
     <script>
 // One logical connection. vias contains zero-based indices in path.
 function validRoute(t) {
+  const point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000);
+  if(t.openEnd!==undefined && (!point(t.openEnd)||t.a!==t.b||t.tapB||t.pending||t.bridge))return false;
+  for(const tap of [t.tapA,t.tapB])if(tap!==undefined &&
+    (t.pending||!tap||typeof tap.id!=="string"||!/^T[0-9]+$/.test(tap.id)||tap.id===t.id||!point(tap.at)))return false;
   if(t.branchCurrent!==undefined && (!Number.isFinite(t.branchCurrent)||t.branchCurrent<0||t.branchCurrent>1000))return false;
   if (
     t.pending !== undefined &&
@@ -12052,10 +12137,143 @@ function savePowerPlanner() {
 
 </script>
     <script>
-// Draft geometry stays outside the saved board until a pad accepts the route.
+// A tap retains the logical pin of its parent and a physical centreline point.
+// Anchored geometry cannot be moved by the automatic or push-and-shove router.
+function pinnedCopper(t){
+  return !!(t.openEnd||t.tapA||t.tapB||d.tracks.some(q=>q.tapA?.id===t.id||q.tapB?.id===t.id));
+}
+function routeOrigin(){
+  return route.tapA?.at || end(route.a,0);
+}
+function draftTracks(){
+  return route?.resume ? trackList().filter(t=>t.id!==route.resume) : trackList();
+}
+function junctionAt(e){
+  if(sch||e.shiftKey||!objectVisible.tracks||!visible[layer])return null;
+  if(!route?.octi && (mode!=="wire"||!octiTool))return null;
+  const r=c.getBoundingClientRect();
+  const x=cx+(e.clientX-r.left-r.width/2)/z, y=cy+(e.clientY-r.top-r.height/2)/z;
+  const snap=$("snap").checked?Math.min(7/z,.55):0;
+  let hit=null,best=Infinity;
+  for(const t of trackList()){
+    if(!hasCopper(t)||t.id===route?.resume)continue;
+    if(t.openEnd){
+      if(route||!visible[trackLayers(t).at(-1)])continue;
+      if(Math.hypot(x-t.openEnd[0],y-t.openEnd[1])<=t.w/2+snap)
+        return {id:t.id,at:t.openEnd,resume:true};
+      continue;
+    }
+    for(const s of segments(t)){
+      if(s.layer!==layer)continue;
+      const [u,v]=s.a, dx=s.b[0]-u, dy=s.b[1]-v;
+      const f=Math.min(1,Math.max(0,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)));
+      const at=[u+f*dx,v+f*dy];
+      const dist=Math.hypot(x-at[0],y-at[1]);
+      if(dist>t.w/2+snap||dist>=best)continue;
+      best=dist;
+      hit={id:t.id,at};
+    }
+  }
+  return hit;
+}
+function beginJunction(hit){
+  const t=find(hit.id);
+  if(hit.resume&&(t.locked||t.fixed))return msg("Сначала снимите фиксацию дорожки");
+  route={a:t.a,octi:true,bends:[],steps:[]};
+  if(hit.resume){
+    route.resume=t.id;
+    layer=trackLayers(t).at(-1);
+    route.tapA=t.tapA;
+    route.bends=copy(t.path);
+    if(!route.bends.length||!samePoint(route.bends.at(-1),t.openEnd))route.bends.push(t.openEnd.slice());
+    if(t.vias?.length){
+      const layers=trackLayers(t);
+      route.transitions=t.vias.map((index,i)=>({index,from:layers[i],to:layers[i+1]}));
+      route.viaSize={diameter:t.diameter,drill:t.drill};
+      route.width=t.w;
+    }
+  }else route.tapA=hit;
+  $("width").value=t.w;
+  cursor=hit.at.slice();
+  closestOctiKey="";
+  gesture=null;
+  sel="";
+  draw();
+  msg((hit.resume?"Продолжение ":"Ответвление от ")+t.id+" · "+(nets().title(t.a)||t.a));
+}
+function finishJunction(hit){
+  const parent=find(hit.id);
+  if(parent.id===route.tapA?.id||parent.a===route.a)
+    return msg("Эта дорожка уже подключена к началу трассы");
+  route.tapB=hit;
+  route.octiCache=route.octiResult=null;
+  if(!finishWire(parent.a)&&route){
+    delete route.tapB;
+    route.octiCache=route.octiResult=null;
+  }
+}
+// A branch can satisfy a pending edge to either end of the parent track.
+function matchingWire(ends){
+  const pair=(a,b)=>d.tracks.find(t=>!t.openEnd&&
+    ((a===t.a&&b===t.b)||(a===t.b&&b===t.a)));
+  const exact=pair(...ends);
+  if(exact||(!route.tapA&&!route.tapB))return exact;
+  const keys=(tap,k)=>tap?[k,find(tap.id).b]:[k];
+  for(const a of keys(route.tapA,ends[0]))for(const b of keys(route.tapB,ends[1])){
+    const t=pair(a,b);
+    if(t?.pending)return t;
+  }
+}
+function attachJunctions(t,reverse){
+  if(route.tapA)t[reverse?"tapB":"tapA"]=route.tapA;
+  if(route.tapB)t[reverse?"tapA":"tapB"]=route.tapB;
+}
+function dropResumed(){
+  if(route.resume)d.tracks=d.tracks.filter(t=>t.id!==route.resume);
+}
+// Only pinned vertices are committed. The rubber-band preview follows the mouse.
+function parkRoute(){
+  if(!route?.octi)return;
+  if(!route.bends.length)return cancelRoute();
+  const endPoint=route.bends.at(-1);
+  const proof=octiPreview(endPoint,"",true);
+  if(!proof)return msg("Участок нарушает зазор. Уберите последнюю точку или нажмите Esc.");
+  const path=route.bends.slice();
+  if(route.transitions?.at(-1)?.index!==path.length-1)path.pop();
+  const t={id:route.resume||idFor("T"),a:route.a,b:route.a,w:proof.width,path,
+    openEnd:endPoint.slice(),sheet:[],pending:false,...manualRouteLayers(path,false)};
+  if(route.tapA)t.tapA=route.tapA;
+  if(!validRoute(t)||!validCopperTrack(t,d))return msg("Проверьте параметры перехода");
+  mark();
+  for(const q of proof.plan||[])find(q.id).path=q.path;
+  dropResumed();
+  d.tracks.push(t);
+  route=null;
+  gesture=null;
+  sel=t.id;
+  refresh();
+  msg(t.id+" сохранена · W и щелчок по свободному концу для продолжения · Esc для выхода");
+}
+function junctionMarkers(tracks){
+  if(!objectVisible.tracks)return "";
+  let out="";
+  for(const t of tracks){
+    if(t.id===route?.resume)continue;
+    const last=trackLayers(t).at(-1);
+    for(const [at,l] of [[t.tapA?.at,t.l],[t.tapB?.at,last]])if(at&&visible[l])
+      out+='<circle class="branchDot" cx="'+at[0]+'" cy="'+at[1]+'" r="'+Math.max(t.w*.82,3/z)+'" fill="'+colors[l]+'" stroke="#fff" stroke-width="'+.8/z+'"/>';
+    if(t.openEnd&&visible[last])
+      out+='<circle class="openTrace" cx="'+t.openEnd[0]+'" cy="'+t.openEnd[1]+'" r="'+Math.max(t.w,5/z)+'" fill="none" stroke="#ffcd5b" stroke-width="'+2/z+'"/>';
+  }
+  return '<g pointer-events="none">'+out+'</g>';
+}
+
+</script>
+    <script>
+// Draft geometry stays outside the board until a contact accepts it or the user parks it.
 function activeRoutePoints(){
   const stop=route.transitions?.at(-1);
-  return stop?route.bends.slice(stop.index):[end(route.a,0),...route.bends];
+  return stop?route.bends.slice(stop.index):[routeOrigin(),...route.bends];
 }
 function routeHighlights(line,net){
   let svg='<g pointer-events="none" fill="none" id="manualRoute">';
@@ -12065,7 +12283,7 @@ function routeHighlights(line,net){
     svg+='<circle stroke="#82f9da" stroke-width="'+(1.6/z)+'" cx="'+p.x+'" cy="'+p.y+'" r="'+(Math.max(p.w,p.h)/2+3/z)+'"/>';
   }
   let start=0;
-  const points=[end(route.a,0),...route.bends];
+  const points=[routeOrigin(),...route.bends];
   for(const stop of route.transitions||[]){
     const i=stop.index+1,[x,y]=points[i];
     svg+=line(points.slice(start,i+1),colors[stop.from],route.width);
@@ -12096,7 +12314,24 @@ function undoRoutePoint(){
 }
 function changeRouteWidth(input){
   if(!input.value||!input.checkValidity())return input.reportValidity();
-  $("width").value=input.value;input.blur();updateOctiPreview(closestOctiKey);
+  if(!route?.octi)return;
+  const w=Math.min(3,Math.max(trackMinWidth(route.a,nets()),Number(input.value)));
+  $("width").value=input.value=w;
+  if(route.transitions?.length)route.width=w;
+  input.blur();
+  route.octiCache=route.octiResult=null;
+  draw();
+}
+function stepRouteWidth(direction){
+  const field=$("routeWidth"),min=Number(field.min);
+  field.value=Math.min(3,Math.max(min,Math.round((Number(field.value)+direction*.05)*100)/100));
+  changeRouteWidth(field);
+}
+function toggleRouteShove(){
+  if(!route?.octi)return;
+  shoveEnabled=!shoveEnabled;
+  route.octiCache=route.octiResult=null;
+  draw();
 }
 let octiTool=false,closestOctiKey="";
 function startOctiTool() {
@@ -12106,33 +12341,34 @@ function startOctiTool() {
   msg("Трасса 45° · выберите начальный вывод");
 }
 function octiPreview(p,key="",commit=false) {
-  const start=route.bends.at(-1)||end(route.a,0);
+  const start=route.bends.at(-1)||routeOrigin();
   if(key&&route.transitions?.length&&samePoint(start,p))return null;
-  const sig=[start.join(","),p.join(","),layer,$("width").value,key].join("|");
+  const tap=route.tapB||(!commit&&key&&route.hoverTap);
+  const sig=[start.join(","),p.join(","),layer,$("width").value,key,tap?.id,shoveEnabled].join("|");
   if(route.octiResult?.sig===sig&&!commit)return route.octiResult.result;
   const real=nets(), ids=new Set([real(route.a),key?real(key):0].filter(Boolean));
   const named=real.title(route.a), target=key?real.title(key):"", name=named||target;
   let result=null;
-  if((!named||!target||named===target)&&(!key||key===route.a||pinOnLayer(key,layer))) {
+  if((!named||!target||named===target)&&(!key||tap||key===route.a||pinOnLayer(key,layer))) {
     const owner=Symbol("route");
     const alias=k=> k===route.a||k===key||ids.has(real(k))?owner:(real(k)||k);
     alias.title=k=>alias(k)===owner?name:real.title(k);
-    const width=route.transitions?.length?route.width:Math.max(trackMinWidth(route.a,alias),Math.min(3,Number($("width").value)||.4));
+    const width=Math.max(trackMinWidth(route.a,alias),route.width||Math.min(3,Number($("width").value)||.4));
     const t={a:route.a,b:key||"",l:layer,w:width};
     let prepared;
-    const stamp=layer+"|"+width+"|"+key;
+    const stamp=layer+"|"+width+"|"+key+"|"+tap?.id;
     if(!commit&&route.octiCache?.stamp===stamp)prepared=route.octiCache.prepared;
     else {
-      prepared=obstacles(t,shoveEnabled&&!route.transitions?.length?trackList().filter(q=>!movableTrace(q)):trackList(),{gap:clearanceRule()},alias);
+      prepared=obstacles(t,shoveEnabled?draftTracks().filter(q=>!movableTrace(q)||q.id===route.tapA?.id||q.id===tap?.id):draftTracks(),{gap:clearanceRule()},alias);
       route.octiCache={stamp,prepared};
     }
     const rules={both:false,vias:false,step:Math.min(.5,Math.max(.2,Number($("grid").value)||.25)),
       gap:clearanceRule(),diameter:0,drill:0,forceLayer:layer,from:start,to:p,maxNodes:commit?18000:1100};
     const lastVia=route.transitions?.at(-1)?.index;
-    const prior=lastVia===undefined?[end(route.a,0),...route.bends]:route.bends.slice(lastVia);
+    const prior=lastVia===undefined?[routeOrigin(),...route.bends]:route.bends.slice(lastVia);
     const valid=prior.every((b,i)=>!i||prepared.clear(prior[i-1],b,layer));
-    if(commit&&route.transitions?.length){
-      const held=[end(route.a,0),...route.bends];
+    if(route.transitions?.length){
+      const held=[routeOrigin(),...route.bends];
       let segmentLayer=route.transitions[0].from;
       for(let i=0;i<route.bends.length;i++){
         if(!prepared.clear(held[i],held[i+1],segmentLayer))return null;
@@ -12162,16 +12398,20 @@ function octiPreview(p,key="",commit=false) {
       }
     }
   }
-  if(result&&shoveEnabled&&!route.transitions?.length&&key&&commit){
-    const t={a:route.a,b:key,w:result.width,l:layer,path:[...route.bends,...result.path]};
-    const real=nets(),a=real(route.a),b=real(key),owner=Symbol();
-    const alias=k=>k===route.a||k===key||a&&real(k)===a||b&&real(k)===b?owner:real(k)||k;
-    alias.title=k=>real.title(k);
+  // Solve the same displacement for the preview and the final click. No board
+  // objects are changed until every displaced track has a legal replacement.
+  if(result&&shoveEnabled){
+    const t={a:route.a,b:key||route.a,w:result.width,l:layer,path:[...route.bends,...result.path],
+      tapA:route.tapA,tapB:tap||undefined,openEnd:key?undefined:p};
+    Object.assign(t,manualRouteLayers(t.path,false));
+    const owner=Symbol("draft");
+    const alias=k=>k===route.a||k===key||ids.has(real(k))?owner:real(k)||k;
+    alias.title=k=>alias(k)===owner?name:real.title(k);
     const plan=shovePlan(t,alias);
     if(plan)result.plan=plan;
     else{
       shoveEnabled=false;route.octiCache=null;
-      try{result=octiPreview(p,key,true)}finally{shoveEnabled=true;route.octiCache=null}
+      try{result=octiPreview(p,key,commit)}finally{shoveEnabled=true;route.octiCache=null}
     }
   }
   route.octiResult={sig,result};
@@ -12192,21 +12432,39 @@ function previewCopperGap(points,width,key){
 function routeObstacles(key){
   const net=nets(), names=new Set([net(route.a),key&&net(key)].filter(Boolean));
   const other=k=>k!==route.a&&k!==key&&!names.has(net(k));
-  const traces=trackList().filter(hasCopper);
+  const traces=draftTracks().filter(hasCopper);
   const pads=[...boardPads(),...viaPads(traces)].filter(p=>padOn(p,layer)&&other(p.t?.a??padKey(p)));
   const copper=traces.filter(t=>other(t.a)).flatMap(segments).filter(s=>s.layer===layer);
   return {key,layer,pads,copper};
 }
+function pointsForPreview(t){
+  return points(t,0).map(p=>p.join(",")).join(" ");
+}
 function updateOctiPreview(key) {
   closestOctiKey=key;
   if(!route?.octi||!$("rubber"))return;
+  const tap=route.hoverTap;
+  if(tap)key=find(tap.id)?.a||key;
   const result=octiPreview(cursor,key);
   const points=activeRoutePoints();
   $("rubber").setAttribute("points",
     [...points,...(result?[...result.path,cursor]:[...elbow45(points.at(-1),cursor,!route.flip),cursor])].map(q=>q.join(",")).join(" "));
   $("rubber").setAttribute("stroke",result?colors[layer]:"#fa717f");
-  $("rubber").setAttribute("stroke-width",result?.width||.2);
   $("rubber").dataset.blocked=String(!result);
+  const width=result?.width||Number($("routeWidth").value);
+  const net=nets(),gapRule=netPairGap(route.a,key||route.a,net);
+  $("rubber").setAttribute("stroke-width",width);
+  const band=$("routeClearance");
+  band.setAttribute("points",$("rubber").getAttribute("points"));
+  band.setAttribute("stroke",result?"#80f4fe":"#ff5664");
+  band.setAttribute("stroke-width",width+2*gapRule);
+  const displaced=result?.plan||[];
+  $("shovePreview").innerHTML=displaced.map(t=>'<polyline data-shift="'+t.id+'" points="'+
+    pointsForPreview(t)+'" stroke="#62f3bd" stroke-width="'+t.w+'" stroke-linejoin="round" fill="none"/>').join("");
+  for(const g of c.querySelectorAll(".movingTrace"))g.classList.remove("movingTrace");
+  for(const t of displaced)for(const g of c.querySelectorAll('[data-id="'+t.id+'"][data-seg]'))g.classList.add("movingTrace");
+  $("routeReadout").textContent=(!result?"Заблокировано":tap?"К "+tap.id:displaced.length?"Сдвиг · "+displaced.length:"Зазор "+gapRule.toLocaleString("ru")+" мм");
+  $("routeReadout").classList.toggle("blocked",!result);
   if(!result){
     const net=nets(),from=net.title(route.a),to=key&&net.title(key);
     if(from&&to&&from!==to)msg("Разные цепи · "+from+" и "+to);
@@ -12215,7 +12473,7 @@ function updateOctiPreview(key) {
   }
   else {
     const gap=previewCopperGap([points.at(-1),...result.path,cursor],result.width,key);
-    const measured=Number.isFinite(gap)?" · до чужой меди "+gap.toFixed(2)+" мм":"";
+    const measured=displaced.length?" · сдвиг дорожек "+displaced.length:Number.isFinite(gap)?" · до чужой меди "+gap.toFixed(2)+" мм":"";
     msg("Трасса 45° · "+result.width+" мм · "+copperName(layer)+measured+" · V переход");
   }
 }
@@ -12224,8 +12482,8 @@ function holdOctiPoint(p) {
   if(!result) return msg("Участок заблокирован: проверьте зазоры или выберите точку в обход.");
   const points=[...route.bends,...result.path,p];
   if(points.length>TRACK_VERTEX_LIMIT)return msg("Слишком много изгибов.");
-  if(Math.hypot((route.bends.at(-1)||end(route.a,0))[0]-p[0],
-    (route.bends.at(-1)||end(route.a,0))[1]-p[1])<1e-8)return;
+  if(Math.hypot((route.bends.at(-1)||routeOrigin())[0]-p[0],
+    (route.bends.at(-1)||routeOrigin())[1]-p[1])<1e-8)return;
   route.steps??=[];
   route.steps.push({count:route.bends.length,layer});
   route.bends=points;
@@ -12233,24 +12491,26 @@ function holdOctiPoint(p) {
   draw();
 }
 
-function routeViaAtCursor(){
+function routeViaAtCursor(target){
   if(!route?.octi)return msg("Начните трассу 45° от площадки");
-  const drill=Math.max(.3,boardRule("minDrill"));
-  const diameter=drill+Math.max(.3,2*boardRule("viaAnnular"));
-  const from=layer,to=from===0?1:0;
+  const drill=route.viaSize?.drill??Math.max(.3,boardRule("minDrill"));
+  const diameter=route.viaSize?.diameter??(drill+Math.max(.3,2*boardRule("viaAnnular")));
+  const from=layer,to=target??(from===0?1:0);
+  if(!copperIds().includes(to)||from===to)return;
+  route.hoverTap=null;
+  closestOctiKey="";
   const t={a:route.a,l:from,w:route.width||Math.max(trackMinWidth(route.a,nets()),Number($("width").value)||.4)};
-  const guard=obstacles(t,trackList(),{gap:clearanceRule(),diameter},nets());
+  if(diameter>3||drill>2.7)return msg("Проверьте правила сверления и кольца перехода");
+  const active=nets(),owner=k=>active(k)||k;
+  owner.title=active.title;
+  const holeGap=boardRule("holeGap");
+  const holes=[...boardPads(),...viaPads(draftTracks())].filter(p=>p.hole);
+  if(holes.some(p=>Math.hypot(p.x-cursor[0],p.y-cursor[1])<(p.hole+drill)/2+holeGap-1e-7))
+    return msg("Слишком близко к другому сверлению");
+  const guard=obstacles(t,draftTracks(),{gap:clearanceRule(),diameter},owner);
   if(!guard.clear(cursor,cursor,to,true)||route.transitions?.some(v=>
-    Math.hypot(...cursor.map((n,i)=>n-route.bends[v.index][i]))<diameter+clearanceRule()))
+    Math.hypot(...cursor.map((n,i)=>n-route.bends[v.index][i]))<Math.max(diameter+clearanceRule(),drill+holeGap)))
     return msg("Переход не помещается с заданным зазором");
-  if(shoveEnabled && !route.transitions?.length){
-    const fixed=obstacles(t,trackList(),{gap:clearanceRule()},nets());
-    const preview=octiPreview(cursor,"",true);
-    if(!preview)return;
-    const points=[end(route.a,0),...route.bends,...preview.path,cursor];
-    if(points.slice(1).some((b,i)=>!fixed.clear(points[i],b,from)))
-      return msg("Перед переходом обойдите медь на текущем слое");
-  }
   holdOctiPoint(cursor.slice());
   if(!route.bends.length||!samePoint(route.bends.at(-1),cursor))return;
   route.width=t.w;
@@ -12427,6 +12687,7 @@ let routingBusy = false,
   stopRouting = false;
 function routeOnCopy() {
   const board=copy(d);
+  board.tracks=board.tracks.filter(t=>!t.openEnd);
   board.tracks.forEach(clearCopper);
   newVersion(board, "Разводка " + (currentProject().versions.length + 1));
   sel="";
@@ -12507,8 +12768,11 @@ $("routeForm").onsubmit = async (e) => {
   }
   const tracks = planTracks(),
     net = nets();
-  const targets = tracks.filter((t) => scope === "all" || t.id === sel);
-  if (!targets.length) return;
+  const targets = tracks.filter(t=>(scope==="all"||t.id===sel)&&!pinnedCopper(t)&&!t.locked&&!t.fixed);
+  if (!targets.length) {
+    info.textContent="Нет доступных дорожек. Ответвления, незавершённые и закреплённые участки сохраняются.";
+    return;
+  }
   const fixed = tracks.filter((t) => !targets.includes(t));
   const groundWidth = +$("groundWidth").value,
     supplyWidth = +$("supplyWidth").value;
@@ -12548,7 +12812,7 @@ $("routeForm").onsubmit = async (e) => {
     const usePlane =
       scope === "all" && d.zones?.length && $("usePlane").checked;
     let result, failed, covered;
-    const optimize=scope==="all" && rules.both && rules.vias &&
+    const optimize=!fixed.length && scope==="all" && rules.both && rules.vias &&
       copperIds().length===2 && targets.length>20 &&
       targets.every(t=>t.bridge && !t.locked && !t.fixed && !t.pair && t.branchCurrent===undefined);
     if(optimize){
@@ -13745,6 +14009,7 @@ $("placeForm").onsubmit = async (e) => {
         a.y = q.y - q.oy;
         a.angle = q.angle;
       }
+    d.tracks=d.tracks.filter(t=>!t.openEnd);
     for (const t of tracks) {
       clearCopper(t);
       t.l = 0;
@@ -21455,6 +21720,8 @@ function nets(assign = d.assignments || {}) {
       keys.add(t.b);
       sets.join(t.a, t.b);
   }
+  // An unfinished trace owns copper but never joins two schematic pins.
+  for (const t of d.tracks) if(t.openEnd) keys.add(t.a);
   for (const k of keys) {
     const r = sets.root(k);
     if (!ids.has(r)) ids.set(r, ids.size + 1);
@@ -21805,8 +22072,20 @@ function zoneChecks() {
     }
     const route = validRoute(t) && validCopperTrack(t,d) &&
       Number.isFinite(t.w) && t.w > 0 ? segments(t) : [];
-    if (!route.length || !padOn(a,route[0].layer) ||
-        !padOn(b,route.at(-1).layer)) {
+    if(t.openEnd)report(t.id+" · свободный конец дорожки. Продолжите от него клавишей W", t.id,t.openEnd,trackLayers(t).at(-1));
+    const broken = [t.tapA,t.tapB].find((tap,i)=>{
+      if(!tap)return false;
+      const parent=trackList().find(q=>q.id===tap.id);
+      const side=i?route.at(-1)?.layer:route[0]?.layer;
+      return !parent||parent.openEnd||![parent.a,parent.b].includes(i?t.b:t.a)||
+        !segments(parent).some(s=>s.layer===side&&segmentGap(tap.at,tap.at,s.a,s.b)<1e-6);
+    });
+    if(broken){
+      report(t.id+" · потерян контакт с "+broken.id,t.id,broken.at,broken===t.tapA?t.l:trackLayers(t).at(-1));
+      continue;
+    }
+    if (!route.length || (!t.tapA&&!padOn(a,route[0].layer)) ||
+        (!t.openEnd&&!t.tapB&&!padOn(b,route.at(-1).layer))) {
       report(t.id + " · неверный слой площадки или параметры дорожки", t.a,
         [a.x, a.y], t.l);
       continue;
@@ -22277,7 +22556,7 @@ function gerberWriter(fn) {
   }
   function finish() {
     return [
-      "%TF.GenerationSoftware,PinBridge,Studio,0.38*%",
+      "%TF.GenerationSoftware,PinBridge,Studio,0.39*%",
       "%TF.SameCoordinates,Original*%",
       "%TF.FileFunction," + fn + "*%",
       ...(fn.startsWith("Profile")
@@ -22309,7 +22588,7 @@ function drillProgram(holes, nonPlated = false) {
   const out = [
     "M48",
     "; #@! TF.FileFunction," + (nonPlated ? "NonPlated,1,"+(d.copperCount||2)+",NPTH" : "Plated,1,"+(d.copperCount||2)+",PTH"),
-    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.38",
+    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.39",
     ";FORMAT={-:-/ absolute / metric / decimal}",
     "METRIC",
     "G90",
@@ -25144,7 +25423,7 @@ let shoveEnabled = false,
 function startShove() {
   startOctiTool();
   shoveEnabled = true;
-  msg("45° · пересекаемые дорожки будут перестроены при завершении");
+  msg("45° · зелёным показано новое положение соседних дорожек");
 }
 function liveClearance() {
   if (performance.now() - liveAt < 100) return;
@@ -25157,7 +25436,7 @@ function movableTrace(t) {
     hasCopper(t) &&
     !t.locked &&
     !t.fixed &&
-    !t.bridge &&
+    !pinnedCopper(t) &&
     !t.vias?.length &&
     !t.pair
   );
@@ -25166,11 +25445,11 @@ function shovePlan(t, net) {
   const fixed = [],
     blocked = [],
     path = segments(t);
-  for (const other of trackList()) {
+  for (const other of draftTracks()) {
     if (other.id === t.id) continue;
     const gap = netPairGap(t.a, other.a, net) + (t.w + other.w) / 2;
     if (
-      movableTrace(other) &&
+      movableTrace(other) && other.id!==t.tapA?.id && other.id!==t.tapB?.id &&
       net(other.a) !== net(t.a) &&
       segments(other).some((s) =>
         path.some(
@@ -25454,7 +25733,7 @@ benchMenu.onclick = (e) => {
 };
 function contextBench(e) {
   e.preventDefault();
-  if(route?.octi){cancelRoute();return;}
+  if(route?.octi){parkRoute();return;}
   if (mode !== "select" || pen || route || zoneDraft || keepMode) {
     tool("select");
     return;

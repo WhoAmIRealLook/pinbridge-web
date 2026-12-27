@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <title>PinBridge Studio 0.39 • Редактор</title>
+    <title>PinBridge Studio 0.40 • Редактор</title>
     <style>
 * {
   box-sizing: border-box;
@@ -3049,6 +3049,54 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
 }
 
 </style>
+    <style>
+#boardTabs:not([hidden]){display:flex;flex:none;position:relative;overflow-x:auto;background:var(--surface-alt);height:31px;scrollbar-width:thin}
+#boardTabs button{flex:none;padding:3px 6px;font-size:12px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#boardTabs button:nth-child(even){border-right:1px solid var(--line);color:var(--muted)}
+#boardTabs [aria-current=true],#boardTabs [aria-current=true]+button{background:var(--accent-soft);color:var(--accent-deep)}
+section:has(#routeBar:not([hidden])) #boardTabs{visibility:hidden}
+#activity:not([hidden]){height:clamp(94px,21vh,210px);overflow:auto;background:var(--surface);border-top:2px solid var(--accent);flex:none}
+#activity button{display:block;text-align:left;width:100%;font-size:12px;padding:5px 9px;border-bottom:1px solid var(--line)}
+#activity .dismiss{position:sticky;top:0;float:right;background:var(--surface-alt);width:auto}
+footer .trayKey{border:0;white-space:nowrap;background:transparent;color:#d4e5ff;font-size:12px;height:23px;padding:0 6px}
+footer .trayKey:hover{background:#365278}
+#routeBar #routeMode{max-width:98px}
+#routeBar #routeShove{font-size:11px}
+#routeBar:not([hidden]){flex-wrap:wrap}
+.spanTools{margin:8px 0;border:1px solid var(--line);background:var(--surface-alt);padding:7px;border-radius:6px}
+#props .spanTools button{display:block;text-align:left;width:100%;font-size:12px;padding:6px}
+body.night{--ink:#e0e9fa;--muted:#a8bed9;--line:#344a67;--surface:#182737;--surface-alt:#22344b;--accent-deep:#92caff;--accent-soft:#26476d}
+body.night :is(dialog,dialog form,.lab,.drop,#boardTabs,#activity,#props,#rail,#tree,.tabs,.tools,.propGroup){background:var(--surface);color:var(--ink)}
+body.night :is(dialog,aside,.tabs,.tools,.drop) :is(button:not(.blue),input,select,textarea,summary,small,label,p){color:var(--ink);border-color:var(--line)}
+body.night :is(input,textarea,select,fieldset,dialog details,.lab button:not(.blue)){background:var(--surface-alt)}
+body.night :is(.lab,main,dialog) button:hover{background:var(--accent-soft)}
+body.night :is(.drop,.tools,#tree,.tabs,#props) button:not(.blue){background:transparent}
+body.night :is(.drop,.tools,#tree,.tabs,#props) button:is(.on,:hover){background:var(--accent-soft)}
+#studioBox .lab .ruleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px}
+#studioBox .lab .ruleGrid label{display:grid;gap:4px;min-width:0;font-size:12px}
+#studioBox .lab .ruleGrid :is(input,select){min-width:0;width:100%}
+#studioBox .lab .ruleRow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+#studioBox .lab .ruleRow span{flex:1}
+#studioBox .lab .ruleRow input[type=checkbox]{width:auto}
+@media(max-width:1120px){footer .trayKey{font-size:11px;padding-inline:3px}#boardTabs button{max-width:118px}#routeBar #routeShove{position:absolute;left:8px;top:74px;width:33px;font-size:0}#routeBar #routeShove::before{content:"⇆";font-size:16px}}
+
+main section:has(#boardTabs:not([hidden])) .tools{top:81px}
+#routeChoices{display:flex;flex-wrap:wrap;gap:6px}
+#routeChoices button{border:1px solid var(--accent);padding:7px}
+#catalog #sourceFilter{width:152px}
+#catalog #starChip{white-space:nowrap}
+#policyForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#policyForm label{display:flex;flex-wrap:wrap;align-items:center;font-size:12px}
+#policyForm input:not([type=checkbox]){width:100%;min-width:0}
+#policyForm input[type=checkbox]{width:auto}
+
+#studioBox .advice{display:block;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:normal}
+#studioBox .advice small{display:block;line-height:1.4;margin-top:5px;color:var(--muted)}
+
+#routePreview:not([hidden]){display:block;width:100%;height:auto;max-height:17vh;object-fit:contain;background:#101e30;border-radius:4px}
+#router{max-height:calc(100vh - 24px);overflow-y:auto}
+
+</style>
   </head>
   <body>
     <header id="topBar">
@@ -3083,11 +3131,11 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
       <button id="routeCopy" onclick="routeOnCopy()">Развести с нуля на копии…</button>
       <button onclick="openRouter()">Автотрассировка</button><hr><button onclick="netManager()">Менеджер цепей</button><button id="netInspectorButton" onclick="openNetInspector()" aria-pressed="false">Подсветка цепи</button>
       <button onclick="tool('wire');octiTool=false;draw();msg('Свободный угол · проверка после соединения')">Свободный угол</button><button id="zoneButton"  onclick="openZones()">▨ Полигон</button><button id="octiTool" onclick="startOctiTool()" title="Трассировать с поворотами 45° и соблюдать зазоры">Трасса 45°</button>
-      <button onclick="routeViaAtCursor()">Переход в текущей трассе · V</button><button id="netClassButton" onclick="openNetClasses()">Группы цепей</button>
-      <button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button><button onclick="startShove()">45° с расталкиванием</button><button onclick="startPen('via','Переход')">Переход на дорожке</button></div></details><button id="reviewButton" onclick="auditProject()" title="Проверить схему и плату">Проверить</button><details class="fly" id="inspectMenu"><summary aria-label="Другие проверки" title="Другие проверки">▾</summary><div class="drop"><button onclick="auditProject()">Все проверки</button><button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">Схема · ERC</button><button onclick="audit()">Плата · DRC</button><button onclick="boardEvidence()">Проверка компонентов</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button><button onclick="thermalDialog()">Тепловая карта</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="svg()">Экспорт SVG</button>
+      <button onclick="routeViaAtCursor()">Переход в текущей трассе · V</button><button onclick="policyDialog()">Правила трассировки</button><button id="netClassButton" onclick="openNetClasses()">Группы цепей</button>
+      <button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button><button onclick="startShove()">45° с расталкиванием</button><button onclick="startPen('via','Переход')">Переход на дорожке</button></div></details><button id="reviewButton" onclick="auditProject()" title="Проверить схему и плату">Проверить</button><details class="fly" id="inspectMenu"><summary aria-label="Другие проверки" title="Другие проверки">▾</summary><div class="drop"><button onclick="advisor()">Помощник инженера</button><button onclick="auditProject()">Все проверки</button><button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">Схема · ERC</button><button onclick="audit()">Плата · DRC</button><button onclick="boardEvidence()">Проверка компонентов</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button><button onclick="thermalDialog()">Тепловая карта</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="svg()">Экспорт SVG</button>
       <button onclick="pcb()">KiCad PCB</button>
       <button onclick="productionPreflight()">Подготовить к производству</button><button id="gerber" onclick="openFabrication()">Gerber / производство</button>
-      <button id="assemblyButton" onclick="openAssembly()">BOM / монтаж</button><button onclick="startGuide()">Пошаговый монтаж 3D</button><button id="fab" onclick="original()">Исходный комплект ZIP</button></div></details><button id="simulationMenu" onclick="Bench.open()">Симуляция</button><details class="fly" id="viewMenu"><summary>Вид</summary><div class="drop"><button onclick="themeDialog()">Тема и панели…</button><button onclick="fit(true)">Вписать в окно</button><button onclick="centerSelection()">К выделенному объекту</button><button onclick="zoom(1.25)">Приблизить</button><button onclick="zoom(.8)">Отдалить</button><hr><button onclick="toggleDock('left')">Левая панель</button><button onclick="toggleDock('right')">Правая панель</button><button onclick="toggleDock('both')">Скрыть / показать обе</button><button onclick="resetDocks()">Сбросить ширину панелей</button><button onclick="shortcutDialog()">Горячие клавиши</button></div></details>
+      <button id="assemblyButton" onclick="openAssembly()">BOM / монтаж</button><button onclick="startGuide()">Пошаговый монтаж 3D</button><button id="fab" onclick="original()">Исходный комплект ZIP</button></div></details><button id="simulationMenu" onclick="Bench.open()">Симуляция</button><details class="fly" id="viewMenu"><summary>Вид</summary><div class="drop"><button onclick="focusWorkspace()">Скрыть панели · F4</button><button onclick="fullEditor()">Полный экран</button><button onclick="themeDialog()">Тема и панели…</button><button onclick="fit(true)">Вписать в окно</button><button onclick="centerSelection()">К выделенному объекту</button><button onclick="zoom(1.25)">Приблизить</button><button onclick="zoom(.8)">Отдалить</button><hr><button onclick="toggleDock('left')">Левая панель</button><button onclick="toggleDock('right')">Правая панель</button><button onclick="toggleDock('both')">Скрыть / показать обе</button><button onclick="resetDocks()">Сбросить ширину панелей</button><button onclick="shortcutDialog()">Горячие клавиши</button></div></details>
       <span><small id="localState"></small></span>
     </header>
     <dialog id="studioBox"><header><strong id="studioTitle"></strong><button onclick="$('studioBox').close()" aria-label="Закрыть">×</button></header><div id="studioBody"></div></dialog>
@@ -3128,6 +3176,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
       </aside>
       <aside id="tree"></aside><div id="leftGrip" class="grip" role="separator" aria-orientation="vertical" aria-label="Ширина проекта" tabindex="0"></div>
       <section>
+        <div id="boardTabs" hidden></div>
         <div class="tabs">
           <button id="ts" onclick="view(1)">▧　Схема Э3</button>
           <button id="tb" onclick="view(0)">▣　Плата PCB</button>
@@ -3146,6 +3195,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
           <select id="routeLayer" title="Слой через переход · B низ, T верх" aria-label="Целевой слой" onchange="const next=+this.value;this.value=layer;this.blur();routeViaAtCursor(next)"></select>
           <button onclick="flipRoute()" title="Сменить изгиб · Space">Изгиб</button>
           <button onclick="routeViaAtCursor()" title="Сменить сторону через отверстие · V">Переход</button>
+          <select id="routeMode" aria-label="Режим трассировки" onchange="this.blur();selectRoutingMode(this.value)"><option value="around">Обход</option><option value="push">Сдвиг</option><option value="block">Стоп</option><option value="free">Свободно · DRC</option></select>
           <button id="routeShove" onclick="toggleRouteShove()" title="Переложить мешающие дорожки">Расталкивать</button>
           <button onclick="undoRoutePoint()" title="Назад · Backspace">↶</button>
           <span id="routeReadout" role="status"></span>
@@ -3154,7 +3204,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
         </div>
         <div id="sketchBar" hidden><strong id="penName"></strong><label id="penLabel">мм <input type="number" step=".1" min="0" max="100" id="penSize" value="0" oninput="draw()"></label><button onclick="penUndo()">↶ Точка</button><button onclick="finishPen()">Готово ↵</button><button onclick="tool('select')">Отмена Esc</button></div>
         <svg xmlns="http://www.w3.org/2000/svg" id="canvas"></svg>
-        <div id="pageStrip"></div>
+        <div id="pageStrip"></div><div id="activity" hidden></div>
         <div id="zoneTools" hidden><button onclick="zoneDraft.zone.points.pop();draw()">Убрать точку</button><button onclick="finishZone()">Замкнуть · Enter</button><button onclick="tool('select')">Отмена · Esc</button></div>
         <div class="tools">
           <button data-tool="select" title="Выбор / Esc"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l13 9-6 1.2-3 5.8Z"/></svg></button>
@@ -3214,6 +3264,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
       </aside>
     </main>
     <footer>
+      <button class="trayKey" onclick="tray('checks')">DRC</button><button class="trayKey" onclick="tray('log')">Журнал</button><button class="trayKey" onclick="tray('sim')">Стенд</button>
       <span id="msg"></span>
       <span id="xy"></span>
       <button id="guideStep" hidden onclick="nextDesignStep()"></button><span id="scale"></span>
@@ -3251,7 +3302,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
     <dialog id="catalog">
       <div class="bar">
         <strong>Библиотека · <span id="catalogTotal"></span> вариантов</strong>
-        <button onclick="$('catalog').close()">✕</button>
+        <a hidden target="_blank" rel="noopener" id="catalogDoc"></a><button id="starChip">☆ В избранное</button><button onclick="$('catalog').close()">✕</button>
       </div>
       <div style="display: flex; gap: 12px; margin: 12px 0">
         <input
@@ -3259,7 +3310,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
           id="search"
           oninput="results(0)"
         />
-        <select id="category" onchange="refreshPackages();results(0)"></select><select id="packageFilter" aria-label="Корпус" onchange="results()"></select>
+        <select aria-label="Подборка" id="sourceFilter" onchange="results()"><option value="">Вся библиотека</option><option value="stars">★ Избранные</option><option value="recent">Недавние</option><option value="source">Источник KiCad</option><option value="model">Модель корпуса</option><option value="typical">Без сетки 3D</option><option value="manual">Документация</option><option value="match">Выводы сверены</option></select><select id="category" onchange="refreshPackages();results(0)"></select><select id="packageFilter" aria-label="Корпус" onchange="results()"></select>
       </div>
       <div class="catalogGrid">
         <aside id="results" role="listbox" aria-label="Компоненты" tabindex="0">
@@ -3274,7 +3325,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
       <div class="bar">
         <span id="matches" aria-live="polite"></span>
         <button
-          onclick="$('search').value='';$('category').value='';refreshPackages();results();$('search').focus()"
+          onclick="$('search').value='';$('category').value='';$('sourceFilter').value='';refreshPackages();results();$('search').focus()"
         >
           Сбросить фильтры
         </button>
@@ -3445,12 +3496,13 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
         <strong>Автотрассировка</strong>
         <small id="routeHint"></small>
         <fieldset id="routeOptions">
-          <label>Что развести<select id="routeScope"><option value="all">Все дорожки</option><option value="one" id="routeOne">Выбранная дорожка</option></select></label>
+          <label>Что развести<select id="routeScope"><option value="all">Все дорожки</option><option value="pending">Только неразведённые</option><option value="one" id="routeOne">Выбранная дорожка</option></select></label>
           <label>Слои<select id="routeLayers"><option value="both">Все слои платы</option><option value="front">Только F.Cu</option></select></label>
           <label class="viaToggle"><input type="checkbox" id="routeVias" checked> Разрешить переходные отверстия</label>
           <label class="viaToggle"><input id="routePreferOne" type="checkbox" checked> Меньше переходов, даже если путь длиннее</label>
           <label class="viaToggle" id="planeOption"><input type="checkbox" id="usePlane" checked> Учитывать соединения через заливку</label>
-          <details id="routeAdvanced">
+          <label>Стратегия<select id="routeStrategy"><option value="auto">Автоматически</option><option value="vias">Меньше переходов</option><option value="short">Короче дорожки</option><option value="compare">Сравнить три варианта</option></select></label>
+          <details id="routeAdvanced"><label>Лимит времени, с (0 без лимита)<input id="routeBudget" type="number" min="0" max="3600" value="0"></label>
             <summary>Ширина, зазоры и переходные отверстия</summary>
             <div>
               <label>Питание, мм<input type="number" required min=".15" max="3" step=".01" value=".4" id="supplyWidth"/></label>
@@ -3464,7 +3516,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
             </div>
           </details>
         </fieldset>
-        <progress hidden id="routeProgress" aria-label="Расчёт дорожек"></progress>
+        <canvas id="routePreview" hidden width="620" height="170" aria-label="Ход разводки"></canvas><div id="routeChoices"></div><progress hidden id="routeProgress" aria-label="Расчёт дорожек"></progress>
         <p role="status" id="routeInfo"></p>
         <div class="bar"><button type="button" id="routeCancel">Отмена</button><button id="routeStart" class="blue">Проложить</button></div>
       </form>
@@ -3638,7 +3690,7 @@ section:has(#routeBar:not([hidden])) .tabs {visibility:hidden}
           <tbody id="fpPads"></tbody></table></div>
         <small>Сверление 0 означает верхнюю SMD-площадку. Контур задаёт монтажный габарит, а не границу меди. Изменение площадок снимает медь связанных трасс, но сохраняет связи схемы.</small>
         <fieldset><legend>Пользовательская 3D-модель</legend>
-          <div class="fp-actions"><label class="fp-upload">Открыть STL <input id="fpStl" type="file" accept=".stl"></label>
+          <div class="fp-actions"><small>STEP до 2 МиБ и 4000 треугольников. Модуль occt-import-js загружается с jsDelivr, файл остаётся на устройстве.</small><label class="fp-upload">Открыть STL / STEP <input id="fpStl" type="file" accept=".stl,.stp,.step"></label>
             <button id="fpRemoveStl" type="button">Убрать STL</button> <span id="fpStlName"></span></div>
           <div id="fpModelFields" class="fp-fields" hidden>
             <label>Смещение X (мм) <input type="number" id="fpModel_x" step="any" required></label>
@@ -4794,7 +4846,7 @@ function results() {
   const words = $("search").value.trim().split(/\s+/).map(clean),
     cat = $("category").value;
   filtered = entries.filter(
-    (a) => (!cat || a.cat === cat) && (!$("packageFilter").value||a.pkg===$("packageFilter").value) && words.every((w) => a.search.includes(w)),
+    (a) => (!cat || a.cat === cat) && (!$("packageFilter").value||a.pkg===$("packageFilter").value) && words.every((w) => a.search.includes(w)) && catalogMatch(a),
   );
   const query = clean($("search").value);
   if (query) {
@@ -4808,6 +4860,7 @@ function results() {
             : 3;
     filtered.sort((a, b) => rank(a) - rank(b));
   }
+  if($("sourceFilter").value==="recent"){const order=[...recentParts];filtered.sort((a,b)=>order.indexOf(b.k)-order.indexOf(a.k))}
   $("matches").textContent =
     "Найдено: " + filtered.length.toLocaleString("ru-RU") + " из " + entries.length.toLocaleString("ru-RU") + " · один список";
   rowsBox.style.height = filtered.length * rh + "px";
@@ -4842,6 +4895,7 @@ $("catalog").addEventListener("keydown", (e) => {
 });
 
 function preview(k) {
+  catalogStar(k);
   $("addChip").disabled = !k;
   inspectPart(k);
   if (!k) {
@@ -4898,6 +4952,7 @@ function preview(k) {
   $("pinlist").scrollTop = 0;
 }
 function placeChosen() {
+  rememberPart(chosen);
   $("catalog").close();
   if (!Object.hasOwn(basics, chosen)) return tool("DD");
   if (chosen.startsWith("P")) return symbol(+chosen.slice(1));
@@ -5855,6 +5910,7 @@ function clearCopper(t) {
   delete t.tapA;
   delete t.tapB;
   delete t.openEnd;
+  delete t.widths;
   t.pending = true;
   t.path = [];
   delete t.vias;
@@ -6438,14 +6494,14 @@ function finishWire(key) {
   }
   if (existing?.pending && !sch) {
     mark();
-    for(const t of plan)find(t.id).path=t.path;
+    for(const t of plan)Object.assign(find(t.id),t);
     dropResumed();
     const reverse = route.tapA ? existing.b===route.a || existing.b===find(route.tapA.id).b : existing.a!==route.a;
     attachJunctions(existing,reverse);
     existing.pending = false;
     existing.path =
       reverse ? bends.slice().reverse() : bends;
-    if (route.octi) existing.w=width;
+    if (route.octi){existing.w=width;keepSpanWidths(existing,reverse);}
     else existing.w=Math.max(existing.w,trackMinWidth(ends,net));
     Object.assign(existing,route.transitions?.length?manualRouteLayers(bends,reverse):{l:layer});
     visible[layer] = true;
@@ -6460,7 +6516,7 @@ function finishWire(key) {
     return false;
   }
   mark();
-  for(const t of plan)find(t.id).path=t.path;
+  for(const t of plan)Object.assign(find(t.id),t);
   dropResumed();
   sel = route.resume||idFor("T");
   d.tracks.push({
@@ -6473,6 +6529,7 @@ function finishWire(key) {
     path: sch ? [] : bends,
     sheet: sch ? bends : [],
   });
+  if(route.octi)keepSpanWidths(d.tracks.at(-1),false);
   attachJunctions(d.tracks.at(-1),false);
   visible[layer] = true;
   route = null;
@@ -6516,6 +6573,7 @@ function release(e) {
   }
   if (drag) {
     const changed = drag.changed;
+    if(changed)reconnectMoved(drag);
     drag = null;
     refresh();
     if (changed) showLayoutWarnings();
@@ -6877,6 +6935,7 @@ function applyTrackProperties() {
   const changed = Object.entries(next).some(([k, v]) => JSON.stringify(valueBefore(k)) !== JSON.stringify(v));
   if (!changed) return;
   mark();
+  if(!schematic&&(t.w!==next.w||t.path.length!==next.path.length))delete t.widths;
   Object.assign(t, next);
   if (!schematic) {
     if (!next.vias.length) {
@@ -6946,10 +7005,10 @@ function trackPropertyPanel(t) {
     "<input id='" + id + "' type='number' min='" + min + "' max='" + max +
     "' step='any' required value='" + esc(value) + "'></label>";
   const layerName = (l) => l>1?copperName(l):l ? "B.Cu (низ)" : "F.Cu (верх)";
-  const exact = !schematic && !pinnedCopper(t) && !pending && t.path.length<=1 && !vias.length ?
+  const exact = !schematic && !t.widths && !pinnedCopper(t) && !pending && t.path.length<=1 && !vias.length ?
     '<label>Целевая длина, мм<input id="trackTargetLength" type="number" step="any" min="0.001" max="2000" aria-label="Целевая длина, мм"/></label>' +
     '<button onclick="applyTrackLength()">Задать одним изгибом</button>' : "";
-  return label + "<p><strong>" + status + "</strong></p>" + exact +
+  return (typeof spanTools==="function"?spanTools(t):"")+label + "<p><strong>" + status + "</strong></p>" + exact +
     "<small>Начало: " + a.map(size).join("; ") + " · конец: " + b.map(size).join("; ") + " мм</small>" +
     '<form id="trackPropertiesForm" data-track="' + esc(t.id) +
     '" data-view="' + (schematic ? "schematic" : "pcb") + '" onsubmit="applyTrackProperties();return false">' +
@@ -7002,6 +7061,7 @@ function refresh() {
     .join("");
   $("resizePCB").textContent = "↔ " + d.w + " × " + d.h + " мм";
   syncWorkspace();
+  refreshTabs();
   for (let i = 0; i < 3; i++) $("p" + i).className = i === side ? "on" : "";
   let list = (arr) =>
     arr
@@ -7040,6 +7100,7 @@ function refresh() {
   if(sch&&a?.type&&sheetsOf(d).length>1)props.innerHTML+='<label>Лист Э3<select id="partSheet">'+sheetsOf(d).map((v,i)=>'<option value="'+i+'" '+((a.page||0)===i?'selected':'')+'>'+esc(v)+'</option>').join("")+'</select></label>';
   if($("partSheet"))$("partSheet").onchange=e=>{const i=+e.target.value;moveToPage(a,i);goPage(i)};
   if(a?.userSymbol)props.innerHTML+='<button onclick="partMaker()">Редактировать компонент</button>';
+  if (a&&a.type!=="TXT"&&a.type!=="P")props.innerHTML+='<button onclick="crossProbe()">'+(sch?"Найти на PCB":"Найти на Э3")+'</button>';
   if (a) props.innerHTML += itemButtons(a) +
     '<button onclick="removeItem()">Удалить объект</button>';
   if (a && ["R", "C", "L"].includes(a.type)) {
@@ -7236,6 +7297,7 @@ function straight() {
     t.vias = [];delete t.viaLayers;
     t.l = 0;
   }
+  if(!sch)delete t.widths;
   t[sch ? "sheet" : "path"] = [];
   refresh();
 }
@@ -7259,7 +7321,8 @@ function choose(id) {
   refresh();
 }
 function tool(t) {
-  shoveEnabled=false;clearGroup();pendingVariant="";
+  if(typeof liveGuide!=='undefined')liveGuide=null;
+  shoveEnabled=false;routingMode="around";clearGroup();pendingVariant="";
   rightAngle=false;pen=null;$("sketchBar").hidden=true;
   if (t !== "polygon") {
     zoneDraft = null;
@@ -7358,6 +7421,7 @@ function draw() {
     $("routeLabel").textContent=(nets().title(route.a)||route.a);
     $("routeLabel").title=route.a;
     $("routeLayer").innerHTML=copperIds().map(l=>'<option value="'+l+'" '+(layer===l?'selected':'')+'>'+copperName(l)+'</option>').join("");
+    $("routeMode").value=shoveEnabled?"push":routingMode;
     $("routeShove").setAttribute("aria-pressed",String(shoveEnabled));
     $("routeWidth").value=route.width||Math.max(trackMinWidth(route.a,nets()),+$("width").value);
     $("routeWidth").min=trackMinWidth(route.a,nets());
@@ -7462,7 +7526,7 @@ function draw() {
   for (const s of strokes) {
     const { t } = s,
       p = sch ? s.p : [s.a, s.b],
-      col = t.id === sel ? "#10c6ca" : netClassForName(wireNets.title(t.a))?.color || (sch ? fg : colors[s.layer]);
+      col = t.id === sel ? (!sch&&chosenSpan?.id===t.id&&chosenSpan.i===s.i?"#ffed86":"#10c6ca") : netClassForName(wireNets.title(t.a))?.color || (sch ? fg : colors[s.layer]);
     if(sch&&t.bus&&!t.sheet.length){
       for(const k of [t.a,t.b]){
         const a=pinOwner(k),[x,y]=end(k,1),center=centre(a,1),dir=x<center[0]?-1:1;
@@ -7488,7 +7552,7 @@ function draw() {
       v +=
         '<g data-id="' +
         p.t.id +
-        '" class="via"><title>' +
+        '" data-via="'+p.i+'" class="via"><title>' +
         p.t.id +
         " · переход Ø " +
         p.w +
@@ -7683,10 +7747,11 @@ function pos(e) {
     cy + (e.clientY - r.top - r.height / 2) / z,
   ].map((x) => Math.round(x / g) * g);
 }
+let lastSpanPress=null;
 c.onpointerdown = (e) => {
   const id = e.target.closest("[data-id]")?.dataset.id,
     directPin = e.target.closest("[data-pin]")?.dataset.pin,
-    node = e.target.dataset.node;
+    node = e.target.dataset.node ?? e.target.closest("[data-via]")?.dataset.via;
   let [x, y] = pos(e);
   cursor = [x, y];
   if (mode === "pan" || e.button === 1) {
@@ -7810,7 +7875,20 @@ c.onpointerdown = (e) => {
   }
   sel = id || "";
   const seg=e.target.closest("[data-seg]")?.dataset.seg;
-  if(!sch&&seg!==undefined&&id&&hasCopper(find(id))&&!find(id).locked){
+  if(!sch&&id&&!find(id)?.type&&(find(id)?.locked||find(id)?.fixed)){refresh();return}
+  if(!sch&&seg!==undefined&&id&&hasCopper(find(id))){
+    chosenSpan={id,i:+seg};
+    // draw() replaces the SVG element after selection, so native dblclick
+    // may target the SVG root. Compare consecutive hits on the same copper.
+    const prev=lastSpanPress;
+    lastSpanPress={id,seg,time:e.timeStamp,x:e.clientX,y:e.clientY,board:d};
+    if(mode==="select"&&prev?.board===d&&prev.id===id&&prev.seg===seg&&
+        e.timeStamp-prev.time<420&&Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<5){
+      lastSpanPress=null;
+      if(e.shiftKey&&$("spanIndex")){$("spanIndex").value=seg;cutSpan()}
+      else splitVertex(find(id),+seg,pos(e));
+      return;
+    }
     drag={id,x,y,seg:+seg,orig:copy(find(id))};c.setPointerCapture(e.pointerId)
   }else if (id && (find(id).type || node != null)) {
     drag = { id, x, y, node, orig: copy(find(id)) };
@@ -7858,6 +7936,7 @@ c.onpointermove = (e) => {
       dx = cursor[0] - a.x,
       dy = cursor[1] - a.y;
     if (!a.changed) {
+      lastSpanPress=null;startCopperMove(a);
       if (!dx && !dy) return;
       mark();
       a.changed = true;
@@ -7886,13 +7965,15 @@ c.onpointermove = (e) => {
 };
 c.onpointerup = release;
 c.onpointercancel = () => {
+  if(drag?.changed)reconnectMoved(drag);
   clearGroup();
   gesture = null;
   route = null;
   drag = null;
   refresh();
 };
-c.ondblclick = () => {
+c.ondblclick = (e) => {
+  if(!sch&&mode==="select"&&e.target.closest("[data-seg]"))return;
   if(pen){finishPen();return}
   if (zoneDraft) {
     finishZone();
@@ -8576,6 +8657,7 @@ function allFindings(includeAssembly = true) {
   let out = [...(includeAssembly ? mechanicalFindings() : []), ...layoutFindings(), ...zoneChecks(), ...powerFindings()],
     pads = boardPads(),
     net = nets();
+  if(d.constraints?.length)out.push(...ruleFindings(net));
   for(const key of d.nc||[])if(net(key)){
     const [id,n]=key.split(".");
     const a=find(id);
@@ -8649,10 +8731,10 @@ function allFindings(includeAssembly = true) {
   }
   for (const t of trackList()) {
     const requiredWidth=trackMinWidth(t.a,net);
-    if (hasCopper(t) && t.w < requiredWidth - 1e-7)
-      out.push({ fixWidth:requiredWidth,id:t.id, layer:t.l, at:end(t.a,0), message:t.id+" • дорожка уже заданного минимума: "+ruleSize(t.w)+" < "+ruleSize(requiredWidth) });
-    for (const { a, b, layer } of segments(t)) {
-      const at = [a,b].find((p)=>edge(p,t.w/2)) || (boardSegmentClearance(a,b)<t.w/2+limit ? [(a[0]+b[0])/2,(a[1]+b[1])/2] : null);
+    if (hasCopper(t) && Math.min(...(t.widths||[t.w])) < requiredWidth - 1e-7)
+      out.push({ fixWidth:requiredWidth,id:t.id, layer:t.l, at:end(t.a,0), message:t.id+" • дорожка уже заданного минимума: "+ruleSize(Math.min(...(t.widths||[t.w])))+" < "+ruleSize(requiredWidth) });
+    for (const { a, b, layer, t:span } of segments(t)) {
+      const at = [a,b].find((p)=>edge(p,span.w/2)) || (boardSegmentClearance(a,b)<span.w/2+limit ? [(a[0]+b[0])/2,(a[1]+b[1])/2] : null);
       if (at) {
         out.push({ message: t.id + " • контур платы / крепёжное отверстие", id: t.id, layer, at });
         break;
@@ -8705,6 +8787,7 @@ $("file").onchange = async (e) => {
   e.target.value = "";
 };
 function validateBoard(x) {
+  if(x?.constraints)checkPolicies(x);
   if(x.netStyles!==undefined&&!validStyles(x.netStyles))throw Error();
   if(x.parts.some(a=>a.userSymbol!==undefined&&(!a.userSymbol||a.type!=="XP"||!["DIP","SOIC","SIP"].includes(a.userSymbol.kind)||!Number.isFinite(a.userSymbol.span)||!a.footprint||!Array.isArray(a.pinNames)||a.pinNames.some(s=>typeof s!=="string"))))throw Error();
   if(x.tracks.some(t=>t.bus!==undefined&&typeof t.bus!=="string"))throw Error();
@@ -10365,7 +10448,7 @@ function tube(parent, x, y, z, r, h, color, metal = false) {
   return a;
 }
 function modelStyle(a) {
-  if(a.customModel)return "Пользовательская STL-модель";
+  if(a.customModel)return /\.ste?p$/i.test(a.customModel.name)?"Пользовательская STEP-модель":"Пользовательская STL-модель";
   if(a.variant&&a.footprint&&passiveSpec(a)?.name===a.footprint.name)return "Параметрическая модель";
   if(a.userSymbol)return "Типовой корпус · по площадкам";
   if(a.footprint)return "Своё посадочное место · без корпуса";
@@ -10929,7 +11012,7 @@ function jumpFinding(i) {
     (Number.isFinite(row.measured)?"<p>Зазор "+ruleSize(Math.max(0,row.measured))+" · требуется "+ruleSize(row.required)+"</p>":"");
   const button=(label,fn)=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;card.append(b);};
   if(row.fixWidth&&row.fixWidth<=3&&!find(row.id)?.locked)button("Применить ширину "+ruleSize(row.fixWidth),()=>{
-    const track=find(row.id);if(!track)return;mark();track.w=row.fixWidth;refresh();recheckFinding(row);
+    const track=find(row.id);if(!track)return;mark();track.w=row.fixWidth;if(track.widths)setWidths(track,track.widths.map(w=>Math.max(w,row.fixWidth)));refresh();recheckFinding(row);
   });
   const targets=row.objects||row.connection||[row.id];
   if(row.connection)button("Начать трассу",()=>{
@@ -11404,6 +11487,7 @@ function resizeBoard() {
     <script>
 // One logical connection. vias contains zero-based indices in path.
 function validRoute(t) {
+  if(t.widths!==undefined&&(!Array.isArray(t.widths)||t.widths.length!==t.path?.length+1||!t.widths.every(w=>Number.isFinite(w)&&w>=.15&&w<=3)))return false;
   const point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<10000);
   if(t.openEnd!==undefined && (!point(t.openEnd)||t.a!==t.b||t.tapB||t.pending||t.bridge))return false;
   for(const tap of [t.tapA,t.tapB])if(tap!==undefined &&
@@ -11441,7 +11525,7 @@ function segments(t) {
   let layer = t.l,via=0;
   return p.slice(1).map((b, i) => {
     if (vias.has(i - 1)){layer=t.viaLayers?.[via]??(layer^1);via++}
-    return { a: p[i], b, layer, i, t };
+    return { a: p[i], b, layer, i, t:t.widths?{...t,w:t.widths[i]??t.w}:t };
   });
 }
 function viaPads(tracks = trackList()) {
@@ -11496,18 +11580,18 @@ function netClassForName(name) {
 }
 function trackMinWidth(key, net) {
   const base=boardRule("minTrace");
-  if(!d.netClasses?.length&&!d.netStyles?.length)return base;
+  if(!d.constraints?.length&&!d.netClasses?.length&&!d.netStyles?.length)return base;
   net ??= nets();
-  return Math.max(base,...[key].flat().map(k=>netClassForName(net.title(k))?.width||0));
+  return Math.max(base,...[key].flat().map(k=>Math.max(netClassForName(net.title(k))?.width||0,d.constraints?.length?tracePolicy(net.title(k))?.width||0:0)));
 }
 function netPairGap(a,b,net,base=clearanceRule()) {
   net ??= nets();
-  return Math.max(base,netClassForName(net.title(a))?.gap||0,netClassForName(net.title(b))?.gap||0,
+  return Math.max(base,d.constraints?.length?pairFloor(net.title(a),net.title(b)):0,netClassForName(net.title(a))?.gap||0,netClassForName(net.title(b))?.gap||0,
     powerProfile(net.title(a))?.gapMm||0,powerProfile(net.title(b))?.gapMm||0,
     voltageGap(net.title(a),net.title(b)));
 }
 function netSpacingName(a,b,base=clearanceRule()) {
-  return Math.max(base,netClassForName(a)?.gap||0,netClassForName(b)?.gap||0,
+  return Math.max(base,d.constraints?.length?pairFloor(a,b):0,netClassForName(a)?.gap||0,netClassForName(b)?.gap||0,
     powerProfile(a)?.gapMm||0,powerProfile(b)?.gapMm||0,voltageGap(a,b));
 }
 function copperFindings() {
@@ -11630,7 +11714,7 @@ class RouteQueue {
     return top;
   }
 }
-function obstacles(t, fixed, rules, net) {
+function obstacleData(t, fixed, rules, net) {
   const owner = net(t.a),
     pads = boardPads(),
     items = [];
@@ -11661,6 +11745,16 @@ function obstacles(t, fixed, rules, net) {
       bottom: Math.max(a[1], b[1]) + r,
     });
   }
+  const powerValues=(d.powerNets||[]).map(q=>q.voltageV);
+  const voltage=powerValues.length>1?voltageGapForDelta(Math.max(...powerValues)-Math.min(...powerValues)):0;
+  const policy=d.constraints?.length?tracePolicy(net.title(t.a)):null;
+  const broadGap=items.reduce((gap,o)=>Math.max(gap,o.gap),Math.max(voltage,rules.gap));
+  return {items,policy,broadGap,start:padMap.get(t.a),finish:padMap.get(t.b)};
+}
+function obstacles(t,fixed,rules,net){
+  return spatialIndex(t,rules,obstacleData(t,fixed,rules,net));
+}
+function spatialIndex(t,rules,{items,policy,broadGap,start,finish}){
   // Spatial index in 4 mm cells.
   const bins = new Map();
   function cells(left, right, top, bottom, fn) {
@@ -11681,10 +11775,6 @@ function obstacles(t, fixed, rules, net) {
       },
     );
   let stamp = 0;
-  const powerValues=(d.powerNets||[]).map(q=>q.voltageV);
-  const broadVoltage=powerValues.length>1?voltageGapForDelta(Math.max(...powerValues)-Math.min(...powerValues)):0;
-  const broadGap=Math.max(rules.gap,broadVoltage,...[...(d.netClasses||[]),...(d.netStyles||[])].map(q=>q.gap),
-    ...(d.powerNets||[]).map(q=>q.gapMm));
   // The bounding disk of a segment cannot cross an edge farther away than its radius.
   const edgeCache=rules.edgeCache;
   function inside(a,b,edge){
@@ -11706,6 +11796,7 @@ function obstacles(t, fixed, rules, net) {
       y = Math.min(a[1], b[1]),
       u = Math.max(a[0], b[0]),
       v = Math.max(a[1], b[1]);
+    if(policy&&!permits(policy,a,b,l,r,via))return false;
     if (d.keepouts?.length&&blockedCopper(a,b,r))return false;
     if (x < edge || y < edge || u > d.w - edge || v > d.h - edge) return false;
     if(typeof boardSegmentClearance==="function"&&!inside(a,b,edge))return false;
@@ -11740,7 +11831,7 @@ function obstacles(t, fixed, rules, net) {
       }
     });
   }
-  return { clear, cost:()=>penalty, start: padMap.get(t.a), finish: padMap.get(t.b) };
+  return { clear, cost:()=>penalty, start, finish,policy };
 }
 function routeResult(t, last, rules) {
   const chain = [];
@@ -11786,6 +11877,7 @@ function* routeSearch(t, fixed, rules, net, prepared) {
     Math.hypot(origin[0] - goal[0], origin[1] - goal[1]) < 1e-6
   )
     return null;
+  const viaLimit=prepared?.policy?.limit??(d.constraints?.length?tracePolicy(net.title(t.a))?.limit:undefined)??Infinity;
   const queue = new RouteQueue(),
     cost = new Map();
   const dirs = [
@@ -11805,7 +11897,7 @@ function* routeSearch(t, fixed, rules, net, prepared) {
       dy = Math.abs(goal[1] - p[1]);
     const h = Math.max(dx, dy) + 0.414214 * Math.min(dx, dy);
     cost.set(key, g);
-    queue.push({ key, x, y, l, p, g, prev, dir, f: g + 1.13 * h });
+    queue.push({ key, x, y, l, p, g, prev, dir,used:(prev?.used||0)+(prev&&prev.l!==l?1:0), f: g + 1.13 * h });
   }
   const layers=rules.forceLayer!==undefined?[rules.forceLayer]:rules.both?(rules.allowedLayers||copperIds()):[0];
   for (const l of layers) {
@@ -11864,7 +11956,7 @@ function* routeSearch(t, fixed, rules, net, prepared) {
     }
     if (
       rules.both &&
-      rules.vias &&
+      rules.vias && n.used<viaLimit &&
       n.dir >= 0 &&
       clear(p, p, l, true)
     ) {
@@ -11884,7 +11976,7 @@ function* routeSearch(t, fixed, rules, net, prepared) {
   }
   return null;
 }
-function* routeSearchPreferOneLayer(t,fixed,rules,net) {
+function* routeSearchPreferOneLayer(t,fixed,rules,net,prepared) {
   const name=net.title(t.a),ids=rules.both?copperIds():[0];
   const width=l=>Math.max(t.w,requiredPowerWidth(name,l,net));
   const start=boardPads().find(p=>padKey(p)===t.a),finish=boardPads().find(p=>padKey(p)===t.b);
@@ -11893,7 +11985,7 @@ function* routeSearchPreferOneLayer(t,fixed,rules,net) {
     if(!padOn(start,l)||!padOn(finish,l)||width(l)>3)continue;
     const candidate={...t,w:width(l)},local={...rules,forceLayer:l,both:false,vias:false,
       maxNodes:Math.min(rules.maxNodes||65000,22000)};
-    const result=yield* routeSearch(candidate,fixed,local,net);
+    const result=yield* routeSearch(candidate,fixed,local,net,prepared?.(candidate,local));
     if(result)return result;
   }
   if(!rules.both||!rules.vias)return null;
@@ -11901,7 +11993,7 @@ function* routeSearchPreferOneLayer(t,fixed,rules,net) {
   for(const layers of combinations) {
     if(!layers.length||layers.some(l=>width(l)>3))continue;
     const candidate={...t,w:Math.max(...layers.map(width))};
-    const result=yield* routeSearch(candidate,fixed,{...rules,allowedLayers:layers},net);
+    const result=yield* routeSearch(candidate,fixed,{...rules,allowedLayers:layers},net,prepared?.(candidate,rules));
     if(result)return result;
   }
   return null;
@@ -12051,9 +12143,9 @@ function powerFindings() {
     for(const s of segments(t)) {
       const need=requiredPowerWidth(name,s.layer,net);
       const at=[(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2];
-      if(t.w+1e-7<need)out.push({id:t.id,layer:s.layer,at,
-        message:t.id+" · "+name+" · ток "+amps.toFixed(2)+" А: ширина "+t.w.toFixed(2)+" < "+need.toFixed(2)+" мм (оценка нагрева)"});
-      drop+=amps*traceResistance(Math.hypot(s.a[0]-s.b[0],s.a[1]-s.b[1]),t.w,copperThickness(s.layer));
+      if(s.t.w+1e-7<need)out.push({id:t.id,layer:s.layer,at,
+        message:t.id+" · "+name+" · ток "+amps.toFixed(2)+" А: ширина "+s.t.w.toFixed(2)+" < "+need.toFixed(2)+" мм (оценка нагрева)"});
+      drop+=amps*traceResistance(Math.hypot(s.a[0]-s.b[0],s.a[1]-s.b[1]),s.t.w,copperThickness(s.layer));
     }
     if(maxDrop&&drop>maxDrop)out.push({id:t.id,layer:t.l,at:end(t.a,0),
       message:t.id+" · "+name+" · оценка падения "+drop.toFixed(3)+" В превышает "+maxDrop+" В"});
@@ -12063,7 +12155,7 @@ function powerFindings() {
     const name=net.title(t.a),group=netClassForName(name);
     if(!group?.targetOhm)continue;
     for(const s of segments(t)) {
-      const z=approximateImpedance(t.w,s.layer);
+      const z=approximateImpedance(s.t.w,s.layer);
       const at=[(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2];
       if(s.layer>1){out.push({id:t.id,layer:s.layer,at,advisory:true,
         message:t.id+" · импеданс внутреннего слоя требует отдельного расчёта"});continue;}
@@ -12158,7 +12250,7 @@ function junctionAt(e){
   for(const t of trackList()){
     if(!hasCopper(t)||t.id===route?.resume)continue;
     if(t.openEnd){
-      if(route||!visible[trackLayers(t).at(-1)])continue;
+      if(route&&(!route.resume||layer!==trackLayers(t).at(-1))||!visible[trackLayers(t).at(-1)])continue;
       if(Math.hypot(x-t.openEnd[0],y-t.openEnd[1])<=t.w/2+snap)
         return {id:t.id,at:t.openEnd,resume:true};
       continue;
@@ -12169,7 +12261,7 @@ function junctionAt(e){
       const f=Math.min(1,Math.max(0,((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1)));
       const at=[u+f*dx,v+f*dy];
       const dist=Math.hypot(x-at[0],y-at[1]);
-      if(dist>t.w/2+snap||dist>=best)continue;
+      if(dist>s.t.w/2+snap||dist>=best)continue;
       best=dist;
       hit={id:t.id,at};
     }
@@ -12181,7 +12273,7 @@ function beginJunction(hit){
   if(hit.resume&&(t.locked||t.fixed))return msg("Сначала снимите фиксацию дорожки");
   route={a:t.a,octi:true,bends:[],steps:[]};
   if(hit.resume){
-    route.resume=t.id;
+    route.resume=t.id;route.savedWidths=spanWidths(t);
     layer=trackLayers(t).at(-1);
     route.tapA=t.tapA;
     route.bends=copy(t.path);
@@ -12202,6 +12294,7 @@ function beginJunction(hit){
   msg((hit.resume?"Продолжение ":"Ответвление от ")+t.id+" · "+(nets().title(t.a)||t.a));
 }
 function finishJunction(hit){
+  if(hit.resume)return joinOpenEnds(find(hit.id));
   const parent=find(hit.id);
   if(parent.id===route.tapA?.id||parent.a===route.a)
     return msg("Эта дорожка уже подключена к началу трассы");
@@ -12229,7 +12322,7 @@ function attachJunctions(t,reverse){
   if(route.tapB)t[reverse?"tapA":"tapB"]=route.tapB;
 }
 function dropResumed(){
-  if(route.resume)d.tracks=d.tracks.filter(t=>t.id!==route.resume);
+  if(route.resume)d.tracks=d.tracks.filter(t=>t.id!==route.resume&&t.id!==route.secondEnd);
 }
 // Only pinned vertices are committed. The rubber-band preview follows the mouse.
 function parkRoute(){
@@ -12242,10 +12335,11 @@ function parkRoute(){
   if(route.transitions?.at(-1)?.index!==path.length-1)path.pop();
   const t={id:route.resume||idFor("T"),a:route.a,b:route.a,w:proof.width,path,
     openEnd:endPoint.slice(),sheet:[],pending:false,...manualRouteLayers(path,false)};
+  keepSpanWidths(t,false);
   if(route.tapA)t.tapA=route.tapA;
   if(!validRoute(t)||!validCopperTrack(t,d))return msg("Проверьте параметры перехода");
   mark();
-  for(const q of proof.plan||[])find(q.id).path=q.path;
+  for(const q of proof.plan||[])Object.assign(find(q.id),q);
   dropResumed();
   d.tracks.push(t);
   route=null;
@@ -12266,6 +12360,35 @@ function junctionMarkers(tracks){
       out+='<circle class="openTrace" cx="'+t.openEnd[0]+'" cy="'+t.openEnd[1]+'" r="'+Math.max(t.w,5/z)+'" fill="none" stroke="#ffcd5b" stroke-width="'+2/z+'"/>';
   }
   return '<g pointer-events="none">'+out+'</g>';
+}
+
+function keepSpanWidths(t,reverse){
+  if(!route.savedWidths)return;
+  const widths=Array(t.path.length+1).fill(t.w);
+  widths.splice(0,route.savedWidths.length,...route.savedWidths);
+  if(route.tailWidths)widths.splice(-route.tailWidths.length,route.tailWidths.length,...route.tailWidths);
+  if(widths.length===t.path.length+1)setWidths(t,reverse?widths.reverse():widths);
+}
+function joinOpenEnds(other){
+  if(other.locked||other.fixed||other.tapA||other.a===route.a||!route.resume)return msg("Выберите свободный конец другой площадки");
+  const join=octiPreview(other.openEnd,other.a,true);
+  if(!join)return msg("Не удалось соединить участки с текущим зазором");
+  const prev=route,viaSize=prev.viaSize;
+  if(other.vias?.length&&viaSize&&(viaSize.diameter!==other.diameter||viaSize.drill!==other.drill))
+    return msg("Диаметры переходов на участках различаются");
+  const bends=[...prev.bends,...join.path];
+  if(!samePoint(bends.at(-1),other.openEnd))bends.push(other.openEnd);
+  const transitions=[...(prev.transitions||[])],levels=trackLayers(other);
+  for(let i=other.path.length-1;i>=0;i--){
+    if(!samePoint(other.path[i],bends.at(-1)))bends.push(other.path[i]);
+    const v=other.vias?.indexOf(i)??-1;
+    if(v>=0)transitions.push({index:bends.length-1,from:levels[v+1],to:levels[v]});
+  }
+  route={...prev,bends,transitions,viaSize:viaSize||{diameter:other.diameter,drill:other.drill},
+    secondEnd:other.id,tailWidths:spanWidths(other).reverse(),octiCache:null,octiResult:null};
+  const oldLayer=layer;
+  layer=other.l;
+  if(!finishWire(other.a)){route=prev;layer=oldLayer}
 }
 
 </script>
@@ -12327,9 +12450,14 @@ function stepRouteWidth(direction){
   field.value=Math.min(3,Math.max(min,Math.round((Number(field.value)+direction*.05)*100)/100));
   changeRouteWidth(field);
 }
+let routingMode="around";
+function selectRoutingMode(value){
+  routingMode=value;shoveEnabled=value==="push";
+  route.octiCache=route.octiResult=null;draw();
+}
 function toggleRouteShove(){
   if(!route?.octi)return;
-  shoveEnabled=!shoveEnabled;
+  shoveEnabled=!shoveEnabled; routingMode=shoveEnabled?"push":"around";
   route.octiCache=route.octiResult=null;
   draw();
 }
@@ -12360,6 +12488,11 @@ function octiPreview(p,key="",commit=false) {
     if(!commit&&route.octiCache?.stamp===stamp)prepared=route.octiCache.prepared;
     else {
       prepared=obstacles(t,shoveEnabled?draftTracks().filter(q=>!movableTrace(q)||q.id===route.tapA?.id||q.id===tap?.id):draftTracks(),{gap:clearanceRule()},alias);
+      if(routingMode==="free"){
+        const hard=prepared.clear;
+        prepared.clear=(a,b,l,via)=>via?hard(a,b,l,via):
+          boardSegmentClearance(a,b)>=width/2+boardRule("edgeClearance")&&!blockedCopper(a,b,width/2);
+      }
       route.octiCache={stamp,prepared};
     }
     const rules={both:false,vias:false,step:Math.min(.5,Math.max(.2,Number($("grid").value)||.25)),
@@ -12387,7 +12520,7 @@ function octiPreview(p,key="",commit=false) {
         if(!clearBend(elbow))elbow=elbow45(start,p,!!route.flip);
         const straight=clearBend(elbow);
         const search=routeSearch(t,[],rules,alias,prepared);
-        let next=straight?{done:true,value:{path:elbow}}:search.next();
+        let next=straight?{done:true,value:{path:elbow}}:routingMode==="block"?{done:true,value:null}:search.next();
         while(!next.done)next=search.next();
         if(next.value){
           const all=[...prior,...next.value.path,p];
@@ -12473,6 +12606,9 @@ function updateOctiPreview(key) {
   }
   else {
     const gap=previewCopperGap([points.at(-1),...result.path,cursor],result.width,key);
+    if(routingMode==="free" && !obstacles({a:route.a,w:width},draftTracks(),{gap:clearanceRule()},net).clear(points.at(-1),cursor,layer)){
+      band.setAttribute("stroke","#ff5e63");$("routeReadout").textContent="Проверьте DRC";
+    }
     const measured=displaced.length?" · сдвиг дорожек "+displaced.length:Number.isFinite(gap)?" · до чужой меди "+gap.toFixed(2)+" мм":"";
     msg("Трасса 45° · "+result.width+" мм · "+copperName(layer)+measured+" · V переход");
   }
@@ -12563,7 +12699,10 @@ async function routeForest(targets,fixed,rules,net,usePlane,info){
   let last=performance.now();
   const history=new Map();
   async function search(t,step,limit,ripCosts,overrides={}){
-    const gen=routeSearch(t,[...fixed,...result.values()],{...rules,step,maxNodes:limit,ripCosts,viaCost:rules.preferOne?22:6,...overrides},net);
+    const options={...rules,step,maxNodes:limit,ripCosts,viaCost:rules.preferOne?22:6,...overrides};
+    if(rules.viaCost!=null)options.viaCost=rules.viaCost;
+    if(typeof solveTrack==="function"&&routingBusy)return solveTrack(t,[...fixed,...result.values()],options,net,true);
+    const gen=routeSearch(t,[...fixed,...result.values()],options,net);
     let r;
     do{
       if(performance.now()-last>35){await delay();last=performance.now();}
@@ -12584,6 +12723,7 @@ async function routeForest(targets,fixed,rules,net,usePlane,info){
     for(const t of waiting){
       if(stopRouting)break;
       progress.value=result.size;
+      if(typeof solverPreview==="function"&&routingBusy)solverPreview(result.values());
       info.textContent="Проход "+(pass+1)+" · "+result.size+" / "+queue.length+" · "+t.a+" → "+t.b;
       const candidate=pass%2?reverse(t):t;
       let route=await search(candidate,coarse,4000)||await search(reverse(candidate),fine,6500);
@@ -12721,7 +12861,7 @@ function openRouter() {
   $("router").showModal();
 }
 $("routeScope").onchange = () => {
-  $("usePlane").disabled = $("routeScope").value !== "all";
+  $("usePlane").disabled = $("routeScope").value === "one";
 };
 $("routeLayers").onchange = () => {
   const front = $("routeLayers").value === "front";
@@ -12731,13 +12871,13 @@ $("routeLayers").onchange = () => {
 };
 $("routeVias").onchange = $("routeLayers").onchange;
 $("routeCancel").onclick = () => {
-  if (routingBusy) stopRouting = true;
+  if (routingBusy) stopSolver();
   else $("router").close();
 };
 $("router").oncancel = (e) => {
   if (routingBusy) {
     e.preventDefault();
-    stopRouting = true;
+    stopSolver();
   }
 };
 $("routeForm").onsubmit = async (e) => {
@@ -12768,7 +12908,7 @@ $("routeForm").onsubmit = async (e) => {
   }
   const tracks = planTracks(),
     net = nets();
-  const targets = tracks.filter(t=>(scope==="all"||t.id===sel)&&!pinnedCopper(t)&&!t.locked&&!t.fixed);
+  const targets = tracks.filter(t=>(scope==="all"|| (scope==="pending"?!hasCopper(t):t.id===sel))&&!t.pair&&!t.widths&&!pinnedCopper(t)&&!t.locked&&!t.fixed);
   if (!targets.length) {
     info.textContent="Нет доступных дорожек. Ответвления, незавершённые и закреплённые участки сохраняются.";
     return;
@@ -12810,7 +12950,16 @@ $("routeForm").onsubmit = async (e) => {
           Number(supplyName(net.title(a.a))) || dist(a) - dist(b),
     );
     const usePlane =
-      scope === "all" && d.zones?.length && $("usePlane").checked;
+      scope !== "one" && d.zones?.length && $("usePlane").checked;
+    const strategy=$("routeStrategy").value, variants=[],initial=targets.slice(),prefer=rules.preferOne;
+    let timedOut=false;
+    $("routePreview").hidden=false;
+    const seconds=+$("routeBudget").value;
+    if(seconds>0)solverTimeout=setTimeout(()=>{timedOut=true;stopSolver()},seconds*1000);
+    for(const choice of strategy==="compare"?["auto","vias","short"]:[strategy]){
+    targets.splice(0,targets.length,...initial);
+    rules.preferOne=choice==="auto"?prefer:choice==="vias";
+    rules.viaCost=choice==="auto"?undefined:choice==="vias"?36:2;
     let result, failed, covered;
     const optimize=!fixed.length && scope==="all" && rules.both && rules.vias &&
       copperIds().length===2 && targets.length>20 &&
@@ -12844,6 +12993,7 @@ $("routeForm").onsubmit = async (e) => {
           if (i === queue.length) break;
         }
         meter.value=i;
+        solverPreview(result.values());
         const t = queue[i];
         info.textContent =
           "Попытка " +
@@ -12856,19 +13006,9 @@ $("routeForm").onsubmit = async (e) => {
           t.id;
         await wait();
         if (stopRouting) break;
-        const search = routeSearchPreferOneLayer(
-          t,
-          [...fixed, ...result.values()],
-          rules,
-          net,
-        );
-        let next = search.next();
-        while (!next.done && !stopRouting) {
-          await wait();
-          next = search.next();
-        }
-        if (stopRouting) break;
-        if (next.value) result.set(t.id, next.value);
+        const path=await solveTrack(t,[...fixed,...result.values()],rules,net);
+        if(stopRouting)break;
+        if(path)result.set(t.id,path);
         else failed.push(t);
       }
       if (stopRouting || !failed.length) break;
@@ -12879,10 +13019,11 @@ $("routeForm").onsubmit = async (e) => {
         );
     }
     if (stopRouting) {
-      info.textContent = "Расчёт остановлен. Плата не изменена.";
+      info.textContent = (timedOut?"Лимит времени исчерпан.":"Расчёт остановлен.")+" Плата не изменена.";
       return;
     }
     if (failed.length) {
+      if(strategy==="compare"&&(choice!=="short"||variants.length))continue;
       info.textContent =
         "Не найден путь для " +
         failed.slice(0,3).map(t=>t.a+" → "+t.b).join(", ") + (failed.length>3?" и ещё "+(failed.length-3):"") +
@@ -12892,7 +13033,7 @@ $("routeForm").onsubmit = async (e) => {
     const removed = new Set([...covered].map(t=>t.id));
     const next = d.tracks.filter(t=>!removed.has(t.id)).map(t=>result.get(t.id)||t);
     for(const [id,t] of result)if(!find(id))next.push(t);
-    if(optimize){
+    if(optimize||d.constraints?.length||strategy!=="auto"||scope==="pending"){
       // Validate the proposed copper against the original obligations before making history.
       const previous=d;
       try {
@@ -12902,12 +13043,22 @@ $("routeForm").onsubmit = async (e) => {
         const missing=targets.filter(t=>!connected(t));
         const errors=allFindings().filter(f=>!f.advisory);
         if(missing.length||errors.length){
+          if(strategy==="compare"&&(choice!=="short"||variants.length))continue;
           info.textContent="Плата не изменена. "+(missing.length ?
             "Нет связи "+missing[0].a+" → "+missing[0].b : "DRC · "+errors[0].message);
           return;
         }
       } finally { d=previous; }
     }
+    const built=[...result.values()];
+    variants.push({next,removed,result,covered,optimize,title:{auto:"Авто",vias:"Переходы",short:"Длина"}[choice],
+      count:viaPads(built).length,mm:built.reduce((n,t)=>n+trackLength(t),0)});
+    }
+    clearTimeout(solverTimeout);
+    if(strategy==="compare")info.textContent="Выберите вариант для применения";
+    const selected=strategy==="compare"?await routeChoices(variants):variants[0];
+    if(!selected)return;
+    const {next,removed,result,covered,optimize}=selected;
     mark();
     d.tracks = next;
     if (removed.has(sel)) sel = "";
@@ -12938,7 +13089,8 @@ $("routeForm").onsubmit = async (e) => {
     info.textContent =
       "Не удалось завершить расчёт. Проверьте параметры платы.";
   } finally {
-    meter.hidden=true;
+    clearTimeout(solverTimeout);activeSolver?.terminate();activeSolver=null;interruptSolver=null;
+    $("routePreview").hidden=true;meter.hidden=true;
     routingBusy = false;
     $("routeOptions").disabled = $("routeStart").disabled = false;
     $("routeCancel").textContent = "Отмена";
@@ -12967,6 +13119,9 @@ function pairCheckRoute(t,ctx) {
   // Incremental exact-geometry DRC for the proposed single-layer route.
   // Other traces' errors do not block an unrelated route.
   const {net,pads,obstacles,vias,gap}=ctx, id=net(t.a), segs=segments(t);
+  if(d.constraints?.length||d.keepouts?.length)for(const s of segs){
+    if(!permits(tracePolicy(net.title(t.a)),s.a,s.b,s.layer,s.t.w/2,false)||blockedCopper(s.a,s.b,s.t.w/2))throw Error("Нарушение ограничений цепи");
+  }
   if (!id || !segs.length) throw Error(t.id+" · нет электрической цепи.");
   for (const [i,s] of segs.entries()) {
     for (const p of pads) {
@@ -12991,11 +13146,12 @@ function pairCheckRoute(t,ctx) {
   }
   return segs;
 }
-function pairPhysical(t,path,w,l) {
+function pairPhysical(t,path,w,l,vias=[]) {
+  if(t.fixed||t.locked||t.widths||t.tapA||t.tapB||t.openEnd||typeof pinnedCopper==="function"&&pinnedCopper(t))throw Error("Для пары нужны свободные дорожки постоянной ширины.");
   // Use exactly the same track constraints as manual edits/production exports.
-  const hit=buildTrackEdit(t,{vertices:formatTrackVertices(path),width:w,layer:l});
+  const hit=buildTrackEdit(t,{vertices:formatTrackVertices(path,vias),width:w,layer:l,diameter:.7,drill:.3});
   const next={...t,...hit};
-  delete next.diameter; delete next.drill;
+  if(!vias.length){delete next.diameter;delete next.drill;}
   return next;
 }
 function pairOffsetPath(center,dist,start,end0) {
@@ -13016,7 +13172,7 @@ function pairOffsetPath(center,dist,start,end0) {
   p.push(pairAdd(pairAdd(center.at(-1),n(last),dist),last.u,-trim(last,end0,center.at(-1))));
   return p.map(pairRound);
 }
-function makeDifferentialPair(a,b,{guide,gap,width,layer}) {
+function makeDifferentialPair(a,b,{guide,gap,width,layer,transitions=[]}) {
   if (!a||!b||a===b||!trackHasPCB(a)||!trackHasPCB(b)||
       a.bridge||b.bridge) throw Error("Выберите две разные связи между площадками.");
   if (!Number.isFinite(gap)||gap<clearanceRule()||gap>10) throw Error("Зазор пары должен быть не меньше правила платы и не больше 10 мм.");
@@ -13035,10 +13191,17 @@ function makeDifferentialPair(a,b,{guide,gap,width,layer}) {
   for (const s of [side,-side]) {
     try {
       // Extra 2 μm leaves room for Gerber rounding; still report measured gap.
-      const offset=(width+gap+.002)*s/2;
+      const offset=((transitions.length?Math.max(.7,width):width)+gap+.002)*s/2;
       const g1=pairOffsetPath(mid,offset,...A), g2=pairOffsetPath(mid,-offset,...B);
       if(reverse) g2.reverse();
-      const t=pairPhysical(a,g1,width,layer), q=pairPhysical(b,g2,width,layer);
+      const alt=reverse&&transitions.length%2?layer^1:layer;
+      const t=pairPhysical(a,g1,width,layer,transitions), q=pairPhysical(b,g2,width,alt,
+        reverse?transitions.map(i=>g2.length-1-i).reverse():transitions);
+      if(transitions.length)for(const trace of [t,q]){
+        const fixed=trackList().filter(r=>![a.id,b.id].includes(r.id)).concat(trace===t?q:t);
+        const probe=obstacles(trace,fixed,{gap:ctx.gap,diameter:.7},ctx.net);
+        if(viaPads([trace]).some(v=>!probe.clear([v.x,v.y],[v.x,v.y],0,true)))throw Error("Нет места для парных переходов");
+      }
       const as=pairCheckRoute(t,ctx), bs=pairCheckRoute(q,ctx);
       let min=Infinity;
       for(const p of as) for(const k of bs) min=Math.min(min,segmentGap(p.a,p.b,k.a,k.b)-width);
@@ -13100,6 +13263,12 @@ function makeMeander(t,index,target,maxHeight,side=0,reference=null,referenceGap
 function commitPairTracks(tracks) {
   // Undo captures the whole proposal in one operation.
   const map=new Map(tracks.map(t=>[t.id,t]));
+  const saved=d;
+  try{
+    d={...saved,tracks:d.tracks.map(t=>map.get(t.id)||t)};
+    const error=allFindings(false).find(r=>map.has(r.id)&&!r.advisory);
+    if(error)throw Error(error.message);
+  }finally{d=saved}
   mark();
   d.tracks=d.tracks.map(t=>map.get(t.id)||t);
   for(const t of tracks) visible[t.l]=true;
@@ -13191,8 +13360,8 @@ pairDialog.innerHTML=`
     <label>Ширина обеих дорожек, мм<input id="pairWidth" type="number" min=".15" max="3" step="any" required></label>
     <label>Минимальный зазор пары, мм<input id="pairGap" type="number" min=".1" max="10" step="any" required></label>
     <label>Направляющая по центру пары, мм<textarea id="pairGuide" rows="3" maxlength="2048" placeholder="25; 18&#10;35; 28" spellcheck="false"></textarea></label>
-    <small>Одна точка X; Y на строку. Пусто: прямой центр. Входы и выходы разводятся к площадкам. Один слой, без переходов. Не рассчитывает импеданс.</small>
-    <button id="pairApply" class="blue">Проложить обе дорожки</button>
+    <small>Одна точка X; Y на строку. Пусто: прямой центр. Входы и выходы разводятся к площадкам. На поле клавиша V ставит парные переходы 0,7/0,3 мм. Оценка Z₀ относится к одной линии.</small>
+    <button type="button" onclick="beginGuide(false)">Вести пару на PCB</button><button id="pairApply" class="blue">Проложить обе дорожки</button>
   </form>
   <form id="pairTuneForm" hidden>
     <label>Разведённая дорожка<select id="pairTuneTrack" required></select></label>
@@ -13203,7 +13372,7 @@ pairDialog.innerHTML=`
     <label>Предельное смещение, мм<input id="pairHeight" type="number" min=".01" max="50" value="5" step="any" required></label>
     <label>Сторона участка<select id="pairSide"><option value="0">Любая свободная</option><option value="1">Правая по ходу (вид сверху)</option><option value="-1">Левая по ходу (вид сверху)</option></select></label>
     <small>Змейка удлиняет только указанный участок. Без переходов. Проверяются края платы, площадки, медь и расстояние между витками.</small>
-    <button id="pairTuneApply" class="blue">Удлинить дорожку</button>
+    <button type="button" onclick="beginGuide(true)">Настроить на PCB</button><button id="pairTuneApply" class="blue">Удлинить дорожку</button>
   </form>
   <p id="pairStatus" role="status" aria-live="polite"></p>
   <button id="pairClose" type="button">Закрыть</button>
@@ -21912,7 +22081,7 @@ function filledZones(candidate = null, rule = clearanceRule()) {
     d.w,
     d.h,
     d.zones,
-    d.assignments,
+    d.assignments,d.constraints,
     d.clearance,
     d.netClasses,d.netStyles,
     d.edgeClearance,
@@ -21937,6 +22106,13 @@ function filledZones(candidate = null, rule = clearanceRule()) {
     if (!n || net.conflict || !outlineValid(points, edge)) continue;
     const cuts = mountHolePaths(edge),
       seeds = [];
+    if(d.constraints?.length){
+      const q=tracePolicy(zone.name);
+      if(q?.region){
+        const {x,y,w,h}=q.region;
+        cuts.push(...expandCopper([[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]].map(xy)],Math.max(q.gap,gap)));
+      }
+    }
     for(const {kind,box:[x,y,u,v]} of d.keepouts||[])if(kind==="copper")cuts.push(...expandCopper([[[x,y],[u,y],[u,v],[x,v]].map(xy)],gap));
     for (const p of pads) {
       if (!padOn(p,zone.layer)) continue;
@@ -22556,7 +22732,7 @@ function gerberWriter(fn) {
   }
   function finish() {
     return [
-      "%TF.GenerationSoftware,PinBridge,Studio,0.39*%",
+      "%TF.GenerationSoftware,PinBridge,Studio,0.40*%",
       "%TF.SameCoordinates,Original*%",
       "%TF.FileFunction," + fn + "*%",
       ...(fn.startsWith("Profile")
@@ -22588,7 +22764,7 @@ function drillProgram(holes, nonPlated = false) {
   const out = [
     "M48",
     "; #@! TF.FileFunction," + (nonPlated ? "NonPlated,1,"+(d.copperCount||2)+",NPTH" : "Plated,1,"+(d.copperCount||2)+",PTH"),
-    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.39",
+    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.40",
     ";FORMAT={-:-/ absolute / metric / decimal}",
     "METRIC",
     "G90",
@@ -23646,7 +23822,7 @@ function customModelBounds(m) {
 }
 function decodeFootprintSTL(buffer) {
   if(!(buffer instanceof ArrayBuffer) || buffer.byteLength>customMaxFile)
-    throw Error("Выберите STL размером до 2 МиБ.");
+    throw Error("Выберите STL или STEP размером до 2 МиБ.");
   const v=new DataView(buffer);
   const count=buffer.byteLength>=84?v.getUint32(80,true):0;
   const result=[];
@@ -23711,7 +23887,7 @@ function fpRead() {
 function fpModelFields() {
   $("fpModelFields").hidden=!footprintDraftModel;
   $("fpStlName").textContent=footprintDraftModel ?
-    footprintDraftModel.name+" · "+footprintDraftModel.vertices.length/9+" треуг." : "STL не привязан";
+    footprintDraftModel.name+" · "+footprintDraftModel.vertices.length/9+" треуг." : "Модель не привязана";
   for(const k of ["x","y","z","angle","scale"])
     $("fpModel_"+k).value=footprintDraftModel?.[k] ?? (k==="scale"?1:0);
 }
@@ -23831,13 +24007,16 @@ function initCustomFootprints() {
     e.target.value="";
     if(!file)return;
     try {
-      if(file.size>customMaxFile)throw Error("Выберите STL размером до 2 МиБ.");
-      const vertices=decodeFootprintSTL(await file.arrayBuffer());
+      if(file.size>customMaxFile)throw Error("Выберите STL или STEP размером до 2 МиБ.");
+      const step=/\.ste?p$/i.test(file.name);
+      if(step)fpStatus("Загрузка модуля и чтение STEP…");
+      const data=await file.arrayBuffer();
+      const vertices=step?await decodeFootprintSTEP(data):decodeFootprintSTL(data);
       if(rev!==footprintImportRev || !dialog.open)return;
       footprintDraftModel={name:file.name.replace(/[\x00-\x1f]/g,"").slice(0,120)||"Модель STL",
         vertices,x:0,y:0,z:0,angle:0,scale:1};
       fpModelFields();fpPreview();
-      fpStatus("STL загружен. Совместите контуры и нажмите «Применить».");
+      fpStatus("Корпус загружен. Совместите контуры и нажмите «Применить».");
     } catch(e) {if(rev===footprintImportRev)fpStatus(e.message);}
   };
 }
@@ -24341,7 +24520,7 @@ function finishPen() {
 }
 function putVia(e) {
   const t = find(e.target.closest("[data-id]")?.dataset.id);
-  if (!t || t.type || !hasCopper(t))
+  if (!t || t.type || !hasCopper(t)||t.locked||t.fixed)
     return msg("Щёлкните на существующей дорожке");
   try {
     const to=trackLayers(t).slice(1);
@@ -24382,6 +24561,7 @@ function putVia(e) {
       vertices: formatTrackVertices(path,vias,to),
     });
     mark();
+    if(t.widths&&next.path.length>t.path.length)t.widths.splice(i,0,t.widths[i]);
     Object.assign(t, next);
     sel = t.id;
     for(const l of trackLayers(t))visible[l]=true;visible[5]=true;
@@ -24593,6 +24773,8 @@ function searchCommands(){
     ["Полигон земли","заливка земля GND медь",()=>{view(0);openZones();}],
     ["Проверить компоненты","вывод корпус даташит",boardEvidence],
     ["Проверить проект","ошибка проверка ERC DRC",auditProject],
+    ["Правила трассировки","ограничения длина зазоры область",policyDialog],
+    ["Помощник инженера","развязка опорная медь",advisor],
     ["Авторасстановка","разместить компоненты",openPlacement],
     ["Автотрассировка","развести плату дорожки",openRouter],
     ["Генератор по описанию","ИИ промпт STM32",ai]
@@ -24881,15 +25063,20 @@ function layerDialog() {
       active = copperIds({ copperCount: count });
     if (
       d.tracks.some((t) => trackLayers(t).some(l=>!active.includes(l))) ||
+      d.constraints?.some(q=>!q.peer&&!q.layers.some(l=>active.includes(l)))||
       d.zones?.some((q) => !active.includes(q.layer))
     ) {
       e.target.value = d.copperCount || 2;
       $("studioTitle").textContent =
-        "Перенесите дорожки и полигоны с удаляемых слоёв";
+        "Проверьте дорожки, полигоны и правила на удаляемых слоях";
       return;
     }
     mark();
     resizeStackup(count);
+    for(const q of d.constraints||[]){
+      if(q.peer||q.layers.length===copperIds().length)q.layers=active;
+      else q.layers=q.layers.filter(l=>active.includes(l));
+    }
     d.copperCount = count;
     tool("select");
     refresh();
@@ -25422,7 +25609,7 @@ let shoveEnabled = false,
   liveAt = 0;
 function startShove() {
   startOctiTool();
-  shoveEnabled = true;
+  shoveEnabled = true;routingMode="push";
   msg("45° · зелёным показано новое положение соседних дорожек");
 }
 function liveClearance() {
@@ -25436,48 +25623,49 @@ function movableTrace(t) {
     hasCopper(t) &&
     !t.locked &&
     !t.fixed &&
-    !pinnedCopper(t) &&
-    !t.vias?.length &&
+    !t.widths&&!pinnedCopper(t) &&
+
     !t.pair
   );
 }
-function shovePlan(t, net) {
-  const fixed = [],
-    blocked = [],
-    path = segments(t);
-  for (const other of draftTracks()) {
-    if (other.id === t.id) continue;
-    const gap = netPairGap(t.a, other.a, net) + (t.w + other.w) / 2;
-    if (
-      movableTrace(other) && other.id!==t.tapA?.id && other.id!==t.tapB?.id &&
-      net(other.a) !== net(t.a) &&
-      segments(other).some((s) =>
-        path.some(
-          (p) =>
-            s.layer === p.layer && segmentGap(p.a, p.b, s.a, s.b) < gap - 1e-7,
-        ),
-      )
-    )
-      blocked.push(other);
-    else fixed.push(other);
+function shovePlan(t,net){
+  const started=performance.now();
+  const fixed=[t],free=new Map(),queue=[],plan=[];
+  const bump=(a,b)=>{
+    if(net(a.a)===net(b.a))return false;
+    const obs=obstacles(a,[b],{gap:clearanceRule(),diameter:a.diameter},net);
+    return segments(a).some(s=>!obs.clear(s.a,s.b,s.layer))||
+      viaPads([a]).some(p=>!obs.clear([p.x,p.y],[p.x,p.y],0,true));
+  };
+  // Broad phase to avoid a full obstacle map per trace under the cursor.
+  const path=segments(t),holes=viaPads([t]);
+  for(const q of draftTracks()){
+    if(!hasCopper(q)||q.id===t.id)continue;
+    if(!movableTrace(q)||q.id===t.tapA?.id||q.id===t.tapB?.id){fixed.push(q);continue;}
+    const g=netPairGap(t.a,q.a,net)+(t.w+q.w)/2;
+    const crosses=net(t.a)!==net(q.a)&&(
+      segments(q).some(s=>path.some(p=>s.layer===p.layer&&segmentGap(p.a,p.b,s.a,s.b)<g-1e-7))||
+      ((holes.length||q.vias?.length)&&bump(t,q)));
+    if(crosses)queue.push(q);else free.set(q.id,q);
   }
-  if (blocked.length > 8) return null;
-  const plan = [];
-  for (const other of blocked) {
-    const rules = {
-      forceLayer: other.l,
-      both: false,
-      vias: false,
-      step: 0.25,
-      gap: clearanceRule(),
-      maxNodes: 18000,
+  for(const q of queue){
+    if(performance.now()-started>300)return null;
+    const rules={step:.25,gap:clearanceRule(),maxNodes:14000,diameter:q.diameter||.7,drill:q.drill||.3,
+      ...(q.vias?.length?{both:true,vias:true,viaCost:14}:{forceLayer:q.l,both:false,vias:false})};
+    const run=ripCosts=>{
+      const gen=routeSearch(q,[...fixed,...plan,...free.values()],{...rules,ripCosts},net);
+      let r;do{r=gen.next();if(performance.now()-started>300)return null;}while(!r.done);
+      return r.value;
     };
-    const search = routeSearch(other, [...fixed, t, ...plan], rules, net);
-    let result = search.next();
-    while (!result.done) result = search.next();
-    if (!result.value || result.value.path.length > TRACK_VERTEX_LIMIT)
-      return null;
-    plan.push({ ...other, path: result.value.path });
+    let next=run(null);
+    if(!next&&free.size){
+      next=run(new Map([...free.keys()].map(id=>[id,1.5])));
+      if(next)for(const other of free.values())if(bump(next,other)){
+        free.delete(other.id);queue.push(other);
+      }
+    }
+    if(!next||next.path.length>TRACK_VERTEX_LIMIT)return null;
+    plan.push(next);
   }
   return plan;
 }
@@ -26427,6 +26615,15 @@ function blocksDialog() {
       msg("Проверьте порты и расстановку копии на PCB");
     });
 }
+function crossProbe(){
+  let id=sel;
+  const a=find(id);
+  if(!a)return;
+  if(!a.type&&(a.bridge||a.openEnd||a.tapA||a.tapB))id=a.a.split(".")[0];
+  const target=+!sch;
+  if(target)sheetIndex=find(id)?.page??find(find(id)?.a?.split(".")[0])?.page??0;
+  view(target);choose(id);centerSelection();
+}
 function ecoDialog() {
   const n = nets(),
     extra = missingLinks(n),
@@ -26453,31 +26650,35 @@ function ecoDialog() {
               ? "− "
               : "↻ ") + k,
       );
+  const keys=diff.map(text=>text.slice(2));
   lab(
     "Сверка Э3 → PCB",
-    "<p>Детали и явные связи общие для схемы и платы. Подтверждение добавит недостающие связи по именам цепей и запомнит текущее состояние для сравнения. Существующая медь сохранится.</p><h3>Изменения с последней сверки · " +
+    "<p>Детали и явные связи общие для схемы и платы. Отметьте изменения для журнала сверки и новые связи для PCB. Неотмеченные изменения останутся на следующую сверку. Существующая медь сохранится.</p><h3>Изменения с последней сверки · " +
       diff.length +
       "</h3><p>" +
-      esc(diff.join(", ") || "Изменений нет") +
+      (diff.map((text,i)=>'<details><summary><input type="checkbox" checked id="stamp'+i+'">'+esc(text)+'</summary>'+esc((old[keys[i]]||"∅")+" → "+(snap[keys[i]]||"∅"))+'</details>').join("")||"Изменений нет") +
       "</p><h3>Добавить связи · " +
       extra.length +
       "</h3><p>" +
-      esc(
-        extra.map((t) => t.bridge + " · " + t.a + " ↔ " + t.b).join(", ") ||
-          "Нет",
-      ) +
+      (extra.map((t,i)=>'<label><input type="checkbox" id="link'+i+'" checked>'+esc(t.bridge+" · "+t.a+" ↔ "+t.b)+'</label>').join("")||"Нет") +
       "</p><h3>Ожидают разводки · " +
       waiting.length +
       "</h3><p>" +
       esc(waiting.map((t) => t.a + " → " + t.b).join(", ") || "Нет") +
-      '</p><button id="ecoApply" class="blue">Подтвердить и открыть PCB</button><button onclick="labClose()">Отмена</button>',
+      '</p><button onclick="labClose();restoreDialog()">История и восстановление</button><button id="ecoApply" class="blue">Подтвердить и открыть PCB</button><button onclick="labClose()">Отмена</button>',
   );
   $("ecoApply").onclick = () =>
     labTry(() => {
       if (n.conflict) throw Error("Конфликт имён " + n.conflict);
-      mark();
-      d.tracks.push(...extra);
-      d.syncStamp = snap;
+      const stamp={...old},add=extra.filter((_,i)=>$("link"+i).checked);
+      keys.forEach((key,i)=>{
+        if(!$("stamp"+i).checked)return;
+        if(Object.hasOwn(snap,key))stamp[key]=snap[key];else delete stamp[key];
+      });
+      validateBoard(copy({...d,tracks:[...d.tracks,...add]}));
+      backupBoard(true);mark();
+      d.tracks.push(...add);
+      d.syncStamp=stamp;
       labClose();
       view(0);
     });
@@ -32316,14 +32517,14 @@ function thermalSolve(settings=thermalSettings()) {
       const length=Math.hypot(s.a[0]-s.b[0],s.a[1]-s.b[1]);
       if(length<1e-6)continue;
       const samples=Math.max(1,Math.ceil(length/Math.min(d.w/nx,d.h/ny)));
-      const p=amp*amp*traceResistance(length,Math.max(.05,t.w),copperThickness(s.layer));
+      const p=amp*amp*traceResistance(length,Math.max(.05,s.t.w),copperThickness(s.layer));
       branches.push({id:t.id,name,amp,watts:p,...s});
       traceW+=p;
       for(let i=0;i<samples;i++){
         const k=(i+.5)/samples,x=s.a[0]*(1-k)+s.b[0]*k,y=s.a[1]*(1-k)+s.b[1]*k,
           cell=index(x,y);
         heat[cell]+=p/samples;
-        cu[cell]+=length*t.w/(samples*cellArea*1e6)*copperThickness(s.layer)/35;
+        cu[cell]+=length*s.t.w/(samples*cellArea*1e6)*copperThickness(s.layer)/35;
       }
     }
   }
@@ -33068,6 +33269,598 @@ const BoardTargets = {
   },
 };
 
+</script>
+    <script>
+// The segment index uses the ordered centreline, including both terminals.
+let chosenSpan=null;
+function spanWidths(t){return t.path.concat([null]).map((_,i)=>t.widths?.[i]??t.w)}
+function setWidths(t,widths){
+  if(widths.every(w=>w===t.w))delete t.widths;
+  else t.widths=widths;
+}
+function spanTools(t){
+  if(sch||!hasCopper(t)||t.locked||t.fixed)return "";
+  const i=chosenSpan?.id===t.id?Math.min(chosenSpan.i,t.path.length):0;
+  return '<div class="spanTools"><label>Участок<select id="spanIndex" onchange="pickSpan(this.value)">'+
+    spanWidths(t).map((w,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>№ '+(j+1)+' · '+w+' мм</option>').join("")+
+    '</select></label><label>Ширина, мм<input type="number" step=".01" id="spanWidth" value="'+spanWidths(t)[i]+'"></label>'+
+    '<button onclick="editSpanWidth()">Применить к участку</button><button onclick="cutSpan()">Удалить участок</button>'+
+    '<button onclick="cleanSpan()">Убрать петли и лишние точки</button></div>';
+}
+function pickSpan(index){
+  chosenSpan={id:sel,i:+index};$("spanIndex").value=index;
+  $("spanWidth").value=spanWidths(find(sel))[+index];
+  draw();
+}
+function editSpanWidth(){
+  const t=find(sel),w=+$("spanWidth").value,i=+$("spanIndex").value;
+  if(!Number.isFinite(w)||w<trackMinWidth(t.a)||w>3)return msg("Ширина вне допустимого диапазона");
+  const widths=spanWidths(t);widths[i]=w;
+  mark();setWidths(t,widths);refresh();showLayoutWarnings();
+}
+function splitVertex(t,i,p){
+  const seg=segments(t)[i];if(!seg||t.locked||t.fixed||t.path.length>=TRACK_VERTEX_LIMIT)return;
+  const [x,y]=seg.a,dx=seg.b[0]-x,dy=seg.b[1]-y;
+  const u=((p[0]-x)*dx+(p[1]-y)*dy)/(dx*dx+dy*dy);
+  if(!(u>.001&&u<.999))return;
+  mark();t.path.splice(i,0,[x+u*dx,y+u*dy]);
+  if(t.widths)t.widths.splice(i,0,t.widths[i]);
+  if(t.vias)t.vias=t.vias.map(k=>k>=i?k+1:k);
+  refresh();
+}
+function cutSpan(){
+  const t=find(sel),i=+$("spanIndex").value;
+  if(!t||t.locked||t.fixed||t.openEnd||t.tapA||t.tapB||pinnedCopper(t)||t.pair)
+    return msg("Сначала отсоедините ветви или снимите фиксацию");
+  const edges=segments(t);
+  if(!edges[i])return;
+  mark();
+  for(const [key,part] of [[t.a,edges.slice(0,i)],[t.b,edges.slice(i+1).reverse().map(e=>({...e,b:e.a}))]]){
+    if(!part.length)continue;
+    const q={id:idFor("T"),a:key,b:key,w:part[0].t.w,l:part[0].layer,path:part.slice(0,-1).map(e=>e.b),
+      sheet:[],openEnd:part.at(-1).b.slice(),vias:[],viaLayers:[]};
+    for(let j=1;j<part.length;j++)if(part[j].layer!==part[j-1].layer){
+      q.vias.push(j-1);q.viaLayers.push(part[j].layer);q.diameter=t.diameter;q.drill=t.drill;
+    }
+    setWidths(q,part.map(e=>e.t.w));d.tracks.push(q);
+  }
+  clearCopper(t);sel="";refresh();msg("Связь сохранена на схеме · W продолжает от жёлтого кольца");
+}
+function trimLine(path){
+  const out=[];
+  for(const p of path){
+    const same=out.findIndex(q=>samePoint(p,q));
+    if(same>=0){out.length=same+1;continue;}
+    for(let i=0;i<out.length-2;i++){
+      const hit=segmentHit(out[i],out[i+1],out.at(-1),p)&&crossing(out[i],out[i+1],out.at(-1),p);
+      if(Array.isArray(hit)){out.length=i+1;if(!samePoint(out[i],hit))out.push(hit);break;}
+    }
+    while(out.length>=2&&segmentGap(out.at(-1),out.at(-1),out.at(-2),p)<1e-7)out.pop();
+    if(!out.length||!samePoint(out.at(-1),p))out.push(p);
+  }
+  return out;
+}
+function cleanSpan(){
+  const t=find(sel);
+  if(t.vias?.length||t.widths||pinnedCopper(t)||t.pair)return msg("Очистка доступна на одном слое без узлов и смены ширины");
+  const ps=trimLine(points(t,0));if(ps.length<2||ps.length===t.path.length+2)return msg("Лишних точек нет");
+  mark();t.path=ps.slice(1,-1);refresh();showLayoutWarnings();
+}
+function startCopperMove(a){
+  if(sch)return;
+  a.before=new Map(trackList().filter(hasCopper).map(t=>[t.id,{q:copy(t),pts:points(t,0).map(p=>p.slice())}]));
+}
+// Rebuild orthogonal/diagonal joins and carry the layer change and width
+// of each original segment along when a corner has to be inserted.
+function repairAngles(t,ws){
+  const old=points(t,0),path=[],vias=[],widths=[];
+  for(let i=1;i<old.length;i++){
+    const a=old[i-1],b=old[i],w=ws[i-1]??t.w;
+    for(const p of elbow45(a,b,i%2===0)){
+      if(!samePoint(p,a)&&!samePoint(p,b)){path.push(p);widths.push(w);}
+    }
+    widths.push(w);
+    if(i===old.length-1)break;
+    if(t.vias?.includes(i-1))vias.push(path.length);
+    path.push(b);
+  }
+  if(path.length>TRACK_VERTEX_LIMIT)return false;
+  t.path=path;if(t.vias)t.vias=vias;setWidths(t,widths);
+  return true;
+}
+function reconnectMoved(a){
+  if(!a.before)return;
+  const changed=new Set();
+  for(const t of trackList()){
+    const snapshot=a.before.get(t.id);
+    if(!snapshot)continue;
+    const prev=snapshot.pts,ps=points(t,0);
+    if(JSON.stringify(prev)===JSON.stringify(ps))continue;
+    const ws=spanWidths(snapshot.q);
+    if(a.seg!==undefined&&t.id===a.id)while(ws.length<ps.length-1)ws.splice(a.seg,0,ws[a.seg]);
+    repairAngles(t,ws);changed.add(t.id);
+  }
+  const done=new Set();
+  for(let k=0;k<a.before.size&&changed.size;k++){
+    const next=new Set();
+    for(const t of trackList()){
+      let moved=false;
+      for(const tap of [t.tapA,t.tapB]){
+        if(!tap||!changed.has(tap.id)||done.has(tap))continue;
+        done.add(tap);
+        const parent=find(tap.id),side=tap===t.tapA?t.l:trackLayers(t).at(-1);
+        let best=Infinity,at;
+        for(const s of segments(parent)){
+          if(s.layer!==side)continue;
+          const [x,y]=s.a,u=s.b[0]-x,v=s.b[1]-y;
+          const f=Math.max(0,Math.min(1,((tap.at[0]-x)*u+(tap.at[1]-y)*v)/(u*u+v*v||1)));
+          const p=[x+u*f,y+v*f],distance=Math.hypot(p[0]-tap.at[0],p[1]-tap.at[1]);
+          if(distance<best){best=distance;at=p;}
+        }
+        if(at&&best>1e-7){tap.at=at;moved=true;}
+      }
+      if(moved){repairAngles(t,spanWidths(t));next.add(t.id);}
+    }
+    changed.clear();for(const id of next)changed.add(id);
+  }
+}
+
+</script>
+    <script>
+const openBoards=[],activityLog=[];
+let trayView="",savedPanels=null;
+function boardLocation(v){
+  for(const [f,folder] of ws.folders.entries())for(const [p,project] of folder.projects.entries()){
+    const index=project.versions.indexOf(v);
+    if(index>=0)return [f,p,index];
+  }
+}
+function refreshTabs(){
+  const current=currentVariant();
+  for(let i=openBoards.length-1;i>=0;i--)if(!boardLocation(openBoards[i]))openBoards.splice(i,1);
+  if(!openBoards.includes(current))openBoards.push(current);
+  const el=$("boardTabs");el.hidden=openBoards.length<2;
+  el.replaceChildren();
+  for(const v of openBoards){
+    const loc=boardLocation(v),project=ws.folders[loc[0]].projects[loc[1]];
+    const b=document.createElement("button"),close=document.createElement("button");
+    b.textContent=v.name;b.title=project.name+" / "+v.name;
+    b.setAttribute("aria-current",String(v===current));
+    b.onclick=()=>{if(v!==current){syncWorkspace();switchBoard(...loc);}};
+    close.textContent="×";close.title="Закрыть вкладку";
+    close.onclick=()=>{
+      if(openBoards.length<2)return;
+      openBoards.splice(openBoards.indexOf(v),1);
+      if(v===current){syncWorkspace();switchBoard(...boardLocation(openBoards.at(-1)));}
+      else refreshTabs();
+    };
+    el.append(b,close);
+  }
+  const tab=el.querySelector('[aria-current=true]');
+  if(tab&&(tab.offsetLeft<el.scrollLeft||tab.offsetLeft+tab.offsetWidth>el.scrollLeft+el.clientWidth))
+    el.scrollLeft=tab.offsetLeft;
+}
+function focusWorkspace(){
+  if(!docks.left&&!docks.right)docks=savedPanels||{left:222,right:235};
+  else{savedPanels={...docks};docks={left:0,right:0};}
+  layoutDocks(true);fit();
+}
+function tray(page){
+  trayView=trayView===page?"":page;
+  const el=$("activity");el.hidden=!trayView;
+  if(!trayView)return;
+  el.innerHTML='<button class="dismiss" onclick="tray(trayView)">×</button>';
+  function row(label,fn){
+    const b=document.createElement("button");b.textContent=label;b.onclick=fn;el.append(b);
+  }
+  if(page==="checks"){
+    const rows=allFindings();
+    row("Плата · ошибок "+rows.filter(q=>!q.advisory).length+" · замечаний "+rows.filter(q=>q.advisory).length,auditProject);
+    rows.forEach((q,i)=>row(q.message,()=>{displayFindings(rows,true);jumpFinding(i);}));
+  }else if(page==="log"){
+    for(const text of activityLog.slice(-60).reverse())row(text,()=>msg(text));
+  }else{
+    row("Открыть стенд симуляции",()=>Bench.open());
+    for(const text of activityLog.filter(x=>/симуляц|моделир|SPICE|мс|Гц|мА|°C/i.test(x)).reverse())row(text,()=>msg(text));
+    if(typeof thermalView!=="undefined"&&thermalView)row("Пик нагрева "+thermalView.max?.toFixed(1)+" °C",thermalDialog);
+  }
+}
+new MutationObserver(()=>{
+  const text=$("msg").textContent;
+  if(text&&activityLog.at(-1)!==text&&!text.startsWith("Трасса 45°")){
+    activityLog.push(text);if(activityLog.length>120)activityLog.shift();
+  }
+}).observe($("msg"),{childList:true});
+document.addEventListener("keydown",e=>{
+  if(e.code==="F4"&&!e.altKey&&!document.querySelector("dialog[open]")){
+    e.preventDefault();focusWorkspace();
+  }
+});
+function fullEditor(){
+  (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+    .catch(()=>msg("Браузер не разрешил полноэкранный режим"));
+}
+
+</script>
+    <script>
+// The highest priority matching rule applies per scope. Board minima always win.
+function ruleMatches(pattern,name){
+  return pattern.split(",").some(s=>{s=s.trim();return s.endsWith("*")?String(name||"").startsWith(s.slice(0,-1)):s===name});
+}
+function pairFloor(a,b){
+  const pair=d.constraints?.find(q=>q.peer&&(
+    ruleMatches(q.net,a)&&ruleMatches(q.peer,b)||ruleMatches(q.net,b)&&ruleMatches(q.peer,a)));
+  return Math.max(pair?.gap||0,tracePolicy(a)?.gap||0,tracePolicy(b)?.gap||0);
+}
+function tracePolicy(name){
+  return d.constraints?.find(q=>!q.peer&&ruleMatches(q.net,name));
+}
+function permits(q,a,b,l,r,via){
+  if(!q)return true;
+  if(via?q.limit===0:!q.layers.includes(l))return false;
+  return !q.region||padGap(q.region,a,b)>=r+q.gap-1e-7;
+}
+function checkPolicies(x){
+  if(x.constraints===undefined)return;
+  const finite=n=>Number.isFinite(n)&&n>=0;
+  if(!Array.isArray(x.constraints)||x.constraints.length>100||x.constraints.some(q=>
+    !q||typeof q.net!=="string"||!q.net.trim()||typeof q.peer!=="string"||
+    ![q.priority,q.gap,q.width,q.min,q.max,q.limit].every(finite)||q.min>q.max||q.width>3||
+    !Array.isArray(q.layers)||!q.layers.length||q.layers.some(l=>!copperIds(x).includes(l))||
+    q.region&&(![q.region.x,q.region.y,q.region.w,q.region.h].every(finite)||q.region.shape!=="rect")) )
+    throw Error("Проверьте ограничения цепей, размеры и слои.");
+  x.constraints.sort((a,b)=>b.priority-a.priority);
+}
+function ruleFindings(net){
+  const out=[];
+  for(const t of trackList().filter(hasCopper)){
+    const name=net.title(t.a),q=tracePolicy(name);
+    if(!q)continue;
+    const sections=segments(t),length=trackLength(t);
+    const warn=(text,s=sections[0])=>out.push({id:t.id,at:s?.a,layer:s?.layer??t.l,message:t.id+" · "+name+" · "+text});
+    if(length<q.min-1e-6||length>q.max+1e-6)warn("длина "+length.toFixed(2)+" мм вне "+q.min+"–"+q.max+" мм");
+    if((t.vias?.length||0)>q.limit)warn("допустимо переходов "+q.limit);
+    for(const s of sections)if(!permits(q,s.a,s.b,s.layer,s.t.w/2,false))
+      warn(q.layers.includes(s.layer)?"запретная область":"слой запрещён",s);
+    for(const v of viaPads([t]))if(q.region&&padGap(q.region,[v.x,v.y],[v.x,v.y])<v.w/2+q.gap-1e-7)
+      warn("переход в запретной области",{a:[v.x,v.y],layer:t.l});
+  }
+  return out;
+}
+function policyDialog(){
+  const rules=d.constraints||[];
+  lab("Правила трассировки",`<p>Сначала больший приоритет. Маска DATA* или список через запятую. Для пары цепей применяется только зазор. Длина и переходы задаются на дорожку.</p>
+    ${rules.map((q,i)=>'<p><button data-policy="'+i+'">Удалить</button> '+q.priority+' · '+esc(q.net)+(q.peer?' ↔ '+esc(q.peer):' · '+q.width+' мм · слои '+q.layers.join(', ')+' · '+q.min+'–'+q.max+' мм · переходов ≤ '+q.limit+(q.region?' · запрет '+[q.region.x-q.region.w/2,q.region.y-q.region.h/2,q.region.w,q.region.h].join(' '):''))+' · зазор '+q.gap+' мм</p>').join("")}
+    <form id="policyForm"><label>Цепи<input id="policyNet" value="*" required maxlength="250"></label>
+    <label>До других цепей<input id="policyPeer" maxlength="250"></label>
+    ${[["Приоритет",10],["Зазор, мм",clearanceRule()],["Мин. ширина, мм",boardRule("minTrace")],["Мин. длина, мм",0],["Макс. длина, мм",2000],["Макс. переходов",100]].map(([label,v],i)=>'<label>'+label+'<input id="limit'+i+'" type="number" step="'+([0,5].includes(i)?1:"any")+'" min="0" required value="'+v+'"></label>').join("")}
+    ${copperIds().map(l=>'<label><input type="checkbox" class="policyLayer" checked value="'+l+'">'+(l===0?'F.Cu':l===1?'B.Cu':'In'+(l-10)+'.Cu')+'</label>').join("")}
+    <label>Запретная область, мм<input id="policyRect" placeholder="X Y ширина высота"></label><button class="blue">Добавить правило</button></form>`);
+  const save=constraints=>labTry(()=>{
+    checkPolicies({...d,constraints});
+    mark();d.constraints=constraints;labClose();refresh();policyDialog();
+  });
+  document.querySelectorAll("[data-policy]").forEach(b=>b.onclick=()=>save(rules.filter((_,i)=>i!==+b.dataset.policy)));
+  $("policyForm").onsubmit=e=>{e.preventDefault();labTry(()=>{
+    const [priority,gap,width,min,max,limit]=Array.from({length:6},(_,i)=>+$("limit"+i).value);
+    const peer=$("policyPeer").value.trim(),layers=Array.from(document.querySelectorAll(".policyLayer:checked"),el=>+el.value);
+    const rect=$("policyRect").value.trim(),[x,y,w,h,...extra]=rect.split(/\s+/).map(Number);
+    if(rect&&(extra.length||!(w>0&&h>0&&x>=0&&y>=0&&x+w<=d.w&&y+h<=d.h)||peer))throw Error("Укажите прямоугольник внутри платы для одной группы цепей");
+    save([{net:$("policyNet").value.trim(),peer,layers,priority,gap,width,min,max,limit,
+      region:rect?{shape:"rect",x:x+w/2,y:y+h/2,w,h}:null},...rules]);
+  })};
+}
+</script>
+    <script>
+// The worker uses exactly the editor's A* and clearance predicates. No project
+// strings are evaluated. Only geometry and numeric design rules cross the boundary.
+function routerWorker(){
+  let d,input;
+  const boardRule=()=>d.edge,clearanceRule=()=>d.gap,boardMounts=()=>d.holes,
+    millRings=()=>d.rings,boardOutlinePoints=()=>d.boardOutline,copperIds=()=>d.layers,
+    insideBoardProfile=p=>ringDistance(p,d.boardOutline)<=0,
+    boardPads=()=>[input.start,input.finish].filter(Boolean),requiredPowerWidth=(_,l)=>d.widths[l];
+  self.onmessage=e=>{
+    const {board,t,rules,data,forest}=e.data;
+    d=board;input=data;
+    const prep=(q,r)=>spatialIndex(q,r,data);
+    const gen=forest?routeSearch(t,[],rules,null,prep(t,rules)):
+      routeSearchPreferOneLayer(t,[],rules,{title:()=>""},prep);
+    let next;
+    do{next=gen.next()}while(!next.done);
+    self.postMessage(next.value);
+  };
+}
+function spawnSolver(){
+  const code=[RouteQueue,routeResult,routeSearch,routeSearchPreferOneLayer,spatialIndex,
+    segmentHit,distanceToSegment,padCornerRadius,padGap,segmentGap,boardProfileDistance,
+    outerDistance,boardSegmentClearance,boardEdgeDistance,ringDistance,blockedCopper,permits]
+    .map(f=>f.toString()).join("\n");
+  const source="const padKey="+padKey+",padOn="+padOn+";\n"+code+"\n"+
+    routerWorker.toString().slice(routerWorker.toString().indexOf("{")+1,-1);
+  const url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
+  try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
+}
+let activeSolver=null,solverTimeout,interruptSolver;
+function stopSolver(){
+  stopRouting=true;
+  activeSolver?.terminate();activeSolver=null;
+  interruptSolver?.(null);interruptSolver=null;
+}
+async function solveTrack(t,fixed,rules,net,forest=false){
+  if(stopRouting)return null;
+  if(!activeSolver)activeSolver=spawnSolver();
+  const layers=copperIds(),widths=Object.fromEntries(layers.map(l=>[l,requiredPowerWidth(net.title(t.a),l,net)]));
+  const board={w:d.w,h:d.h,layers,widths,boardOutline:d.boardOutline&&boardOutlinePoints(d),
+    rings:millRings(d),holes:boardMounts(d),keepouts:d.keepouts,edge:boardRule("edgeClearance"),gap:clearanceRule()};
+  const data=obstacleData(t,fixed,rules,net);
+  return new Promise((resolve,reject)=>{
+    interruptSolver=resolve;
+    activeSolver.onmessage=e=>{interruptSolver=null;resolve(e.data)};
+    activeSolver.onerror=e=>reject(Error(e.message));
+    activeSolver.postMessage({t,rules:{...rules,edgeCache:new Map()},data,board,forest});
+  });
+}
+function routeChoices(options){
+  const el=$("routeChoices");
+  el.replaceChildren();
+  return new Promise(resolve=>{
+    interruptSolver=resolve;
+    for(const entry of options){
+      const b=document.createElement("button");b.type="button";
+      b.textContent=entry.title+" · "+entry.count+" пер. · "+entry.mm.toFixed(1)+" мм";
+      b.onfocus=b.onmouseenter=()=>solverPreview(entry.next,true);
+      b.onclick=()=>resolve(entry);el.append(b);
+    }
+  }).finally(()=>{el.replaceChildren();interruptSolver=null});
+}
+let lastSolveFrame=0;
+function solverPreview(tracks,force=false){
+  if(!force&&performance.now()-lastSolveFrame<120)return;
+  lastSolveFrame=performance.now();
+  const cv=$("routePreview"),g=cv.getContext("2d");
+  g.setTransform(1,0,0,1,0,0);g.fillStyle="#101e30";g.fillRect(0,0,cv.width,cv.height);
+  const k=Math.min((cv.width-12)/d.w,(cv.height-10)/d.h);
+  g.translate((cv.width-k*d.w)/2,(cv.height-k*d.h)/2);g.scale(k,k);
+  g.lineWidth=1/k;g.strokeStyle="#8ca4bc";g.strokeRect(0,0,d.w,d.h);
+  g.fillStyle="#ccbc89";
+  for(const p of boardPads())g.fillRect(p.x-p.w/2,p.y-p.h/2,p.w,p.h);
+  for(const t of tracks)for(const s of segments(t)){
+    g.beginPath();g.strokeStyle=colors[s.layer];g.lineWidth=Math.max(s.t.w,1/k);
+    g.moveTo(...s.a);g.lineTo(...s.b);g.stroke();
+  }
+}
+
+</script>
+    <script>
+let liveGuide=null;
+function groundAt(l,p,zones){
+  const key=xy(p);
+  return zones.some(({zone,rings})=>zone.layer===l&&/^(GND|AGND|DGND|VSS|VSSA)$/i.test(zone.name)&&
+    rings.some(([shell,...holes])=>clip.Clipper.PointInPolygon(key,shell)!==0&&!holes.some(h=>clip.Clipper.PointInPolygon(key,h)!==0)));
+}
+function referenceGaps(tracks,zones=filledZones()){
+  const layers=copperIds();
+  return tracks.flatMap(segments).filter(s=>{
+    const i=layers.indexOf(s.layer),n=Math.ceil(pairDist(s.a,s.b)/.5)||1;
+    for(let j=0;j<=n;j++){
+      const p=s.a.map((v,k)=>v+(s.b[k]-v)*j/n);
+      if(![layers[i-1],layers[i+1]].some(l=>l!==undefined&&groundAt(l,p,zones)))return true;
+    }
+    return false;
+  });
+}
+function beginGuide(tune){
+  if(!$(tune?"pairTuneForm":"pairRouteForm").reportValidity())return;
+  if($(tune?"pairTuneApply":"pairApply").disabled)return;
+  pairDialog.close();view(0);tool("select");
+  liveGuide={tune,guide:[],transitions:[],board:d};
+  guidePreview();
+}
+function guidePreview(p){
+  const g=liveGuide;
+  if(!g)return;
+  if(sch||d!==g.board){liveGuide=null;return}
+  $("guideOverlay")?.remove();
+  g.p=p;g.preview=null;
+  try{
+    let r;
+    if(g.tune){
+      const t=find($("pairTuneTrack").value),i=+$("pairSegment").value,s=segments(t)[i];
+      const side=p?Math.sign((s.b[0]-s.a[0])*(p[1]-s.a[1])-(s.b[1]-s.a[1])*(p[0]-s.a[0])):+$("pairSide").value;
+      r=makeMeander(t,i,+$("pairTarget").value,p?Math.min(50,distanceToSegment(p,s.a,s.b)):+$("pairHeight").value,
+        side,find($("pairReference").value),+$("pairReferenceGap").value);
+    }else{
+      r=makeDifferentialPair(find($("pairPlus").value),find($("pairMinus").value),{
+        guide:p?[...g.guide,p]:g.guide,gap:+$("pairGap").value,width:+$("pairWidth").value,
+        layer:+$("pairLayer").value,transitions:g.transitions});
+    }
+    g.preview=r;
+    let svg='<g pointer-events="none" id="guideOverlay">';
+    for(const t of r.tracks)for(const s of segments(t))
+      svg+='<path d="M'+s.a+' L'+s.b+'" stroke="'+(s.layer?"#46c9ff":"#ffba43")+'" stroke-linecap="round" stroke-width="'+s.t.w+'"/>';
+    for(const v of viaPads(r.tracks))svg+='<circle cx="'+v.x+'" cy="'+v.y+'" r=".35" fill="#ffee88"/>';
+    c.insertAdjacentHTML("beforeend",svg+"</g>");
+    const t=r.tracks[0],Z=approximateImpedance(t.w,t.l);
+    const gaps=referenceGaps(r.tracks);
+    msg(r.lengths.map(pairText).join(" / ")+" мм · "+(Z>0?"Z₀ ≈ "+Math.round(Z)+" Ом":"Z₀ вне модели")+
+      (gaps.length?" · без опоры GND на участках "+gaps.length:" · есть опора GND")+
+      (g.tune?" · клик применить":" · клик угол · V переход · Enter готово")+" · Esc отмена");
+  }catch(e){msg(e.message+" · Backspace назад · Esc отмена")}
+}
+function guideDone(){
+  const g=liveGuide;
+  if(!g?.preview)return;
+  try{
+    commitPairTracks(g.preview.tracks);liveGuide=null;msg("Длины "+g.preview.lengths.map(pairText).join(" / ")+" мм · Ctrl+Z отмена");
+  }catch(e){msg(e.message)}
+}
+c.addEventListener("pointermove",e=>{
+  if(!liveGuide||drag)return;
+  e.stopImmediatePropagation();guidePreview(pos(e));
+},true);
+c.addEventListener("pointerdown",e=>{
+  if(!liveGuide||e.button!==0)return;
+  e.stopImmediatePropagation();guidePreview(pos(e));
+  if(!liveGuide)return;
+  if(liveGuide.tune)guideDone();
+  else if(liveGuide.guide.length<guideLimit){liveGuide.guide.push(pos(e));guidePreview()}
+},true);
+window.addEventListener("keydown",e=>{
+  const g=liveGuide;
+  if(!g||!["Escape","Enter","Backspace","KeyV"].includes(e.code))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(e.code==="Escape"){liveGuide=null;draw();msg("Отменено");return}
+  if(e.code==="Enter"){if(!g.tune)guidePreview();guideDone();return}
+  if(e.code==="Backspace"){g.guide.pop();g.transitions=g.transitions.filter(i=>i<=g.guide.length)}
+  if(e.code==="KeyV"&&!g.tune&&g.p&&g.guide.length<guideLimit){g.guide.push(g.p);g.transitions.push(g.guide.length)}
+  guidePreview();
+},true);
+</script>
+    <script>
+function readCollection(key){
+  try{
+    const rows=JSON.parse(localStorage.getItem("pb.catalog."+key));
+    if(Array.isArray(rows))return new Set(rows.filter(k=>typeof k==="string"));
+  }catch{}
+  return new Set();
+}
+const favoriteParts=readCollection("stars"),recentParts=readCollection("recent");
+function writeCollection(key,set){
+  try{localStorage.setItem("pb.catalog."+key,JSON.stringify([...set]))}catch{msg("Не удалось сохранить список")}
+}
+function rememberPart(k){
+  recentParts.delete(k);recentParts.add(k);
+  if(recentParts.size>40)recentParts.delete(recentParts.values().next().value);
+  writeCollection("recent",recentParts);
+}
+function catalogMatch(a){
+  switch($("sourceFilter").value){
+    case "stars":return favoriteParts.has(a.k);
+    case "recent":return recentParts.has(a.k);
+    case "source":return a.source;
+    case "model":return Object.hasOwn(meshes,a.pkg);
+    case "manual":return Object.hasOwn(componentReferences,a.k);
+    case "match":return Object.hasOwn(componentReferences,a.k)&&DB[a.k]?.[2].join(" ")===componentReferences[a.k][0];
+    case "typical":return !Object.hasOwn(meshes,a.pkg);
+    default:return true;
+  }
+}
+function catalogStar(k){
+  const b=$("starChip");
+  b.disabled=!k;
+  b.textContent=favoriteParts.has(k)?"★ В избранном":"☆ В избранное";
+  b.onclick=()=>{
+    if(!k)return;
+    if(favoriteParts.has(k))favoriteParts.delete(k);else favoriteParts.add(k);
+    writeCollection("stars",favoriteParts);
+    if($("sourceFilter").value==="stars")results();else catalogStar(k);
+  };
+  const doc=$("catalogDoc"),ref=componentReferences[k];
+  doc.hidden=!ref;
+  if(ref){doc.href=ref[2];doc.textContent=DB[k]?.[2].join(" ")===ref[0]?"Выводы сверены · PDF":"Проверить выводы · PDF"}
+}
+</script>
+    <script>
+// Reader runs in a disposable worker. Only the pinned reader is downloaded.
+// STEP bytes stay local. Save the tessellation in the existing model format.
+let stepRuntime;
+async function getStepReader(){
+  const url="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.";
+  const read=async(ext,expected)=>{
+    const res=await fetch(url+ext,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(45000)});
+    if(!res.ok)throw Error("Модуль STEP недоступен");
+    const buf=await res.arrayBuffer();
+    const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",buf));
+    if(Array.from(digest,x=>x.toString(16).padStart(2,"0")).join("")!==expected)throw Error("Контрольная сумма модуля STEP не совпадает");
+    return buf;
+  };
+  return Promise.all([read("js","3fb44ce11d00611f9b3f3c5775d520ebab48930c1f08279b7b1316f05f0d3379"),
+    read("wasm","33391fc9d94ea5c869a6718488bf0a9a464222bac9bdc764dfe1690cef281952")]);
+}
+async function readStepMesh({data}){
+  try{
+    const occt=await occtimportjs({wasmBinary:data.wasm});
+    const result=occt.ReadStepFile(new Uint8Array(data.file),{linearUnit:"millimeter",linearDeflectionType:"absolute_value",linearDeflection:.05,angularDeflection:.55});
+    const vertices=[];
+    if(!result.success)throw Error("Невозможно прочитать геометрию STEP");
+    for(const mesh of result.meshes){
+      const ps=mesh.attributes.position.array;
+      for(const i of mesh.index.array){
+        if(vertices.length>=data.limit*9)throw Error("Больше "+data.limit+" треугольников. Упростите корпус.");
+        for(let j=0;j<3;j++){
+          const v=ps[3*i+j];
+          if(!Number.isFinite(v)||Math.abs(v)>10000)throw Error("Проверьте размер модели");
+          vertices.push(+v.toFixed(5));
+        }
+      }
+    }
+    if(!vertices.length||vertices.length%9)throw Error("Поверхности не найдены");
+    self.postMessage({vertices});
+  }catch(e){self.postMessage({error:e.message||"Ошибка чтения STEP"})}
+}
+async function decodeFootprintSTEP(file){
+  let js,wasm;
+  try{[js,wasm]=await(stepRuntime??=getStepReader())}
+  catch(e){stepRuntime=null;throw Error("Для STEP нужен доступ к jsDelivr. "+e.message)}
+  const url=URL.createObjectURL(new Blob([js,"\nself.onmessage=",readStepMesh.toString()],{type:"text/javascript"}));
+  let worker,timer;
+  try{
+    worker=new Worker(url);
+    return await new Promise((resolve,reject)=>{
+      timer=setTimeout(()=>reject(Error("Превышено время обработки STEP")),30000);
+      worker.onmessage=({data})=>data.error?reject(Error(data.error)):resolve(data.vertices);
+      worker.onerror=()=>reject(Error("Ошибка модуля STEP"));
+      worker.postMessage({file,wasm,limit:customTriangleLimit},[file]);
+    });
+  }finally{clearTimeout(timer);worker?.terminate();URL.revokeObjectURL(url)}
+}
+</script>
+    <script>
+// Advisory measurements use the active project only. Never change routing here.
+function engineeringAdvice(){
+  const net=nets(),pads=boardPads(),rows=[];
+  const ground=name=>/^(?:GND|AGND|DGND|VSS|VSSA)$/i.test(name);
+  const title=p=>net.title(padKey(p));
+  const caps=pads.filter(p=>p.a.type==="C"&&pads.some(q=>q.a===p.a&&ground(title(q))));
+  const zones=filledZones();
+  const add=(id,at,layer,issue,action)=>rows.push({id,at,layer,message:id+" · "+issue,action,advisory:true});
+  for(const p of pads){
+    if(!chip(p.a)||!supplyName(title(p))||ground(title(p)))continue;
+    const dist=Math.min(...caps.filter(q=>title(q)===title(p)).map(q=>Math.hypot(q.x-p.x,q.y-p.y)));
+    if(dist>5)add(p.a.id,[p.x,p.y],p.a.bottom?1:0,padKey(p)+" · "+title(p)+
+      (isFinite(dist)?" · до конденсатора "+dist.toFixed(1)+" мм":" · не найден конденсатор на землю"),
+      "Проверьте развязку по документации. Ориентир 5 мм по прямой от вывода до площадки, номинал и путь возврата проверьте отдельно.");
+  }
+  for(const t of trackList().filter(hasCopper)){
+    const name=titleFor(t);
+    function titleFor(t){return net.title(t.a)||t.id}
+    if(!supplyName(name)&&(/CLK|SWD|SCK|USB|D[+-]$/i.test(name)||netClassForName(name)?.targetOhm||t.pair)){
+      const gaps=referenceGaps([t],zones);
+      if(gaps.length)add(t.id,gaps[0].a,gaps[0].layer,name+" · нет сплошной опоры GND, участков "+gaps.length,
+        "Проверьте соседний слой. Перенесите линию с края полигона или восстановите заливку. Шаг проверки до 0,5 мм.");
+    }
+    const a=points(t,0),direct=pairDist(a[0],a.at(-1)),len=trackLength(t);
+    if(!t.pair&&direct>1&&len>direct*1.8&&len-direct>8)
+      add(t.id,a[0],t.l,name+" · "+len.toFixed(1)+" мм при расстоянии "+direct.toFixed(1)+" мм",
+        "Если удлинение не требуется, сравните вариант «Короче дорожки» на копии.");
+  }
+  for(const q of allFindings().filter(q=>!q.advisory)){
+    const action=q.fixWidth?"Увеличьте ширину минимум до "+ruleSize(q.fixWidth):
+      /медного соединения/.test(q.message)?"Запустите «Только неразведённые» или соедините площадки вручную.":
+      /зазор|пересек/.test(q.message)?"Проверьте правила цепей и сдвиньте сегмент. При нехватке места смените слой.":"Сверьте выделенный объект с правилами платы.";
+    rows.push({...q,action});
+  }
+  return rows.sort((a,b)=>Number(!!a.advisory)-Number(!!b.advisory));
+}
+function advisor(){
+  const rows=engineeringAdvice();
+  lab("Помощник инженера",'<p>Локальная проверка питания, опорной меди, длины и DRC. Откройте строку для перехода к месту проверки. Плата не меняется.</p>'+
+    (rows.map((r,i)=>'<button class="advice" data-advice="'+i+'"><b>'+(r.advisory?"Проверить":"DRC")+' · '+esc(r.message)+'</b><small>'+esc(r.action)+'</small></button>').join("")||"По этим критериям замечаний нет."));
+  document.querySelectorAll("[data-advice]").forEach(b=>b.onclick=()=>{
+    labClose();view(0);displayFindings(rows,true);jumpFinding(+b.dataset.advice);
+  });
+}
 </script>
     <script>
 boot();

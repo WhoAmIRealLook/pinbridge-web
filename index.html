@@ -2,7 +2,7 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <title>PinBridge Studio 0.41 • Редактор</title>
+    <title>PinBridge Studio 0.42 • Редактор</title>
     <style>
 * {
   box-sizing: border-box;
@@ -3155,7 +3155,24 @@ body.night #partSymbol,body.night #catalogPads{background:#e8f0fa;border-radius:
 #studioBox .lab .ruleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:4px 12px}
 #studioBox .lab .ruleGrid input,#studioBox .lab .ruleGrid select{max-width:100%}
 #studioBox .lab .ruleGrid label{min-width:0}
+.raster42{visibility:hidden}
 #tip41{position:fixed;z-index:1000;font:12px "Segoe UI",sans-serif;background:#172e49;color:white;border:1px solid #375775;border-radius:5px;padding:6px 9px;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow41)}
+
+#commandHits button[aria-current=true]{background:#1568ae;color:white}
+#boardTabs [draggable=true]{cursor:grab}
+@media(max-width:1150px){.cam42{display:none}}
+.lab .grid42{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.lab .grid42 :is(input,select){min-width:0;width:100%}
+.list42{max-height:38vh;overflow:auto;line-height:1.55}
+.list42 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.list42 td,.list42 th{text-align:left;padding:4px 8px;border-bottom:1px solid #8a9caa50}
+.list42 tr:hover{background:#408dc21c}
+
+#topBar #routesMenu>.drop{width:505px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#routesMenu .commands42 strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.055em;padding:8px 10px 4px;color:#5782a3}
+#routesMenu .commands42+div{border-left:1px solid #97a5bc52;padding-left:4px}
+#routesMenu .commands42 section+section{border-top:1px solid #97a5bc52;margin-top:5px}
+@media(max-width:530px){#topBar #routesMenu>.drop{grid-template-columns:1fr}}
 
 </style>
   </head>
@@ -3189,14 +3206,31 @@ body.night #partSymbol,body.night #catalogPads{background:#e8f0fa;border-radius:
       <button id="placeMenu" onclick="placeMenu()">Установить ▾</button>
       <button id="designMenu" onclick="designMenu()">Проект ▾</button>
       <details class="fly" id="routesMenu"><summary>Трассировка</summary><div class="drop">
-      <button id="routeCopy" onclick="routeOnCopy()">Развести с нуля на копии…</button>
-      <button onclick="openRouter()">Автотрассировка</button><hr><button onclick="netManager()">Менеджер цепей</button><button id="netInspectorButton" onclick="openNetInspector()" aria-pressed="false">Подсветка цепи</button>
-      <button onclick="tool('wire');octiTool=false;draw();msg('Свободный угол · проверка после соединения')">Свободный угол</button><button id="zoneButton"  onclick="openZones()">▨ Полигон</button><button id="octiTool" onclick="startOctiTool()" title="Трассировать с поворотами 45° и соблюдать зазоры">Трасса 45°</button>
-      <button onclick="routeViaAtCursor()">Переход в текущей трассе · V</button><button onclick="improveBoard41()">Оптимизировать готовую медь</button><button onclick="routeShape41()">Параметры ручной трассы</button><button onclick="parallelDialog()">Параллельная трассировка</button><button onclick="stitchDialog()">Прошивка полигонов</button><button onclick="matrixDialog()">Матрица зазоров</button><button onclick="policyDialog()">Правила трассировки</button><button id="netClassButton" onclick="openNetClasses()">Группы цепей</button>
-      <button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button><button onclick="startShove()">45° с расталкиванием</button><button onclick="startPen('via','Переход')">Переход на дорожке</button></div></details><button id="reviewButton" onclick="auditProject()" title="Проверить схему и плату">Проверить</button><details class="fly" id="inspectMenu"><summary aria-label="Другие проверки" title="Другие проверки">▾</summary><div class="drop"><button onclick="advisor()">Помощник инженера</button><button onclick="auditProject()">Все проверки</button><button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">Схема · ERC</button><button onclick="audit()">Плата · DRC</button><button onclick="boardEvidence()">Проверка компонентов</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button><button onclick="thermalDialog()">Тепловая карта</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="paperDialog()">Схема Э3 · PDF</button><button onclick="elements41()">Перечень элементов · CSV</button><button onclick="svg()">Экспорт SVG</button>
+<div class="commands42"><section><strong>Ручная разводка</strong>
+<button id="octiTool" onclick="startOctiTool()" title="Трассировать с поворотами 45° и соблюдать зазоры">Трасса 45°</button>
+<button onclick="startShove()">45° с расталкиванием</button>
+<button onclick="tool('wire');octiTool=false;draw();msg('Свободный угол · проверка после соединения')">Свободный угол</button>
+<button onclick="routeViaAtCursor()">Переход в текущей трассе · V</button>
+<button onclick="startPen('via','Переход')">Переход на дорожке</button>
+<button onclick="routeShape41()">Параметры ручной трассы</button></section><section><strong>Автоматически</strong>
+<button onclick="openRouter()">Автотрассировка</button>
+<button id="routeCopy" onclick="routeOnCopy()">Развести с нуля на копии…</button>
+<button onclick="improveBoard41()">Оптимизировать готовую медь</button></section></div><div class="commands42"><section><strong>Сигналы</strong>
+<button onclick="openPairRouting()" id="pairTool">Дифф. пары и длина</button>
+<button onclick="groupTune42()">Согласование длин и задержек</button>
+<button onclick="parallelDialog()">Параллельная трассировка</button>
+<button onclick="netManager()">Менеджер цепей</button>
+<button id="netInspectorButton" onclick="openNetInspector()" aria-pressed="false">Подсветка цепи</button></section><section><strong>Правила и медь</strong>
+<button onclick="policyDialog()">Правила трассировки</button>
+<button id="netClassButton" onclick="openNetClasses()">Группы цепей</button>
+<button onclick="matrixDialog()">Матрица зазоров</button>
+<button id="zoneButton"  onclick="openZones()">▨ Полигон</button>
+<button onclick="stitchDialog()">Прошивка полигонов</button>
+<button onclick="antenna42()">Зона антенны ESP32</button></section></div>
+</div></details><button id="reviewButton" onclick="auditProject()" title="Проверить схему и плату">Проверить</button><details class="fly" id="inspectMenu"><summary aria-label="Другие проверки" title="Другие проверки">▾</summary><div class="drop"><button onclick="advisor()">Помощник инженера</button><button onclick="auditProject()">Все проверки</button><button id="ercButton" onclick="auditSchematic()" title="Электрическая проверка схемы">Схема · ERC</button><button onclick="audit()">Плата · DRC</button><button onclick="boardEvidence()">Проверка компонентов</button><button onclick="manager42()">Менеджер компонентов</button><button onclick="ecoDialog()">Сверка Э3 → PCB</button><button onclick="maps42()">Инженерные карты PCB</button><button onclick="thermalDialog()">Тепловая карта</button></div></details><details class="fly" id="outputMenu"><summary>Экспорт</summary><div class="drop"><button onclick="paperDialog()">Схема Э3 · PDF</button><button onclick="elements41()">Перечень элементов · CSV</button><button onclick="svg()">Экспорт SVG</button>
       <button onclick="pcb()">KiCad PCB</button>
       <button onclick="productionPreflight()">Подготовить к производству</button><button id="gerber" onclick="openFabrication()">Gerber / производство</button>
-      <button id="assemblyButton" onclick="openAssembly()">BOM / монтаж</button><button onclick="startGuide()">Пошаговый монтаж 3D</button><button id="fab" onclick="original()">Исходный комплект ZIP</button></div></details><button id="simulationMenu" onclick="Bench.open()">Симуляция</button><details class="fly" id="viewMenu"><summary>Вид</summary><div class="drop"><button onclick="togglePairView()">Схема и PCB рядом</button><button onclick="focusWorkspace()">Скрыть панели · F4</button><button onclick="fullEditor()">Полный экран</button><button onclick="layoutActions()">Настроить инструменты</button><button onclick="themeDialog()">Тема и панели…</button><button onclick="fit(true)">Вписать в окно</button><button onclick="centerSelection()">К выделенному объекту</button><button onclick="zoom(1.25)">Приблизить</button><button onclick="zoom(.8)">Отдалить</button><hr><button onclick="toggleDock('left')">Левая панель</button><button onclick="toggleDock('right')">Правая панель</button><button onclick="toggleDock('both')">Скрыть / показать обе</button><button onclick="resetDocks()">Сбросить ширину панелей</button><button onclick="shortcutDialog()">Горячие клавиши</button></div></details>
+      <button id="assemblyButton" onclick="openAssembly()">BOM / монтаж</button><button onclick="startGuide()">Пошаговый монтаж 3D</button><button id="fab" onclick="original()">Исходный комплект ZIP</button></div></details><button id="simulationMenu" onclick="Bench.open()">Симуляция</button><details class="fly" id="viewMenu"><summary>Вид</summary><div class="drop"><button onclick="togglePairView()">Схема и PCB рядом</button><button onclick="focusWorkspace()">Скрыть панели · F4</button><button onclick="fullEditor()">Полный экран</button><button onclick="monitor42()">Монитор FPS и задержек</button><button onclick="layoutActions()">Настроить инструменты</button><button onclick="desk42()">Рабочие места…</button><button onclick="themeDialog()">Тема и панели…</button><button onclick="fit(true)">Вписать в окно</button><button onclick="centerSelection()">К выделенному объекту</button><button onclick="zoom(1.25)">Приблизить</button><button onclick="zoom(.8)">Отдалить</button><hr><button onclick="toggleDock('left')">Левая панель</button><button onclick="toggleDock('right')">Правая панель</button><button onclick="toggleDock('both')">Скрыть / показать обе</button><button onclick="resetDocks()">Сбросить ширину панелей</button><button onclick="shortcutDialog()">Горячие клавиши</button></div></details>
       <span><small id="localState"></small></span>
     </header>
     <dialog id="studioBox"><header><strong id="studioTitle"></strong><button onclick="$('studioBox').close()" aria-label="Закрыть">×</button></header><div id="studioBody"></div></dialog>
@@ -3244,7 +3278,7 @@ body.night #partSymbol,body.night #catalogPads{background:#e8f0fa;border-radius:
           <button class="hot" onclick="showView(2)">◩　2D</button>
           <button class="hot" onclick="showView(3)">⬡　3D</button>
 
-          <button id="resizePCB" title="Размер PCB" onclick="resizeBoard()"></button>
+          <button class="cam42" onclick="openFabrication()" title="Предпросмотр производственных слоёв">Gerber</button><button id="resizePCB" title="Размер PCB" onclick="resizeBoard()"></button>
         </div>
         <div id="routeBar" hidden>
           <strong id="routeLabel"></strong>
@@ -3255,7 +3289,7 @@ body.night #partSymbol,body.night #catalogPads{background:#e8f0fa;border-radius:
           </div>
           <select id="routeLayer" title="Слой через переход · B низ, T верх" aria-label="Целевой слой" onchange="const next=+this.value;this.value=layer;this.blur();routeViaAtCursor(next)"></select>
           <button onclick="flipRoute()" title="Сменить изгиб · Space">Изгиб</button>
-          <button onclick="routeViaAtCursor()" title="Сменить сторону через отверстие · V">Переход</button>
+          <button onclick="attachNearest42()" title="Продолжить до ближайшей свободной площадки цепи">До вывода</button><button onclick="routeViaAtCursor()" title="Сменить сторону через отверстие · V">Переход</button>
           <select id="routeMode" aria-label="Режим трассировки" onchange="this.blur();selectRoutingMode(this.value)"><option value="around">Обход</option><option value="push">Сдвиг</option><option value="block">Стоп</option><option value="free">Свободно · DRC</option></select>
           <button id="routeShove" onclick="toggleRouteShove()" title="Переложить мешающие дорожки">Расталкивать</button>
           <button onclick="undoRoutePoint()" title="Назад · Backspace">↶</button>
@@ -3549,6 +3583,7 @@ body.night #partSymbol,body.night #catalogPads{background:#e8f0fa;border-radius:
         <fieldset id="placeControls">
           <label>Профиль<select id="placeProfile41"><option value="balanced">Сбалансированный</option><option value="economy">Экономичный</option><option value="compact">Компактный</option><option value="speed">Высокоскоростной</option><option value="power">Силовой</option></select></label><label>Между корпусами, мм<input id="placeGap" type="number" min="0.2" max="50" step=".05" value="1.5" required /></label>
           <label>От края платы, мм<input id="placeMargin" type="number" min=".5" max="100" step=".05" value="2" required /></label>
+          <label class="keep"><input type="checkbox" id="placeTrial42">Пробная трассировка до 12 связей на вариант</label>
           <label class="keep"><input type="checkbox" id="placeRotate" checked/>Разрешить повороты на 90°</label>
           <label class="keep"><input type="checkbox" id="placeConnectors"/>Оставить разъёмы и контакты на месте</label>
           <p>Расстановка очистит дорожки и переходы. Схема сохранится. Отмена через Ctrl+Z.</p>
@@ -3562,7 +3597,7 @@ body.night #partSymbol,body.night #catalogPads{background:#e8f0fa;border-radius:
         <strong>Автотрассировка</strong>
         <small id="routeHint"></small>
         <fieldset id="routeOptions">
-          <label>Что развести<select id="routeScope"><option value="all">Все дорожки</option><option value="pending">Только неразведённые</option><option value="one" id="routeOne">Выбранная дорожка</option></select></label>
+          <label>Что развести<select id="routeScope"><option value="all">Все дорожки</option><option value="pending">Только неразведённые</option><option value="errors">Дорожки с ошибками DRC</option><option value="area">Пересекающие область</option><option value="one" id="routeOne">Выбранная дорожка</option></select></label>
           <label>Слои<select id="routeLayers"><option value="both">Все слои платы</option><option value="front">Только F.Cu</option></select></label>
           <label class="viaToggle"><input type="checkbox" id="routeVias" checked> Разрешить переходные отверстия</label>
           <label class="viaToggle"><input id="routePreferOne" type="checkbox" checked> Меньше переходов, даже если путь длиннее</label>
@@ -3582,6 +3617,9 @@ body.night #partSymbol,body.night #catalogPads{background:#e8f0fa;border-radius:
             </div>
           </details>
         </fieldset>
+        <div id="region42" hidden>Область отбора, мм · переразводятся целые дорожки<br><label>X <input style="width:72px" id="region42x" type="number" step="any" min="0"></label><label>Y <input style="width:72px" id="region42y" type="number" step="any" min="0"></label><label>U <input style="width:72px" id="region42u" type="number" step="any" min="0"></label><label>V <input style="width:72px" id="region42v" type="number" step="any" min="0"></label></div>
+        <button type="button" id="pressure42" onclick="routePressure42()">Плотность связей</button>
+        <button type="button" id="draft42" hidden>Сохранить частичный результат в копии</button>
         <canvas id="routePreview" hidden width="620" height="170" aria-label="Ход разводки"></canvas><div id="routeChoices"></div><progress hidden id="routeProgress" aria-label="Расчёт дорожек"></progress>
         <p role="status" id="routeInfo"></p>
         <div class="bar"><button type="button" id="routeCancel">Отмена</button><button id="routeStart" class="blue">Проложить</button></div>
@@ -5010,7 +5048,7 @@ function preview(k) {
     esc(pkg) +
     " · " +
     pins.length +
-    " выв.</p>" + (docs41[k]?.[1]?"<p>"+esc(docs41[k][1])+"</p>":"") + doc + sourceInfo +
+    " выв.</p>" + (docs41[k]?.[1]?"<p>"+esc(docs41[k][1])+"</p>":"") + doc + sourceInfo + card42(k) +
     (k==="MIK32_Amur_K1948VK018" ?
       "<p><strong>PCB: предварительное место.</strong> Распиновка сверена по Микрону. Для выпуска платы замените посадочное место проверенным.</p>" : "") +
     pins
@@ -5983,6 +6021,7 @@ function hasCopper(t) {
   return t.pending !== true;
 }
 function clearCopper(t) {
+  delete t.arcs42;
   delete t.tapA;
   delete t.tapB;
   delete t.openEnd;
@@ -6458,6 +6497,7 @@ function closestPad(e) {
   let rect = c.getBoundingClientRect();
   let x = cx + (e.clientX - rect.left - rect.width / 2) / z,
     y = cy + (e.clientY - rect.top - rect.height / 2) / z;
+  if(!sch&&typeof snap42==="function"&&!drag)return snap42(x,y);
   let best = Infinity,
     key = "";
   for (let a of d.parts) {
@@ -6555,7 +6595,7 @@ function finishWire(key) {
     refresh();
     return true;
   }
-  let plan=[],widths;
+  let plan=[],widths,arcs;
   let bends=wireBends, width=Math.max(trackMinWidth(ends,net),Math.min(3,+$("width").value||.4));
   if(route.octi && (!existing || existing.pending)){
     const checked=octiPreview(route.tapB?.at||end(key,0),key,true);
@@ -6563,7 +6603,7 @@ function finishWire(key) {
       msg("Трасса заблокирована. Выберите промежуточный участок в обход или другой слой.");
       return false;
     }
-    widths=checked.widths;
+    widths=checked.widths;arcs=checked.arcs42;
     bends=checked.shaped||[...bends,...checked.path];
     const last=bends.at(-1), finish=route.tapB?.at||end(key,0);
     if(last&&Math.hypot(last[0]-finish[0],last[1]-finish[1])<1e-8)bends.pop();
@@ -6580,6 +6620,7 @@ function finishWire(key) {
     existing.pending = false;
     existing.path =
       reverse ? bends.slice().reverse() : bends;
+    if(arcs?.length)existing.arcs42=reverse?arcs.map(q=>({...q,i:bends.length+1-q.i-q.n,cw:!q.cw})):arcs;
     if (route.octi){existing.w=width;if(widths)setWidths(existing,reverse?widths.slice().reverse():widths);keepSpanWidths(existing,reverse);}
     else existing.w=Math.max(existing.w,trackMinWidth(ends,net));
     Object.assign(existing,route.transitions?.length?manualRouteLayers(bends,reverse):{l:layer});
@@ -6608,6 +6649,7 @@ function finishWire(key) {
     path: sch ? [] : bends,
     sheet: sch ? bends : [],
   });
+  if(arcs?.length)d.tracks.at(-1).arcs42=arcs;
   if(widths)setWidths(d.tracks.at(-1),widths);
   if(route.octi)keepSpanWidths(d.tracks.at(-1),false);
   attachJunctions(d.tracks.at(-1),false);
@@ -6653,7 +6695,7 @@ function release(e) {
   }
   if (drag) {
     const changed = drag.changed;
-    if(changed)reconnectMoved(drag);
+    if(changed){reconnectMoved(drag);if(!sch)dragCheck42(drag)}
     drag = null;
     refresh();
     if (changed) showLayoutWarnings();
@@ -7121,6 +7163,7 @@ function panel(i) {
   refresh();
 }
 function refresh() {
+  if(typeof invalidate42==="function")invalidate42();
   document.body.classList.toggle("schematic",!!sch);
   if(!copperIds().includes(layer))layer=0;
   refreshSheets();
@@ -7497,7 +7540,9 @@ function zoom(f) {
 </script>
     <script>
 function draw() {
+  const started=performance.now();
   renderEditor(c);
+  if(typeof raster42==="function"){raster42(c);meter42.draw=performance.now()-started}
   if(typeof updatePairView==="function")updatePairView();
 }
 function renderEditor(c,secondary=false) {
@@ -7823,7 +7868,7 @@ function renderEditor(c,secondary=false) {
     '"/>';
   c.innerHTML = v + (typeof printing41!=="undefined"&&printing41?"":netFocusOverlay(netOf) + findingOverlay() + ercMarker() + draftSvg()+workOverlay());
   if(sch&&typeof sheetLinks41==="function"){c.insertAdjacentHTML("beforeend",sheetLinks41());arrangeText41(c)}
-  if(!secondary&&route?.octi)updateOctiPreview(closestOctiKey);
+  if(!secondary&&route?.octi)preview42(closestOctiKey);
 }
 
 </script>
@@ -7965,7 +8010,7 @@ c.onpointerdown = (e) => {
   }
   sel = id || "";
   const seg=e.target.closest("[data-seg]")?.dataset.seg;
-  if(!sch&&id&&!find(id)?.type&&(find(id)?.locked||find(id)?.fixed)){refresh();return}
+  if(!sch&&id&&(find(id)?.locked||find(id)?.fixed)){refresh();return}
   if(!sch&&seg!==undefined&&id&&hasCopper(find(id))){
     chosenSpan={id,i:+seg};
     // draw() replaces the SVG element after selection, so native dblclick
@@ -8019,7 +8064,7 @@ c.onpointermove = (e) => {
     if (a.pan) {
       cx = a.cx - (e.clientX - a.x) / z;
       cy = a.cy - (e.clientY - a.y) / z;
-      draw();
+      moveCamera42();
       return;
     }
     let t = find(a.id),
@@ -8042,11 +8087,12 @@ c.onpointermove = (e) => {
     }
     draw();
     if(!sch){
-      if(d.tracks.length>50)msg("После перемещения пересчитаются заливка и зазоры");
+      if(!t.type&&a.changed)dragPreview42(a);
+      else if(d.tracks.length>50)msg("После перемещения пересчитаются заливка и зазоры");
       else liveClearance();
     }
   } else if (route?.octi && $("rubber")) {
-    updateOctiPreview(hover);
+    preview42(hover);
   } else if (route && $("rubber"))
     $("rubber").setAttribute(
       "points",
@@ -8055,7 +8101,7 @@ c.onpointermove = (e) => {
 };
 c.onpointerup = release;
 c.onpointercancel = () => {
-  if(drag?.changed)reconnectMoved(drag);
+  if(drag?.changed&&hist.length){d=hist.pop();clearFindings()}
   clearGroup();
   gesture = null;
   route = null;
@@ -8087,7 +8133,7 @@ c.onwheel = (e) => {
   cx += (e.clientX - box.left - box.width / 2) * (1 / z - 1 / next);
   cy += (e.clientY - box.top - box.height / 2) * (1 / z - 1 / next);
   z = next;
-  draw();
+  moveCamera42();
 };
 c.oncontextmenu=e=>contextBench(e);
 window.onkeydown = (e) => {
@@ -8136,29 +8182,18 @@ document.addEventListener("click", (e) => {
 </script>
     <script>
 // Fast editor feedback. Full manufacturing checks still belong in KiCad.
-function segmentHit(a, b, c, d) {
-  const cross = ([x, y], [u, v], [p, q]) =>
-    (u - x) * (q - y) - (v - y) * (p - x);
-  if (
-    [0, 1].some(
-      (i) =>
-        Math.max(a[i], b[i]) < Math.min(c[i], d[i]) ||
-        Math.max(c[i], d[i]) < Math.min(a[i], b[i]),
-    )
-  )
-    return false;
-  return (
-    cross(a, b, c) * cross(a, b, d) <= 0 && cross(c, d, a) * cross(c, d, b) <= 0
-  );
+function segmentHit(a,b,c,d){
+  if(Math.max(a[0],b[0])<Math.min(c[0],d[0])||Math.min(a[0],b[0])>Math.max(c[0],d[0])||
+     Math.max(a[1],b[1])<Math.min(c[1],d[1])||Math.min(a[1],b[1])>Math.max(c[1],d[1]))return false;
+  const x=b[0]-a[0],y=b[1]-a[1],u=d[0]-c[0],v=d[1]-c[1];
+  return (x*(c[1]-a[1])-y*(c[0]-a[0]))*(x*(d[1]-a[1])-y*(d[0]-a[0]))<=0&&
+    (u*(a[1]-c[1])-v*(a[0]-c[0]))*(u*(b[1]-c[1])-v*(b[0]-c[0]))<=0;
 }
-function distanceToSegment([x, y], [ax, ay], [bx, by]) {
-  const dx = bx - ax,
-    dy = by - ay;
-  const t = Math.min(
-    1,
-    Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)),
-  );
-  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+function distanceToSegment(p,a,b){
+  const u=p[0]-a[0],v=p[1]-a[1],x=b[0]-a[0],y=b[1]-a[1];
+  const t=Math.max(0,Math.min(1,(x*u+y*v)/(x*x+y*y||1)));
+  const dx=u-t*x,dy=v-t*y;
+  return Math.sqrt(dx*dx+dy*dy);
 }
 function padCornerRadius(p){
   return p.shape==="rect"?0:Math.min(p.w,p.h)*(p.shape==="roundrect"?(p.corner??.25):.5);
@@ -8169,26 +8204,20 @@ function padGap(pad, start, end) {
   const dx = w / 2 - radius,
     dy = h / 2 - radius;
   if (!dx && !dy) return distanceToSegment([x, y], start, end) - radius;
-  const corners = [
-    [x - dx, y - dy],
-    [x + dx, y - dy],
-    [x + dx, y + dy],
-    [x - dx, y + dy],
-  ];
-  let gap = Infinity;
-  if (Math.abs(start[0] - x) <= dx && Math.abs(start[1] - y) <= dy) return 0;
-  for (let i = 0; i < 4; i++) {
-    const a = corners[i],
-      b = corners[(i + 1) % 4];
-    if (segmentHit(a, b, start, end)) return 0;
-    gap = Math.min(
-      gap,
-      distanceToSegment(a, start, end),
-      distanceToSegment(start, a, b),
-      distanceToSegment(end, a, b),
-    );
+  // Separating axes for the rectangular core, then closest endpoint or corner.
+  const a=start[0]-x,b=start[1]-y,c=end[0]-x,e=end[1]-y,u=c-a,v=e-b;
+  if(Math.min(a,c)<=dx&&Math.max(a,c)>=-dx&&Math.min(b,e)<=dy&&Math.max(b,e)>=-dy&&
+    Math.abs(u*b-v*a)<=Math.abs(u)*dy+Math.abs(v)*dx)return 0;
+  const ax=Math.max(0,Math.abs(a)-dx),ay=Math.max(0,Math.abs(b)-dy),
+    bx=Math.max(0,Math.abs(c)-dx),by=Math.max(0,Math.abs(e)-dy);
+  let min=Math.min(ax*ax+ay*ay,bx*bx+by*by);
+  const len=u*u+v*v;
+  if(len)for(let i=0;i<4;i++){
+    const px=(i&1?dx:-dx)-a,py=(i&2?dy:-dy)-b;
+    const t=px*u+py*v;
+    if(t>0&&t<len){const cross=u*py-v*px;min=Math.min(min,cross*cross/len)}
   }
-  return gap - radius;
+  return Math.sqrt(min)-radius;
 }
 
 function crossing(a, b, c, e) {
@@ -8864,6 +8893,7 @@ function original() {
 }
 function svg() {
   let a = c.cloneNode(true);
+  a.querySelectorAll("[data-bitmap42]").forEach(e=>e.remove());a.querySelectorAll(".raster42").forEach(e=>e.classList.remove("raster42"));
   a.querySelector("#findingMarker")?.remove();
   a.setAttribute("width", c.clientWidth);
   a.setAttribute("height", c.clientHeight);
@@ -8887,6 +8917,8 @@ function validateBoard(x) {
   if(x?.stitches&&(!Array.isArray(x.stitches)||x.stitches.length>1500||x.stitches.some(s=>!s||typeof s.name!=="string"||
     ![s.x,s.y,s.diameter,s.drill].every(Number.isFinite)||s.x<0||s.x>x.w||s.y<0||s.y>x.h||s.diameter>3||s.drill<.2||s.diameter<s.drill+.29999)))throw Error("Некорректная прошивка");
   if(x.netStyles!==undefined&&!validStyles(x.netStyles))throw Error();
+  if(x.parts.some(a=>a.spec42!==undefined&&(!a.spec42||Object.entries(a.spec42).some(([k,v])=>
+    !["mpn","maker","link","electrical","spice","verified"].includes(k)||typeof v!=="string"||v.length>16384))))throw Error();
   if(x.parts.some(a=>a.userSymbol!==undefined&&(!a.userSymbol||a.type!=="XP"||!["DIP","SOIC","SIP"].includes(a.userSymbol.kind)||!Number.isFinite(a.userSymbol.span)||!a.footprint||!Array.isArray(a.pinNames)||a.pinNames.some(s=>typeof s!=="string"))))throw Error();
   if(x.tracks.some(t=>t.bus!==undefined&&typeof t.bus!=="string"))throw Error();
   if(x.parents!==undefined){
@@ -8926,7 +8958,7 @@ function validateBoard(x) {
         ).test(a.id) &&
         Number.isInteger(a.n) &&
         a.n > 0 &&
-        a.n <= (chip(a) ? 176 : 24) &&
+        a.n <= (chip(a)||a.userSymbol ? 176 : 24) &&
         [a.x, a.y, a.u, a.b, a.dir, a.p, a.hole, a.r].every(num) &&
         typeof a.v === "string",
     )
@@ -11817,13 +11849,18 @@ function obstacleData(t, fixed, rules, net) {
   const owner = net(t.a),
     pads = boardPads(),
     items = [];
-  const padMap = new Map();
+  const padMap = new Map(),cache=new Map();
+  function spacing(key){
+    const title=net.title(key);
+    if(!cache.has(title))cache.set(title,netPairGap(t.a,key,net,rules.gap));
+    return cache.get(title);
+  }
   for (const p of [...pads, ...viaPads(fixed,true)]) {
     const key = p.t?.a ?? p.a.id + "." + (p.i + 1);
     if (!p.t) padMap.set(key, p);
     items.push({
       p,
-      kind:p.t?2:1,gap:netPairGap(t.a,key,net,rules.gap),
+      kind:p.t?2:1,gap:spacing(key),
       same: net(key) === owner,
       left: p.x - p.w / 2,
       right: p.x + p.w / 2,
@@ -11837,7 +11874,7 @@ function obstacleData(t, fixed, rules, net) {
       r = s.t.w / 2;
     items.push({
       s,
-      kind:0,gap:netPairGap(t.a,s.t.a,net,rules.gap),
+      kind:0,gap:spacing(s.t.a),
       left: Math.min(a[0], b[0]) - r,
       right: Math.max(a[0], b[0]) + r,
       top: Math.min(a[1], b[1]) - r,
@@ -12051,7 +12088,11 @@ function* routeSearch(t, fixed, rules, net, prepared) {
         next + 1e-8
       )
         continue;
-      if (clear(p, q, l)) push(u, v, l, q, next+penalty(), n, i);
+      if (clear(p, q, l)){
+        const ref=rules.reference;
+        const exposed=ref&&!ref.grid[l]?.[Math.round(q[1]/ref.pitch)*ref.width+Math.round(q[0]/ref.pitch)];
+        push(u,v,l,q,next+penalty()+(exposed?step*.45:0),n,i);
+      }
     }
     if (
       rules.both &&
@@ -12552,6 +12593,7 @@ function stepRouteWidth(direction){
 let routingMode="around";
 function selectRoutingMode(value){
   routingMode=value;shoveEnabled=value==="push";
+  if(!route?.octi)return;
   route.octiCache=route.octiResult=null;draw();
 }
 function toggleRouteShove(){
@@ -12594,7 +12636,7 @@ function octiPreview(p,key="",commit=false) {
       }
       route.octiCache={stamp,prepared};
     }
-    const rules={both:false,vias:false,step:Math.min(.5,Math.max(.2,Number($("grid").value)||.25)),
+    const rules={edgeCache:new Map(),both:false,vias:false,step:Math.min(.5,Math.max(.2,Number($("grid").value)||.25)),
       gap:clearanceRule(),diameter:0,drill:0,forceLayer:layer,from:start,to:p,maxNodes:commit?18000:1100};
     const lastVia=route.transitions?.at(-1)?.index;
     const prior=lastVia===undefined?[routeOrigin(),...route.bends]:route.bends.slice(lastVia);
@@ -12679,12 +12721,12 @@ function routeObstacles(key){
 function pointsForPreview(t){
   return points(t,0).map(p=>p.join(",")).join(" ");
 }
-function updateOctiPreview(key) {
+function updateOctiPreview(key,resolved) {
   closestOctiKey=key;
   if(!route?.octi||!$("rubber"))return;
   const tap=route.hoverTap;
   if(tap)key=find(tap.id)?.a||key;
-  const result=octiPreview(cursor,key);
+  const result=arguments.length>1?resolved:octiPreview(cursor,key);
   const points=activeRoutePoints();
   $("rubber").setAttribute("points",
     [...points,...(result?[...result.path,cursor]:[...elbow45(points.at(-1),cursor,!route.flip),cursor])].map(q=>q.join(",")).join(" "));
@@ -12705,12 +12747,12 @@ function updateOctiPreview(key) {
   $("routeReadout").textContent=(!result?"Заблокировано":tap?"К "+tap.id:displaced.length?"Сдвиг · "+displaced.length:"Зазор "+gapRule.toLocaleString("ru")+" мм");
   $("routeReadout").classList.toggle("blocked",!result);
   if(typeof drawWidthPreview==="function")drawWidthPreview(result,cursor);
-  $("gapTag41")?.remove();
+  $("gapTag41")?.remove();$("block42")?.remove();
   if(!result){
     const net=nets(),from=net.title(route.a),to=key&&net.title(key);
     if(from&&to&&from!==to)msg("Разные цепи · "+from+" и "+to);
     else if(key&&!pinOnLayer(key,layer))msg(key+" на другом слое · поставьте переход V до площадки");
-    else msg("Недостаточно места · выберите точку обхода или переход V");
+    else if(!obstruction42(cursor,key,width))msg("Недостаточно места · выберите точку обхода или переход V");
   }
   else {
     const gap=result.shaped?previewCopperGap([routeOrigin(),...result.shaped,cursor],result.widths,key):previewCopperGap([points.at(-1),...result.path,cursor],result.width,key);
@@ -12813,7 +12855,7 @@ async function routeForest(targets,fixed,rules,net,usePlane,info){
   async function search(t,step,limit,ripCosts,overrides={}){
     const options={...rules,step,maxNodes:limit,ripCosts,viaCost:rules.preferOne?22:6,...overrides};
     if(rules.viaCost!=null)options.viaCost=rules.viaCost;
-    if(typeof solveTrack==="function"&&routingBusy)return solveTrack(t,[...fixed,...result.values()],options,net,true);
+    if(typeof solveTrack==="function"&&routingBusy)return solveTrack(t,[...fixed,...result.values()],options,net,true,!!overrides.lane);
     const gen=routeSearch(t,[...fixed,...result.values()],options,net);
     let r;
     do{
@@ -12869,19 +12911,19 @@ async function routeForest(targets,fixed,rules,net,usePlane,info){
     const complete=()=>targets.every(planeConnections([...result.values()],rules.gap));
     const ranked=()=>[...result.values()].sort((a,b)=>viaCount(b)-viaCount(a)||length(b)-length(a));
 
-    const prune=async()=>{
+    const prune=async(full=false)=>{
       if(!usePlane)return;
       for(const t of ranked()){
         if(stopRouting)return;
         if(!d.zones.some(z=>z.name===t.bridge))continue;
-        if(!viaCount(t))continue;
+        if(!viaCount(t)&&(!full||trackLength(t)<2))continue;
         info.textContent="Проверка полигонов · "+t.id;
         await delay();
         result.delete(t.id);
         if(!complete())result.set(t.id,t);
       }
     };
-    await prune();
+    await prune(true);
     const initial=new Map(result);
     // Cut one edge and try alternative pad pairs spanning the same two subtrees.
     // Cap extra copper to avoid trading one via for a long detour.
@@ -12909,7 +12951,7 @@ async function routeForest(targets,fixed,rules,net,usePlane,info){
       }
       result.set(t.id,best);
     }
-    if(stopRouting)return {result,failed};
+    if(stopRouting)return {result,failed,covered:new Set()};
     if(!complete())result=initial;
     // Revisit detours once congestion is resolved. Never add a via to save length.
     const beforeShortening=new Map(result);
@@ -12920,15 +12962,60 @@ async function routeForest(targets,fixed,rules,net,usePlane,info){
       info.textContent="Сокращаем обходы · "+t.id;
       result.delete(t.id);
       let best=t;
-      for(const q of [reverse(t),...alternatives(t).slice(0,3)]){
+      const options=[reverse(t),...alternatives(t).slice(0,3)];
+      const candidates=await Promise.all(options.map((q,i)=>search(q,coarse,3500,null,{
+        vias:viaCount(t)>0,viaCost:10,lane:i>0})));
+      for(const path of candidates){
         if(stopRouting)break;
-        const path=await search(q,coarse,3500,null,{vias:viaCount(best)>0,viaCost:10});
         if(path&&viaCount(path)<=viaCount(best)&&trackLength(path)+.05<trackLength(best))best=path;
       }
       result.set(t.id,best);
     }
     if(!stopRouting&&!complete())result=beforeShortening;
     if(!stopRouting)await prune();
+    // Try removing an entire pair of transitions, including a bounded
+    // reroute of the conflicting neighbours. Keep each transaction atomic.
+    if(rules.preferOne)for(const t of ranked()){
+      if(stopRouting||!viaCount(t))break;
+      if(result.get(t.id)!==t)continue;
+      info.textContent="Локальный обход · "+t.id;
+      const snapshot=new Map(result);
+      result.delete(t.id);
+      const costs=new Map([...result.keys()].map(id=>[id,1.35]));
+      const plans=[];
+      for(const q of [t,reverse(t),...alternatives(t).slice(0,4)]){
+        if(stopRouting)break;
+        const path=await search(q,fine,6500,costs,{both:false,vias:false});
+        if(!path)continue;
+        const bumps=[];
+        for(const old of result.values()){
+          if(net(old.a)===net(t.a))continue;
+          const ob=obstacles(path,[old],rules,net);
+          if(segments(path).some(s=>!ob.clear(s.a,s.b,s.layer)))bumps.push(old);
+        }
+        const add=trackLength(path)-trackLength(t)+bumps.length*3;
+        if(bumps.length<=3&&add<40)plans.push({path,bumps,add});
+      }
+      result=snapshot;
+      for(const {path,bumps} of plans.sort((a,b)=>a.add-b.add).slice(0,3)){
+        if(stopRouting)break;
+        result=new Map(snapshot);
+        result.set(t.id,path);
+        for(const q of bumps)result.delete(q.id);
+        let delta=trackLength(path)-trackLength(t),saved=viaCount(t);
+        for(const q of bumps){
+          if(stopRouting)break;
+          const reroute=await search(q,coarse,7000,null,{vias:viaCount(q)>0})||
+            await search(reverse(q),fine,5000);
+          if(!reroute)break;
+          result.set(q.id,reroute);
+          saved+=viaCount(q)-viaCount(reroute);delta+=trackLength(reroute)-trackLength(q);
+        }
+        if(result.size!==snapshot.size||saved<1||delta>saved*19||!complete())result=snapshot;
+        else break;
+      }
+    }
+    if(!stopRouting)await prune(true);
   }
   return {result,failed,covered:new Set(targets.filter(t=>!result.has(t.id)))};
 }
@@ -12953,7 +13040,8 @@ function openRouter() {
   $("routeHint").textContent = net.conflict
     ? "Конфликт цепей " + net.conflict
     : tracks.length+" соединений · слоёв меди "+copperIds().length+" · зазор от "+clearanceRule().toLocaleString("ru")+" мм";
-  $("routeProgress").hidden=true;
+  $("routeProgress").hidden=$("draft42").hidden=$("routePreview").hidden=true;
+  for(const [k,v] of Object.entries({x:0,y:0,u:d.w,v:d.h}))$("region42"+k).value=v;
   $("routeAdvanced").open=false;
   const recommended=boardPads().some(p=>Math.min(p.w,p.h)<=.35) ? .2 : .4;
   $("supplyWidth").value = d.supplyWidth ?? recommended;
@@ -12974,7 +13062,10 @@ function openRouter() {
   $("router").showModal();
 }
 $("routeScope").onchange = () => {
-  $("usePlane").disabled = $("routeScope").value === "one";
+  $("usePlane").disabled = !["all","pending"].includes($("routeScope").value);
+  $("region42").hidden=$("routeScope").value!=="area";
+  $("region42").querySelectorAll("input").forEach(i=>i.disabled=$("region42").hidden);
+  $("routePreview").hidden=true;
 };
 $("routeLayers").onchange = () => {
   const front = $("routeLayers").value === "front";
@@ -13021,7 +13112,8 @@ $("routeForm").onsubmit = async (e) => {
   }
   const tracks = planTracks(),
     net = nets();
-  const targets = tracks.filter(t=>(scope==="all"|| (scope==="pending"?!hasCopper(t):t.id===sel))&&!t.pair&&!t.widths&&!pinnedCopper(t)&&!t.locked&&!t.fixed);
+  $("draft42").hidden=true;
+  const targets = localTargets42(tracks,scope).filter(t=>!t.pair&&!t.widths&&!pinnedCopper(t)&&!t.locked&&!t.fixed);
   if (!targets.length) {
     info.textContent="Нет доступных дорожек. Ответвления, незавершённые и закреплённые участки сохраняются.";
     return;
@@ -13046,6 +13138,9 @@ $("routeForm").onsubmit = async (e) => {
   meter.max=targets.length;
   meter.value=0;
   $("routeAdvanced").open=false;
+  if(rules.profile==="speed"&&d.zones?.length)rules.reference=returnGrid42();
+  $("pressure42").disabled=true;
+  $("region42").querySelectorAll("input").forEach(i=>i.disabled=true);
   routingBusy = true;
   stopRouting = false;
   $("routeOptions").disabled = $("routeStart").disabled = true;
@@ -13064,7 +13159,7 @@ $("routeForm").onsubmit = async (e) => {
           Number(supplyName(net.title(a.a))) || dist(a) - dist(b),
     );
     const usePlane =
-      scope !== "one" && d.zones?.length && $("usePlane").checked;
+      !$("usePlane").disabled && d.zones?.length && $("usePlane").checked;
     const strategy=$("routeStrategy").value, variants=[],initial=targets.slice(),prefer=rules.preferOne;
     let timedOut=false;
     $("routePreview").hidden=false;
@@ -13138,11 +13233,13 @@ $("routeForm").onsubmit = async (e) => {
         );
     }
     if (stopRouting) {
+      if(result?.size)draft42(result,targets,rules);
       info.textContent = (timedOut?"Лимит времени исчерпан.":"Расчёт остановлен.")+" Плата не изменена.";
       return;
     }
     if (failed.length) {
       if(strategy==="compare"&&(choice!=="short"||variants.length))continue;
+      draft42(result,targets,rules);
       info.textContent =
         "Не найден путь для " +
         failed.slice(0,3).map(t=>t.a+" → "+t.b).join(", ") + (failed.length>3?" и ещё "+(failed.length-3):"") +
@@ -13168,6 +13265,15 @@ $("routeForm").onsubmit = async (e) => {
           return;
         }
       } finally { d=previous; }
+    }
+    if(scope==="errors"||scope==="area"){
+      const original=d;
+      try{
+        d={...original,tracks:next};validateBoard(copy(d));
+        const affected=new Set(result.keys());
+        const err=layoutFindings().find(q=>[q.id,...q.objects||[]].some(id=>affected.has(id)));
+        if(err){info.textContent=err.message;return}
+      }finally{d=original}
     }
     const built=[...result.values()];
     variants.push({next,removed,result,covered,optimize,title:{auto:"Авто",vias:"Переходы",short:"Длина"}[choice],
@@ -13211,6 +13317,10 @@ $("routeForm").onsubmit = async (e) => {
   } finally {
     clearTimeout(solverTimeout);activeSolver?.terminate();activeSolver=null;interruptSolver=null;
     $("routePreview").hidden=true;meter.hidden=true;
+    for(const [w,resolve] of lanes42){w.terminate();resolve(null)}
+    lanes42.clear();
+    $("pressure42").disabled=false;
+    $("region42").querySelectorAll("input").forEach(i=>i.disabled=$("region42").hidden);
     routingBusy = false;
     $("routeOptions").disabled = $("routeStart").disabled = false;
     $("routeCancel").textContent = "Отмена";
@@ -13260,17 +13370,17 @@ function pairCheckRoute(t,ctx) {
         throw Error(t.id+" · зазор до дорожки "+q.t.id+".");
     }
     for (const q of segs.slice(0,Math.max(0,i-1))) {
-      if (segmentGap(s.a,s.b,q.a,q.b)<gap+t.w-1e-7)
+      if (s.layer===q.layer&&segmentGap(s.a,s.b,q.a,q.b)<gap+t.w-1e-7)
         throw Error(t.id+" · дорожка пересекает себя или слишком тесная змейка.");
     }
   }
   return segs;
 }
-function pairPhysical(t,path,w,l,vias=[]) {
+function pairPhysical(t,path,w,l,vias=[],preserve=false) {
   if(t.fixed||t.locked||t.widths||t.tapA||t.tapB||t.openEnd||typeof pinnedCopper==="function"&&pinnedCopper(t))throw Error("Для пары нужны свободные дорожки постоянной ширины.");
   // Use exactly the same track constraints as manual edits/production exports.
-  const hit=buildTrackEdit(t,{vertices:formatTrackVertices(path,vias),width:w,layer:l,diameter:.7,drill:.3});
-  const next={...t,...hit};
+  const hit=buildTrackEdit(t,{vertices:formatTrackVertices(path,vias,preserve?t.viaLayers:[]),width:w,layer:l,diameter:preserve?t.diameter:.7,drill:preserve?t.drill:.3});
+  const next={...t,...hit};delete next.arcs42;
   if(!vias.length){delete next.diameter;delete next.drill;}
   return next;
 }
@@ -13334,10 +13444,10 @@ function makeDifferentialPair(a,b,{guide,gap,width,layer,transitions=[]}) {
   return result;
 }
 function listTunableSegments(t) {
-  return segments(t).filter(s=> !t.vias?.length && pairDist(s.a,s.b)>=1);
+  return segments(t).filter(s=> !t.widths && pairDist(s.a,s.b)>=1);
 }
 function makeMeander(t,index,target,maxHeight,side=0,reference=null,referenceGap=clearanceRule()) {
-  if (!t||!hasCopper(t)||t.vias?.length) throw Error("Нужна разведённая дорожка без переходов.");
+  if (!t||!hasCopper(t)||t.widths) throw Error("Нужна трасса постоянной ширины.");
   const current=trackLength(t), add=target-current;
   if(!Number.isFinite(target)||target>2000||add<=.005)
     throw Error("Целевая длина должна быть больше текущей минимум на 0,005 мм.");
@@ -13367,7 +13477,7 @@ function makeMeander(t,index,target,maxHeight,side=0,reference=null,referenceGap
         for(let i=0;i<count;i++,x+=block+spacing)
           path.push(at(x,0),at(x+run,H),at(x+run+spacing,H),at(x+block,0));
         try {
-          const next=pairPhysical(t,[...t.path.slice(0,index),...path,...t.path.slice(index)],t.w,t.l);
+          const next=pairPhysical(t,[...t.path.slice(0,index),...path,...t.path.slice(index)],t.w,t.l,(t.vias||[]).map(i=>i>=index?i+path.length:i),!!t.vias?.length);
           const checked=pairCheckRoute(next,ctx);
           if(ref.some(q=>checked.some(p=>q.layer===p.layer&&segmentGap(p.a,p.b,q.a,q.b)<
             referenceGap+(next.w+reference.w)/2-1e-7)))
@@ -13386,7 +13496,8 @@ function commitPairTracks(tracks) {
   const saved=d;
   try{
     d={...saved,tracks:d.tracks.map(t=>map.get(t.id)||t)};
-    const error=allFindings(false).find(r=>map.has(r.id)&&!r.advisory);
+    validateBoard(copy(d));
+    const error=allFindings(false).find(r=>(map.has(r.id)||r.objects?.some(id=>map.has(id)))&&!r.advisory);
     if(error)throw Error(error.message);
   }finally{d=saved}
   mark();
@@ -13491,7 +13602,7 @@ pairDialog.innerHTML=`
     <label>Целевая длина всей дорожки, мм<input id="pairTarget" type="number" min=".005" max="2000" step="any" required></label>
     <label>Предельное смещение, мм<input id="pairHeight" type="number" min=".01" max="50" value="5" step="any" required></label>
     <label>Сторона участка<select id="pairSide"><option value="0">Любая свободная</option><option value="1">Правая по ходу (вид сверху)</option><option value="-1">Левая по ходу (вид сверху)</option></select></label>
-    <small>Змейка удлиняет только указанный участок. Без переходов. Проверяются края платы, площадки, медь и расстояние между витками.</small>
+    <small>Змейка удлиняет только указанный участок. Переходы остаются на месте. Проверяются края платы, площадки, медь и расстояние между витками.</small>
     <button type="button" onclick="beginGuide(true)">Настроить на PCB</button><button id="pairTuneApply" class="blue">Удлинить дорожку</button>
   </form>
   <p id="pairStatus" role="status" aria-live="polite"></p>
@@ -13506,7 +13617,7 @@ function pairMode(tune) {
   $("pairRouteForm").hidden=tune; $("pairTuneForm").hidden=!tune;
   $("pairModeRoute").setAttribute("aria-pressed",String(!tune));
   $("pairModeTune").setAttribute("aria-pressed",String(tune));
-  $("pairStatus").textContent=tune?"Выберите участок без переходов.":"При успехе заменятся только две выбранные физические трассы.";
+  $("pairStatus").textContent=tune?"Выберите участок постоянной ширины.":"При успехе заменятся только две выбранные физические трассы.";
 }
 function pairTuneOptions(setTarget=true) {
   const track=find($("pairTuneTrack").value);
@@ -13549,7 +13660,7 @@ function openPairRouting(tune=false) {
   refreshPairSelectors();
   pairMode(tune);
   if ($("pairApply").disabled&&!tune) $("pairStatus").textContent="Сначала создайте две связи на схеме.";
-  if ($("pairTuneApply").disabled&&tune) $("pairStatus").textContent="На плате нет подходящих дорожек без переходов.";
+  if ($("pairTuneApply").disabled&&tune) $("pairStatus").textContent="На плате нет подходящих дорожек постоянной ширины.";
   pairDialog.showModal();
 }
 $("pairPlus").onchange=()=>refreshPairSelectors($("pairTuneTrack").value);
@@ -13987,7 +14098,7 @@ function placeComponents(items, connections, settings) {
       placementShape(body, (angle + r) % 360),
     );
     const shape = item.forms[0];
-    item.original = { ...shape, x: a.x + shape.ox, y: a.y + shape.oy };
+    item.original = { owner:a.id,...shape, x: a.x + shape.ox, y: a.y + shape.oy };
     item.area = shape.w * shape.h;
   }
   const mm = (value) => formatEnvelopeNumber(value);
@@ -14032,7 +14143,7 @@ function placeComponents(items, connections, settings) {
       Math.abs(q.y - r.y) - (q.h + r.h) / 2);
   }
   const awkward = !!d.cuts?.length || !!d.boardOutline || !!d.mountHoles?.length;
-  const physicalEdge = (q) => !(d.keepouts?.length&&blockedBox([q.x-q.w/2,q.y-q.h/2,q.x+q.w/2,q.y+q.h/2],"parts"))&&(!awkward ||
+  const physicalEdge = (q) => !(d.keepouts?.length&&blockedBox([q.x-q.w/2,q.y-q.h/2,q.x+q.w/2,q.y+q.h/2],"parts",q.owner))&&(!awkward ||
     boardBoxClearance([q.x-q.w/2,q.y-q.h/2,q.x+q.w/2,q.y+q.h/2]) >= Math.max(eps,margin-eps));
   function valid(q, map) {
     if (q.x-q.w/2 < margin-eps || q.y-q.h/2 < margin-eps ||
@@ -14201,7 +14312,8 @@ function placeComponents(items, connections, settings) {
       if(orient(x.a,x.b,y.a)*orient(x.a,x.b,y.b)<-1e-8&&
          orient(y.a,y.b,x.a)*orient(y.a,y.b,x.b)<-1e-8)crossings+=Math.max(x.weight,y.weight);
     }
-    layouts.push({ map, length:length+20*crossings });
+    const trial=settings.trial?placementTrial42(map):null;
+    layouts.push({map,trial,length:length+20*crossings+(trial?.loss||0)*2});
   }
   if (!layouts.length) {
     const { item, count } = failure;
@@ -14268,7 +14380,7 @@ $("placeForm").onsubmit = async (e) => {
   const settings = {
     margin: +$("placeMargin").value,
     gap: +$("placeGap").value,
-    rotate: $("placeRotate").checked,profile:$("placeProfile41").value,
+    trial:$("placeTrial42").checked,rotate: $("placeRotate").checked,profile:$("placeProfile41").value,
   };
   const parts = d.parts.filter((a) => !power(a)),
     tracks = trackList();
@@ -14289,7 +14401,7 @@ $("placeForm").onsubmit = async (e) => {
     const links = planTracks().map((t) => [t.a, t.b,
       Math.min(12,1+netDemand(net.title(t.a),net)*3),net.title(t.a)]);
     profileLinks(items,links,settings.profile,net);
-    const { map } = placeComponents(items, links, settings);
+    const { map,trial } = placeComponents(items, links, settings);
     if (parts.every(fixed)) {
       message.textContent = "Все детали закреплены. Снимите фиксацию хотя бы с одной.";
       return;
@@ -14320,7 +14432,7 @@ $("placeForm").onsubmit = async (e) => {
       before.toFixed(1) +
       " → " +
       after.toFixed(1) +
-      " мм";
+      " мм"+(trial?" · проба "+trial.ok+"/"+trial.total+" · переходов "+trial.vias:"");
     msg(
       stats +
         (tracks.length ? " · пунктиром показаны неразведённые связи" : ""),
@@ -22866,7 +22978,7 @@ function gerberWriter(fn) {
   }
   function finish() {
     return [
-      "%TF.GenerationSoftware,PinBridge,Studio,0.41*%",
+      "%TF.GenerationSoftware,PinBridge,Studio,0.42*%",
       "%TF.SameCoordinates,Original*%",
       "%TF.FileFunction," + fn + "*%",
       ...(fn.startsWith("Profile")
@@ -22886,7 +22998,12 @@ function gerberWriter(fn) {
       "",
     ].join("\r\n");
   }
-  return { line, pad, regions, finish };
+  function arc(a,b,center,cw,width){
+    aperture("C",width);
+    body.push("G75*",coord(a)+"D02*",cw?"G02*":"G03*",
+      coord(b)+"I"+Math.round((center[0]-a[0])*1e6)+"J"+Math.round((a[1]-center[1])*1e6)+"D01*","G01*");
+  }
+  return { line, pad, regions, finish, arc };
 }
 function drillProgram(holes, nonPlated = false) {
   const groups = new Map();
@@ -22898,7 +23015,7 @@ function drillProgram(holes, nonPlated = false) {
   const out = [
     "M48",
     "; #@! TF.FileFunction," + (nonPlated ? "NonPlated,1,"+(d.copperCount||2)+",NPTH" : "Plated,1,"+(d.copperCount||2)+",PTH"),
-    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.41",
+    "; #@! TF.GenerationSoftware,PinBridge,Studio,0.42",
     ";FORMAT={-:-/ absolute / metric / decimal}",
     "METRIC",
     "G90",
@@ -23002,7 +23119,13 @@ function fabricationFiles(settings) {
             zones.filter((q) => q.zone.layer === side).flatMap((q) => q.paths),
           ),
         );
-        for (const s of tracks) if (s.layer === side) w.line([s.a, s.b], s.t.w);
+        const skip=new Map();
+        for(const s of tracks)if(s.layer===side){
+          if(s.i<(skip.get(s.t.id)||0))continue;
+          const arc=typeof circular42==="function"&&circular42(s);
+          if(arc){w.arc(s.a,arc.end,arc.c,arc.cw,s.t.w);skip.set(s.t.id,s.i+arc.n)}
+          else w.line([s.a,s.b],s.t.w);
+        }
         for (const p of all) if (padOn(p,side)) w.pad(p);
       },
     );
@@ -23096,7 +23219,7 @@ function readPlot(file) {
   let aperture,
     clear = false,
     path = null,
-    from;
+    from, arcMode;
   for (const line of file.data.split(/\r?\n/)) {
     if (!line) continue;
     let m;
@@ -23118,6 +23241,13 @@ function readPlot(file) {
       aperture = tools.get(+m[1]);
       if (!aperture) throw Error("Неизвестная апертура Gerber: " + line);
     } else if (line === "%LPC*%" || line === "%LPD*%") clear = line === "%LPC*%";
+    else if(line==="G75*")continue;
+    else if(["G01*","G02*","G03*"].includes(line))arcMode=line==="G01*"?null:line;
+    else if(arcMode&&(m=line.match(/^X(-?\d+)Y(-?\d+)I(-?\d+)J(-?\d+)D01\*$/))){
+      if(!from||!aperture)throw Error("Некорректная дуга");
+      const point=[+m[1]/1e6,+m[2]/1e6],center=[from[0]+m[3]/1e6,from[1]+m[4]/1e6];
+      drawings.push({point,from,center,cw:arcMode==="G02*",aperture,clear});from=point;
+    }
     else if (line === "G36*") {
       if (path) throw Error("Вложенный контур Gerber");
       path = [];
@@ -23149,7 +23279,7 @@ function readPlot(file) {
 function paintLayer(g, file, scale, solo) {
   g.lineCap = "round";
   g.strokeStyle = g.fillStyle = file.color;
-  for (const { path, point, from, aperture, hole, clear } of file.drawings) {
+  for (const { path, point, from, aperture, hole, clear,center,cw } of file.drawings) {
     g.globalCompositeOperation = clear ? "destination-out" : "source-over";
     if (path) {
       g.beginPath();
@@ -23172,7 +23302,9 @@ function paintLayer(g, file, scale, solo) {
       g.lineWidth = aperture.w;
       g.beginPath();
       g.moveTo(...from);
-      g.lineTo(x, y);
+      if(center)g.arc(...center,Math.hypot(from[0]-center[0],from[1]-center[1]),
+        Math.atan2(from[1]-center[1],from[0]-center[0]),Math.atan2(y-center[1],x-center[0]),cw);
+      else g.lineTo(x, y);
       g.stroke();
     } else {
       const { w, h, kind } = aperture;
@@ -24908,6 +25040,12 @@ function searchCommands(){
   const entries=[...document.querySelectorAll("#topBar details button")].filter(b=>!b.disabled&&b.id!=="findCommands").map(b=>({
     label:b.textContent.trim(),group:b.closest("details").querySelector("summary").textContent.trim(),run:()=>b.click()
   }));
+  for(const [group,actions] of [...placementGroups42(),...designGroups42()]){
+    for(const [label,action] of actions){
+      if(entries.some(q=>q.label===label))continue;
+      entries.push({group,label,run:typeof action==="string"?()=>startPen(action,label):action});
+    }
+  }
   const common=[
     ["Трасса 45°","проводник дорожка вручную",startOctiTool],
     ["Тепловая карта","нагрев температура ток мощность",thermalDialog],
@@ -24924,29 +25062,45 @@ function searchCommands(){
     const same=entries.find(e=>e.label===label);
     if(same)same.words=words;else entries.push({label,words,run,group:"Редактор"});
   }
-  studioDialog("Найти команду",'<input id="commandQuery" type="search" aria-label="Поиск команды" placeholder="Например, земля или нагрев"><div id="commandHits"></div>');
+  const net=nets();
+  for(const a of [...d.parts,...trackList()]){
+    const label=a.id+" · "+(a.type?[a.model,a.v].filter(Boolean).join(" "):net.title(a.a)||a.a+" → "+a.b);
+    entries.push({label,group:a.type?"Деталь":"Дорожка",run:()=>{if(!a.type)view(0);else if(sch)sheetIndex=a.page||0;choose(a.id);centerSelection()}});
+  }
+  studioDialog("Найти команду",'<input id="commandQuery" type="search" aria-label="Поиск команды" placeholder="Команда, DD1, STM32, GND…"><div id="commandHits"></div>');
   const input=$("commandQuery"),hits=$("commandHits");
   function render(){
     const words=input.value.toLowerCase().trim().split(/\s+/);
-    hits.replaceChildren();
-    const sorted=entries.slice().sort((a,b)=>Number(!!b.words)-Number(!!a.words));
+    hits.replaceChildren();active=0;
+    const exact=e=>input.value.trim()&&e.label.toLowerCase().split(" · ")[0]===input.value.trim().toLowerCase();
+    const sorted=entries.slice().sort((a,b)=>Number(exact(b))-Number(exact(a))||Number(!!b.words)-Number(!!a.words));
     for(const entry of sorted){
       if(!input.value.trim()&&!entry.words)continue;
       const hay=[entry.label,entry.group,entry.words||""].join(" ").toLowerCase();
       if(!words.every(w=>hay.includes(w)))continue;
       const b=document.createElement("button");b.textContent=entry.label+" · "+entry.group;
-      b.onclick=()=>{$("studioBox").close();entry.run();};hits.append(b);
+      b.onclick=()=>{$("studioBox").close();entry.run();};hits.append(b);if(hits.childElementCount===100)break;
     }
     if(!input.value.trim()&&hits.childElementCount)hits.append(document.createTextNode("Введите название, чтобы найти остальные команды."));
+    hits.firstElementChild?.setAttribute("aria-current","true");
     if(!hits.childElementCount)hits.textContent="Команд не найдено";
   }
+  let active=0;
   input.oninput=render;
+  input.addEventListener("keydown",e=>{
+    if(!["ArrowUp","ArrowDown"].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();
+    const list=hits.children;if(!list.length)return;
+    list[active].removeAttribute("aria-current");
+    active=(active+(e.key==="ArrowDown"?1:-1)+list.length)%list.length;
+    list[active].setAttribute("aria-current","true");list[active].scrollIntoView({block:"nearest"});
+  });
   input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();}};
-  input.onkeyup=e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();hits.querySelector("button")?.click();}};
+  input.onkeyup=e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();hits.children[active]?.click();}};
   render();input.focus();
 }
 document.addEventListener("keydown",e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!document.querySelector("dialog[open]")){
+  if((e.ctrlKey||e.metaKey)&&(e.code==="KeyK"||e.key.toLowerCase()==="k")&&!document.querySelector("dialog[open]")){
     e.preventDefault();searchCommands();
   }
 });
@@ -25025,7 +25179,7 @@ function showMenu(anchor, groups) {
       );
   }
 }
-function placeMenu() {
+function placementGroups42() {
   const basic = [
     ["Компонент…", catalog, "catalog"],["Редактор компонентов",partMaker],["Шина данных",busDialog],
     ["Резистор выводной", () => tool("R"), "resistor"],
@@ -25107,10 +25261,13 @@ function placeMenu() {
       ["Черчение · без меди", shapes],
     );
   }
-  showMenu("placeMenu", groups);
+  return groups;
 }
-function designMenu() {
-  showMenu("designMenu", [
+function placeMenu(){
+  showMenu("placeMenu", placementGroups42());
+}
+function designGroups42() {
+  return [
     ["Правка",benchActions()],
     ["Рабочее место",[["Выбрать задачу…",workspaceModeDialog],["Схема и PCB рядом",togglePairView],["Настроить инструменты",layoutActions]]],
     [
@@ -25126,7 +25283,10 @@ function designMenu() {
 
       ],
     ],
-  ]);
+  ];
+}
+function designMenu(){
+  showMenu("designMenu",designGroups42());
 }
 function processLayers() {
   if (!visible[16]&&!visible.slice(6, 10).some(Boolean)) return "";
@@ -25712,9 +25872,9 @@ function catalogFootprint(a){
 
 </script>
     <script>
-function blockedBox([x, y, u, v], type) {
+function blockedBox([x, y, u, v], type,owner=null) {
   return d.keepouts?.some(
-    ({ kind, box: b }) =>
+    ({ kind, box: b,antenna42 }) => (!owner||antenna42!==owner)&&
       kind === type && x < b[2] && y < b[3] && u > b[0] && v > b[1],
   );
 }
@@ -25735,7 +25895,7 @@ function keepFindings() {
     add = (id, at, layer, kind) =>
       out.push({ id, at, layer, message: id + " · запретная зона " + kind });
   for (const a of d.parts)
-    if (!power(a) && blockedBox(mechanicalBox(a), "parts"))
+    if (!power(a) && blockedBox(mechanicalBox(a), "parts",a.id))
       add(a.id, centre(a, 0), +!!a.bottom, "компонентов");
   for (const p of [...boardPads(), ...viaPads()]) {
     const [x, y] = [p.x, p.y],
@@ -25776,9 +25936,12 @@ function shovePlan(t,net,budget=300){
   const fixed=[t],free=new Map(),queue=[],plan=[];
   const bump=(a,b)=>{
     if(net(a.a)===net(b.a))return false;
-    const obs=obstacles(a,[b],{gap:clearanceRule(),diameter:a.diameter},net);
-    return segments(a).some(s=>!obs.clear(s.a,s.b,s.layer))||
-      viaPads([a]).some(p=>!obs.clear([p.x,p.y],[p.x,p.y],0,true));
+    const aa=segments(a),bb=segments(b),va=viaPads([a]),vb=viaPads([b]);
+    const gap=netPairGap(a.a,b.a,net);
+    const g=(i,j)=>Math.max(gap,d.matrix41?.[i][j]||0)+.0002;
+    const touches=(pads,segs)=>pads.some(p=>segs.some(s=>padGap(p,s.a,s.b)<g(2,0)+s.t.w/2));
+    return touches(va,bb)||touches(vb,aa)||va.some(p=>vb.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<g(2,2)+(p.w+q.w)/2))||
+      aa.some(s=>bb.some(r=>s.layer===r.layer&&segmentGap(s.a,s.b,r.a,r.b)<g(0,0)+(s.t.w+r.t.w)/2));
   };
   // Broad phase to avoid a full obstacle map per trace under the cursor.
   const path=segments(t),holes=viaPads([t]);
@@ -25793,7 +25956,7 @@ function shovePlan(t,net,budget=300){
   }
   for(const q of queue){
     if(performance.now()-started>budget)return null;
-    const rules={step:.25,gap:clearanceRule(),maxNodes:14000,diameter:q.diameter||.7,drill:q.drill||.3,
+    const rules={edgeCache:new Map(),step:.25,gap:clearanceRule(),maxNodes:14000,diameter:q.diameter||.7,drill:q.drill||.3,
       ...(q.vias?.length?{both:true,vias:true,viaCost:14}:{forceLayer:q.l,both:false,vias:false})};
     const run=ripCosts=>{
       const gen=routeSearch(q,[...fixed,...plan,...free.values()],{...rules,ripCosts},net);
@@ -26795,12 +26958,18 @@ function ecoDialog() {
               : "↻ ") + k,
       );
   const keys=diff.map(text=>text.slice(2));
+  const affected=new Set(keys),conflicts=allFindings().filter(q=>!q.advisory);
+  const related=trackList().filter(t=>[t.a,t.b].some(k=>affected.has(k?.split(".")[0]))||affected.has(t.id));
   lab(
     "Сверка Э3 → PCB",
+    '<button id="reverse42" onclick="labClose();reverseEco42()">PCB → Э3 · перенести соединения</button>'+
+    '<details><summary>Затронутые дорожки · '+related.length+' / ошибки платы · '+conflicts.length+'</summary><div class="list42">'+
+    related.map(t=>esc(t.id+" · "+t.a+" ↔ "+t.b+(hasCopper(t)?" · медь":" · ожидает"))).join("<br>")+"<hr>"+
+    conflicts.map(e=>esc(e.message)).join("<br>")+"</div></details>"+
     "<p>Детали и явные связи общие для схемы и платы. Отметьте изменения для журнала сверки и новые связи для PCB. Неотмеченные изменения останутся на следующую сверку. Существующая медь сохранится.</p><h3>Изменения с последней сверки · " +
       diff.length +
       "</h3><p>" +
-      (diff.map((text,i)=>'<details><summary><input type="checkbox" checked id="stamp'+i+'">'+esc(text)+'</summary>'+esc((old[keys[i]]||"∅")+" → "+(snap[keys[i]]||"∅"))+'</details>').join("")||"Изменений нет") +
+      (diff.map((text,i)=>'<details><summary><input type="checkbox" checked id="stamp'+i+'">'+esc(text)+'</summary>'+ecoDiff42(old[keys[i]],snap[keys[i]])+'</details>').join("")||"Изменений нет") +
       "</p><h3>Добавить связи · " +
       extra.length +
       "</h3><p>" +
@@ -26902,7 +27071,7 @@ function partShelf() {
     return JSON.parse(localStorage.getItem(partShelfKey) || "[]").filter(
       (a) =>
         a.userSymbol &&
-        a.n <= 24 &&
+        a.n <= 176 &&
         a.type === "XP" &&
         validateFootprint(a.footprint, a.n),
     );
@@ -26918,7 +27087,7 @@ function partMaker() {
     "Редактор компонентов",
     '<label>Моя библиотека<select id="partSaved">' +
       labOptions([[-1, "Новая деталь"], ...shelf.map((a, i) => [i, a.v])], -1) +
-      '</select></label><div class="cols"><label>Название<input id="makeName" maxlength="36" value="Модуль"></label><label>Посадочное место<select id="makePkg"><option>DIP</option><option>SOIC</option><option>SIP</option></select></label><label>Шаг, мм<input type="number" min=".3" step=".01" id="makePitch" value="2.54"></label><label>Между рядами, мм<input type="number" step=".01" id="makeSpan" value="7.62"></label></div><label>Выводы 1–24 по порядку, через запятую<input id="makePins" value="IN, EN, GND, OUT, FB, VCC"></label><svg id="makePreview" viewBox="-14 -13 52 26" height="185" width="100%"></svg><p>Для DIP и SOIC второй ряд нумеруется снизу вверх. После размещения можно уточнить площадки и загрузить STL. При изменении корпуса потребуется повторная разводка.</p><button class="blue" id="makeAdd">Установить копию</button><button id="makeSave">Сохранить в браузере</button>' +
+      '</select></label><div class="cols"><label>Название<input id="makeName" maxlength="36" value="Модуль"></label><label>Посадочное место<select id="makePkg"><option>DIP</option><option>SOIC</option><option>SIP</option></select></label><label>Шаг, мм<input type="number" min=".3" step=".01" id="makePitch" value="2.54"></label><label>Между рядами, мм<input type="number" step=".01" id="makeSpan" value="7.62"></label></div><label>Выводы 2–176 по порядку, через запятую<input id="makePins" value="IN, EN, GND, OUT, FB, VCC"></label><svg id="makePreview" viewBox="-14 -13 52 26" height="185" width="100%"></svg><p>Для DIP и SOIC второй ряд нумеруется снизу вверх. После размещения можно уточнить площадки и загрузить STL. При изменении корпуса потребуется повторная разводка.</p><button class="blue" id="makeAdd">Установить копию</button><button id="makeSave">Сохранить в браузере</button>' +
       (edit
         ? '<button id="makeUpdate">Обновить ' +
           esc(edit.id) +
@@ -26949,12 +27118,12 @@ function partMaker() {
     if (
       !v ||
       n < 2 ||
-      n > 24 ||
+      n > 176 ||
       pins.some((q) => !q || q.length > 18) ||
       (!single && n % 2)
     )
       throw Error(
-        "Нужно 2–24 подписанных контакта, для двух рядов — чётное число",
+        "Нужно 2–176 подписанных контакта, для двух рядов — чётное число",
       );
     if (!(p >= (smd ? 0.4 : 1.27) && p <= 10 && span >= 3 && span <= 40))
       throw Error("Проверьте шаг и расстояние между рядами");
@@ -33578,6 +33747,14 @@ function refreshTabs(){
       if(v===current){syncWorkspace();switchBoard(...boardLocation(openBoards.at(-1)));}
       else refreshTabs();
     };
+    b.draggable=true;
+    b.ondragstart=e=>{e.dataTransfer.setData("application/x-pinbridge-tab",String(openBoards.indexOf(v)));};
+    b.ondragover=e=>{if(e.dataTransfer.types.includes("application/x-pinbridge-tab"))e.preventDefault()};
+    b.ondrop=e=>{
+      const from=e.dataTransfer.getData("application/x-pinbridge-tab"),to=openBoards.indexOf(v);
+      if(!/^\d+$/.test(from)||!openBoards[from]||to<0)return;
+      e.preventDefault();openBoards.splice(to,0,...openBoards.splice(+from,1));refreshTabs();
+    };
     el.append(b,close);
   }
   const tab=el.querySelector('[aria-current=true]');
@@ -33623,6 +33800,33 @@ document.addEventListener("keydown",e=>{
 function fullEditor(){
   (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
     .catch(()=>msg("Браузер не разрешил полноэкранный режим"));
+}
+
+function desk42(){
+  const key="pinbridge.desks42";
+  let saved=[];
+  try{saved=JSON.parse(localStorage.getItem(key))||[]}catch{}
+  const recipes=[
+    {name:"Схема",docks:{left:240,right:254},look:{night:false},ui:{}},
+    {name:"Трассировка",docks:{left:0,right:215},look:{night:true},ui:{compact:true}},
+    {name:"Ноутбук",docks:{left:174,right:190},look:{},ui:{compact:true}},
+    ...saved];
+  lab("Рабочие места",'<p>Ширина панелей, инструменты, расположение окон и тема сохраняются в этом браузере.</p>'+
+    recipes.map((q,i)=>'<p><button data-desk42="'+i+'">'+esc(q.name)+'</button> '+(i<3?"":'<button data-forget42="'+(i-3)+'">Удалить</button>')+'</p>').join("")+
+    '<input id="name42" maxlength="40" placeholder="Моё рабочее место"> <button id="save42" class="blue">Сохранить текущий вид</button>');
+  const persist=()=>labTry(()=>{localStorage.setItem(key,JSON.stringify(saved));labClose();desk42()});
+  $("save42").onclick=()=>{
+    const name=$("name42").value.trim();if(!name)return $("name42").focus();
+    saved=saved.filter(q=>q.name!==name);saved.push({name,docks,look:savedLook(),ui:studioPrefs});persist();
+  };
+  document.querySelectorAll("[data-forget42]").forEach(b=>b.onclick=()=>{saved.splice(+b.dataset.forget42,1);persist()});
+  document.querySelectorAll("[data-desk42]").forEach(b=>b.onclick=()=>{
+    const q=recipes[b.dataset.desk42];labClose();studioPrefs=q.ui;docks=q.docks;savedPanels=null;
+    for(const el of [rail41,...document.querySelectorAll("dialog.move41")])
+      for(const k of ["left","top","margin","right","bottom"])el.style.removeProperty(k);
+    saveLayout();applyLayout();changeLook(q.look);layoutDocks(true);
+    clampPanel(rail41,studioPrefs.tools,rail41.parentElement);fit();
+  });
 }
 
 </script>
@@ -33726,23 +33930,27 @@ function spawnSolver(){
   try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
 }
 let activeSolver=null,solverTimeout,interruptSolver;
+const lanes42=new Map();
 function stopSolver(){
+  for(const [w,resolve] of lanes42){w.terminate();resolve(null)}
+  lanes42.clear();
   stopRouting=true;
   activeSolver?.terminate();activeSolver=null;
   interruptSolver?.(null);interruptSolver=null;
 }
-async function solveTrack(t,fixed,rules,net,forest=false){
+async function solveTrack(t,fixed,rules,net,forest=false,lane=false){
   if(stopRouting)return null;
-  if(!activeSolver)activeSolver=spawnSolver();
+  const worker=lane?spawnSolver():(activeSolver??=spawnSolver());
   const layers=copperIds(),widths=Object.fromEntries(layers.map(l=>[l,requiredPowerWidth(net.title(t.a),l,net)]));
   const board={w:d.w,h:d.h,layers,widths,boardOutline:d.boardOutline&&boardOutlinePoints(d),
     rings:millRings(d),holes:boardMounts(d),keepouts:d.keepouts,edge:boardRule("edgeClearance"),gap:clearanceRule()};
   const data=obstacleData(t,fixed,rules,net);
   return new Promise((resolve,reject)=>{
-    interruptSolver=resolve;
-    activeSolver.onmessage=e=>{interruptSolver=null;resolve(e.data)};
-    activeSolver.onerror=e=>reject(Error(e.message));
-    activeSolver.postMessage({t,rules:{...rules,edgeCache:new Map()},data,board,forest});
+    if(lane)lanes42.set(worker,resolve);else interruptSolver=resolve;
+    const finish=()=>{if(lane){worker.terminate();lanes42.delete(worker)}else interruptSolver=null};
+    worker.onmessage=e=>{finish();resolve(e.data)};
+    worker.onerror=e=>{finish();reject(Error(e.message))};
+    worker.postMessage({t,rules:{...rules,edgeCache:new Map()},data,board,forest});
   });
 }
 function routeChoices(options){
@@ -34112,7 +34320,7 @@ function contextTools(id,e){
   }
   if(a)list.push(["Свойства",()=>{if(!docks.right)toggleDock("right");choose(id)}]);
   if(!sch&&a&&a.type)list.push([a.locked?"Снять фиксацию":"Закрепить",()=>setFixed(!a.locked)]);
-  if(!a)list.push(["Вписать плату или лист",()=>fit(true)],["Схема и плата рядом",()=>togglePairView()]);
+  if(!a)list.push(["Рабочие места",desk42],["Вписать плату или лист",()=>fit(true)],["Схема и плата рядом",()=>togglePairView()]);
   return list;
 }
 initLayout();
@@ -34139,9 +34347,8 @@ for(const button of rail41.querySelectorAll("button[title]")){
 
 </script>
     <script>
-// Arc fillets use chords with bounded angular steps so the same centreline
-// is consumed by DRC, the renderer and all plotters.
-function filletPath(ps,radius){
+// DRC and SVG use bounded chords. Retain the centre and sweep for the Gerber plotter.
+function filletPath(ps,radius,arcs){
   const result=[ps[0]];
   for(let i=1;i<ps.length-1;i++){
     const a=ps[i-1],p=ps[i],b=ps[i+1],u=pairDist(a,p),v=pairDist(b,p);
@@ -34151,7 +34358,8 @@ function filletPath(ps,radius){
     if(Math.abs(angle)<.01||Math.abs(angle)>2.8){result.push(p);continue}
     const tangent=Math.tan(Math.abs(angle)/2),len=Math.min(u*.46,v*.46,radius*tangent);
     const r=len/tangent*Math.sign(angle),cx=p[0]-len*dx-dy*r,cy=p[1]-len*dy+dx*r;
-    const n=Math.ceil(Math.abs(angle)*12/Math.PI);
+    const n=Math.ceil(Math.abs(angle)/Math.min(Math.PI/12,2*Math.acos(Math.max(0,1-.001/Math.abs(r)))));
+    if(arcs)arcs.push({i:result.length,n,c:[cx,cy],cw:angle>0});
     for(let j=0;j<=n;j++){
       const s=Math.sin(angle*j/n),c=Math.cos(angle*j/n);
       result.push(pairRound([cx+r*(dy*c+dx*s),cy+r*(dy*s-dx*c)]));
@@ -34172,13 +34380,13 @@ function checkCandidate(tracks){
 }
 function roundTrace(t){
   if(!t||!hasCopper(t)||t.locked||t.fixed||t.vias?.length||t.widths||pinnedCopper(t)||t.pair)return msg("Для скругления нужна свободная однослойная дорожка постоянной ширины");
-  lab("Скруглить изгибы "+esc(t.id),'<label>Радиус, мм<input id="arc41" type="number" step=".1" min=".05" max="30" value="1"></label><p>В тесных углах радиус уменьшается. Дуга аппроксимируется отрезками с шагом до 15°.</p><button id="round41" class="blue">Проверить и применить</button>');
+  lab("Скруглить изгибы "+esc(t.id),'<label>Радиус, мм<input id="arc41" type="number" step=".1" min=".05" max="30" value="1"></label><p>В тесных углах радиус уменьшается. В Gerber экспортируется круговая дуга. Для расчёта зазоров отклонение хорды до 0,001 мм.</p><button id="round41" class="blue">Проверить и применить</button>');
   $("round41").onclick=()=>labTry(()=>{
     const r=+$("arc41").value;
     if(!(r>=.05&&r<=30))throw Error("Радиус от 0,05 до 30 мм");
-    const path=filletPath(points(t,0),r).slice(1,-1);
+    const arcs=[],path=filletPath(points(t,0),r,arcs).slice(1,-1);
     if(!path.length||path.length>TRACK_VERTEX_LIMIT)throw Error("Проверьте количество изгибов");
-    checkCandidate([{...t,path}]);mark();t.path=path;labClose();refresh();
+    checkCandidate([{...t,path,w:t.w+.0021}]);mark();t.path=path;t.arcs42=arcs;labClose();refresh();
   });
 }
 function routeShape41(){
@@ -34200,9 +34408,12 @@ function shapedRoute(t,net,prepared,goal,normal,key){
     if(valid(path,minProbe)){ps=path;break}
   }
   if(!ps)return normal;
+  const arcs42=[];
   if(studioPrefs.smooth41){
-    const curved=filletPath(ps,.8);
-    if(valid(curved,minProbe))ps=curved;
+    const curved=filletPath(ps,.8,arcs42);
+    const safe=obstacles({...t,w:(narrow?floor:t.w)+.0021},draftTracks(),{gap:clearanceRule()},net);
+    if(valid(curved,safe))ps=curved;
+    else arcs42.length=0;
   }
   const path=[ps[0]],widths=[];
   for(let i=1;i<ps.length;i++){
@@ -34219,7 +34430,7 @@ function shapedRoute(t,net,prepared,goal,normal,key){
     }
   }
   if(path.length>TRACK_VERTEX_LIMIT+2||path.length<2)return normal;
-  return {path:path.slice(base.length,-1),shaped:path.slice(1,-1),widths,width:t.w};
+  return {path:path.slice(base.length,-1),shaped:path.slice(1,-1),arcs42,widths,width:t.w};
 }
 function drawWidthPreview(result,goal){
   $("neckPreview")?.remove();
@@ -34777,6 +34988,7 @@ function profileLinks(items,links,profile,net){
     if(!groups.has(name))groups.set(name,[]);
     groups.get(name).push(p);
   }
+  const assigned=new Map();
   for(const item of items){
     const a=item.a,ident=(a.model||"")+" "+a.v;
     item.hot=(a.lossW||0)>.12||/LDO|REGULATOR|DC.DC|MOSFET|AP2112|AMS1117/i.test(ident);
@@ -34784,14 +34996,22 @@ function profileLinks(items,links,profile,net){
     item.analog=/ADC|DAC|OPAMP|LM358|BME|INA\d|ANALOG/i.test(ident);
     item.clock=/XTAL|CRYSTAL|MHz|МГц|КВАРЦ/i.test(ident);
     item.digital=/STM32|ESP32|74HC|MCU|FPGA/i.test(ident);
-    if(a.type!=="C"&&!item.clock)continue;
+    const suppressor=/TVS|ESD|USBLC/i.test(ident);
+    if(a.type!=="C"&&!item.clock&&!suppressor)continue;
     for(let i=1;i<=a.n;i++){
       const k=a.id+"."+i,name=net.title(k);
-      if(!name||(!item.clock&&(!supplyName(name)||/GND|VSS/i.test(name))))continue;
-      const candidates=(groups.get(name)||[]).filter(p=>p.a!==a&&chip(p.a));
-      const dist=p=>Math.hypot(p.a.u-a.u,p.a.b-a.b);
-      const near=candidates.sort((p,q)=>dist(p)-dist(q))[0];
-      if(near)links.push([k,padKey(near),item.clock?32:profile==="power"?24:12,name]);
+      if(!name||(!suppressor&&!item.clock&&(!supplyName(name)||/GND|VSS/i.test(name))))continue;
+      if(suppressor&&supplyName(name))continue;
+      const candidates=(groups.get(name)||[]).filter(p=>p.a!==a&&(suppressor?
+        ["X","XP"].includes(p.a.type)||/CONNECTOR|USB.*TYPE/i.test(p.a.v):chip(p.a)));
+      const pinName=p=>DB[p.a.model]?.[2]?.[p.i]||"";
+      const rank=p=>(assigned.get(padKey(p))||0)*500+
+        (item.clock||suppressor||/VDD|VCC|AVCC|VDDA|VBAT/i.test(pinName(p))?0:250)+Math.hypot(p.a.u-a.u,p.a.b-a.b);
+      const near=candidates.sort((p,q)=>rank(p)-rank(q))[0];
+      if(!near)continue;
+      const key=padKey(near);
+      if(!item.clock&&!suppressor)assigned.set(key,(assigned.get(key)||0)+1);
+      links.push([k,key,suppressor?45:item.clock?32:profile==="power"?24:12,name]);
     }
   }
 }
@@ -34922,7 +35142,7 @@ function assemblyDistance41(){
 function readLibraryPart(mod,sym="",selected=""){
   const root=parseKiCadPCB(mod,"footprint");
   const name=root[1],parts=kcChildren(root,"pad"),n=parts.length;
-  if(n<2||n>24||typeof name!=="string"||!name.trim()||name.length>65)throw Error("Нужны 2–24 площадки и имя до 65 знаков");
+  if(n<2||n>176||typeof name!=="string"||!name.trim()||name.length>65)throw Error("Нужны 2–176 площадки и имя до 65 знаков");
   if(kcOne(root,"zone")||kcOne(root,"solder_mask_margin")||kcOne(root,"solder_paste_margin")||kcOne(root,"layer")?.[1]==="B.Cu")throw Error("Есть зоны, особые отступы или нижняя сторона");
   const pads=[],box=[Infinity,Infinity,-Infinity,-Infinity];
   for(const p of parts){
@@ -34965,7 +35185,7 @@ function readLibraryPart(mod,sym="",selected=""){
 }
 function importLibrary41(){
   $("catalog").close();
-  lab("KiCad · моя библиотека",'<p>Импорт площадок F.Cu или сквозных, с нумерацией 1–24. УГО строится по подписям. Контуры, графика символа и 3D из файла не переносятся. Габариты по площадкам нужно сверить. STEP или STL можно добавить отдельно в редакторе корпуса.</p><label>Посадочное место<input id="mod41" type="file" accept=".kicad_mod"></label><label>Символ, если есть<input id="sym41" type="file" accept=".kicad_sym"></label><label>Имя символа в сборнике<input id="symName41"></label><button id="modRead41">Проверить</button><p id="modPreview41"></p><button id="modStore41" disabled>Сохранить в мою библиотеку</button>');
+  lab("KiCad · моя библиотека",'<p>Импорт площадок F.Cu или сквозных, с нумерацией 1–176. УГО строится по подписям. Контуры, графика символа и 3D из файла не переносятся. Габариты по площадкам нужно сверить. STEP или STL можно добавить отдельно в редакторе корпуса.</p><label>Посадочное место<input id="mod41" type="file" accept=".kicad_mod"></label><label>Символ, если есть<input id="sym41" type="file" accept=".kicad_sym"></label><label>Имя символа в сборнике<input id="symName41"></label><button id="modRead41">Проверить</button><p id="modPreview41"></p><button id="modStore41" disabled>Сохранить в мою библиотеку</button>');
   let a,rev=0;
   const invalidate=()=>{rev++;a=null;$("modStore41").disabled=true;$("modPreview41").textContent=""};
   for(const k of ["mod41","sym41","symName41"])$(k).oninput=invalidate;
@@ -35094,6 +35314,693 @@ function reuseDialog41(){
     localStorage.setItem(blockKey41,JSON.stringify(rows.filter((_,k)=>i!==k)));reuseDialog41();
   });
   $("paste41").onclick=()=>labTry(()=>paste41(rows[+$("piece41").value].data,+$("blockX41").value,+$("blockY41").value,$("prefix41").value.trim(),$("common41").checked));
+}
+
+</script>
+    <script>
+// The SVG is the editable hit layer. Large copper fills have a bitmap display cache.
+let geometry42=null,renderTimer42,manual42=null;
+const meter42={frames:0,start:0,draw:0,pointer:0,solver:0,skips:0};
+function invalidate42(){
+  geometry42=null;
+  if(manual42){manual42.dead=true;manual42.worker.terminate();manual42=null}
+  if(route?.octi)route.octiResult=route.octiCache=route.distances=null;
+}
+function index42(){
+  if(geometry42?.board===d)return geometry42;
+  const bins=new Map(),pads=boardPads(),key=(x,y)=>x*10000+y;
+  const cells=(x,y,u,v,fn)=>{
+    for(let i=Math.floor(x/4);i<=Math.floor(u/4);i++)
+      for(let j=Math.floor(y/4);j<=Math.floor(v/4);j++)fn(key(i,j));
+  };
+  for(const p of pads){
+    const w=Math.max(p.w,p.a.r)/2,h=Math.max(p.h,p.a.r)/2;
+    cells(p.x-w,p.y-h,p.x+w,p.y+h,k=>{if(!bins.has(k))bins.set(k,[]);bins.get(k).push(p)});
+  }
+  return geometry42={board:d,pads,near(x,y,r){
+    const set=new Set();cells(x-r,y-r,x+r,y+r,k=>{for(const p of bins.get(k)||[])set.add(p)});return set;
+  }};
+}
+function snap42(x,y){
+  const limit=$("snap").checked?(route?.octi?Math.min(10,Math.max(3,z*.2)):10)/z:0;
+  let best=Infinity,hit="";
+  for(const p of index42().near(x,y,limit)){
+    const dx=Math.abs(p.x-x),dy=Math.abs(p.y-y),dist=Math.hypot(dx,dy);
+    if(dist>=best)continue;
+    const gap=chip(p.a)||p.a.footprint?Math.hypot(Math.max(0,dx-p.w/2),Math.max(0,dy-p.h/2)):dist-p.a.r/2;
+    if(gap<=limit){hit=padKey(p);best=dist}
+  }
+  return hit;
+}
+function moveCamera42(){
+  if(sch||route||pen||zoneDraft){draw();return}
+  const w=c.clientWidth/z,h=c.clientHeight/z;
+  c.setAttribute("viewBox",[cx-w/2,cy-h/2,w,h].join(" "));
+  const dots=c.querySelector("rect[fill='url(#dots)']");
+  if(dots)for(const [k,v] of Object.entries({x:cx-w/2,y:cy-h/2,width:w,height:h}))dots.setAttribute(k,v);
+  clearTimeout(renderTimer42);renderTimer42=setTimeout(draw,100);
+}
+function monitor42(){
+  let el=$("performance42");
+  if(el){el.remove();return}
+  el=document.createElement("output");el.id="performance42";
+  el.style.cssText="position:fixed;bottom:35px;left:50%;transform:translateX(-50%);z-index:7;color:white;background:#12334def;padding:5px 12px;border-radius:6px;pointer-events:none;font:12px monospace";
+  document.body.append(el);
+  let start=performance.now(),frames=0;
+  function tick(now){
+    if(!el.isConnected)return;
+    frames++;
+    if(now-start>=500){
+      el.textContent=Math.round(1000*frames/(now-start))+" FPS · кадр JS "+meter42.draw.toFixed(1)+" мс · курсор "+meter42.pointer.toFixed(1)+" мс · поиск "+meter42.solver.toFixed(1)+" мс";
+      frames=0;start=now;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+const fillTiles42=[];
+function raster42(svg){
+  let slot=0;
+  if(sch||!d.zones?.length||!objectVisible.zones||drag?.changed||typeof Path2D==="undefined")return;
+  for(const path of svg.querySelectorAll("g.pour path[d]")){
+    if(!path.getAttribute("d"))continue;
+    const b=path.getBBox(),k=Math.min(z*devicePixelRatio,3000/Math.max(b.width,b.height));
+    if(!b.width||!b.height||k<z*.65)continue;
+    const box=document.createElementNS(svg.namespaceURI,"foreignObject");
+    const geometry=path.getAttribute("d"),fill=getComputedStyle(path).fill;
+    const width=Math.ceil(k*b.width),height=Math.ceil(k*b.height);
+    const last=fillTiles42[slot];
+    let cv=last?.cv;
+    if(!cv||cv.width!==width||cv.height!==height||last.fill!==fill||last.geometry!==geometry){
+      cv=document.createElement("canvas");cv.width=width;cv.height=height;
+      cv.style.cssText="display:block;width:100%;height:100%";
+      const g=cv.getContext("2d");if(!g)continue;
+      g.scale(width/b.width,height/b.height);g.translate(-b.x,-b.y);
+      g.fillStyle=fill;g.fill(new Path2D(geometry),"evenodd");
+      if(slot<4&&width*height<3000000)fillTiles42[slot]={cv,geometry,fill};
+      else delete fillTiles42[slot];
+    }
+    slot++;
+    for(const a of ["x","y","width","height"])box.setAttribute(a,b[a]);
+    box.style.opacity=getComputedStyle(path).fillOpacity*getComputedStyle(path).opacity;
+    box.style.pointerEvents="none";box.dataset.bitmap42="";box.append(cv);
+    path.before(box);path.classList.add("raster42");
+  }
+  fillTiles42.length=Math.min(slot,4);
+}
+// Share the actual 45° solver, collision tests and push logic with the background preview.
+function manualWorker42(){
+  let d,route,layer,shoveEnabled,routingMode,studioPrefs,inputs,net,byPin;
+  const sch=0,$=k=>({value:inputs[k]}),nets=()=>net,boardPads=()=>d.pads,trackList=()=>d.tracks;
+  const boardRule=k=>d.rules[k],boardMounts=()=>d.holes,millRings=()=>d.rings,boardOutlinePoints=()=>d.boardOutline,
+    insideBoardProfile=p=>ringDistance(p,d.boardOutline)<=0,copperIds=()=>d.layers,
+    end=k=>byPin.get(k),pinOnLayer=(k,l)=>padOn(d.padsByKey.get(k),l);
+  self.onmessage=e=>{
+    const v=e.data;
+    if(v.board){
+      d=v.board;
+      d.padsByKey=new Map(d.pads.map(p=>[padKey(p),p]));
+      byPin=new Map(d.pads.map(p=>[padKey(p),[p.x,p.y]]));
+      net=k=>d.ids.get(k)||0;net.title=k=>d.names.get(net(k))||"";
+    }
+    const last=route?.octiCache;
+    route=v.route;route.octiCache=last;
+    layer=v.layer;inputs=v.inputs;shoveEnabled=v.push;routingMode=v.mode;
+    const value=octiPreview(v.cursor,v.key);
+    self.postMessage({value,seq:v.seq});
+  };
+}
+function spawnManual42(){
+  const fns=[RouteQueue,routeResult,routeSearch,spatialIndex,obstacleData,obstacles,segmentHit,distanceToSegment,padCornerRadius,padGap,segmentGap,
+    boardProfileDistance,outerDistance,boardSegmentClearance,boardEdgeDistance,ringDistance,blockedCopper,permits,netPairGap,clearanceRule,netClassForName,
+    powerProfile,voltageGap,voltageGapForDelta,tracePolicy,pairFloor,ruleMatches,segments,viaPads,stitchPads,points,hasCopper,
+    trackMinWidth,pinnedCopper,movableTrace,shovePlan,manualRouteLayers,routeOrigin,draftTracks,elbow45,octiPreview];
+  const body=manualWorker42.toString();
+  const code="const padKey="+padKey+",padOn="+padOn+",samePoint="+samePoint+",pairDist="+pairDist+",TRACK_VERTEX_LIMIT="+TRACK_VERTEX_LIMIT+";\n"+
+    fns.map(f=>f.toString()).join("\n")+"\n"+body.slice(body.indexOf("{")+1,-1);
+  const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+  try{return new Worker(url)}finally{URL.revokeObjectURL(url)}
+}
+function manualBoard42(){
+  const n=nets(),pads=index42().pads.map(({a,...p})=>({...p,a:{id:a.id,bottom:a.bottom}}));
+  const ids=new Map(pads.map(p=>[padKey(p),n(padKey(p))]));
+  for(const [id,name] of n.names)ids.set("@"+name,id);
+  const rules=Object.fromEntries(Object.keys(boardRuleSpec).map(k=>[k,boardRule(k)]));
+  const {w,h,stitches,matrix41,keepouts,netClasses,netStyles,powerNets,constraints}=d;
+  return {w,h,pads,ids,names:n.names,rules,tracks:trackList(),layers:copperIds(),boardOutline:d.boardOutline&&boardOutlinePoints(d),
+    holes:boardMounts(d),rings:millRings(d),stitches,matrix41,keepouts,netClasses,netStyles,powerNets,constraints};
+}
+function preview42(hover){
+  const before=performance.now();
+  try{
+    if(!route?.octi||routingMode==="free"||d.tracks.length<40&&d.parts.length<150||route.noWorker42||
+       (hover&&(studioPrefs.neck41||studioPrefs.smooth41))) {
+      if(manual42)invalidate42();
+      updateOctiPreview(hover);return;
+    }
+    if(!manual42||manual42.owner!==route||manual42.board!==d||manual42.mode!==routingMode){
+      invalidate42();
+      const worker=spawnManual42(),q=manual42={worker,owner:route,board:d,mode:routingMode,seq:0};
+      q.send=()=>{
+        if(q.dead||!q.next)return;
+        const v=q.next;q.next=null;q.busy=true;q.start=performance.now();
+        if(!q.sent){v.board=manualBoard42();q.sent=true}
+        worker.postMessage(v);
+      };
+      worker.onerror=e=>{
+        if(q.dead)return;
+        console.warn("Предпросмотр",e.message);
+        if(route===q.owner){route.noWorker42=true;invalidate42();updateOctiPreview(q.hover)}
+      };
+      worker.onmessage=({data})=>{
+        if(q.dead||route!==q.owner||d!==q.board)return;
+        meter42.solver=performance.now()-q.start;q.busy=false;
+        if(data.seq===q.seq&&q.layer===layer&&samePoint(q.at,cursor)&&q.rev===route.bends.length&&q.width===$("width").value&&q.flip===route.flip){
+          q.ready=data.seq;updateOctiPreview(q.hover,data.value);
+        }
+        q.send();
+      };
+    }
+    const q=manual42;
+    q.hover=hover;q.rev=route.bends.length;q.at=cursor.slice();q.width=$("width").value;q.flip=route.flip;q.layer=layer;
+    const {a,bends,flip,resume,width,transitions,viaSize,tapA,tapB,hoverTap}=route;
+    q.next={seq:++q.seq,route:{a,bends,flip,resume,width,transitions,viaSize,tapA,tapB,hoverTap},cursor:q.at,
+      key:hoverTap?find(hoverTap.id)?.a||hover:hover,layer,mode:routingMode,push:shoveEnabled,inputs:{width:q.width,grid:$("grid").value}};
+    closestOctiKey=hover;
+    const line=$("rubber");
+    if(line){
+      const ps=activeRoutePoints(),p=[...ps,...elbow45(ps.at(-1),cursor,!flip),cursor];
+      line.setAttribute("points",p.map(a=>a.join(",")).join(" "));line.setAttribute("stroke","#e0af56");
+      $("routeClearance").setAttribute("points","");$("shovePreview").replaceChildren();
+      $("block42")?.remove();$("gapTag41")?.remove();$("neckPreview")?.remove();
+      $("routeReadout").textContent="Поиск пути…";
+    }
+    if(q.busy)meter42.skips++;else q.send();
+  }finally{meter42.pointer=performance.now()-before}
+}
+
+</script>
+    <script>
+// A stored arc is only emitted if the current samples still describe that circle.
+// Any edit to a sample or a change of layer falls back to the editable segments.
+function circular42(s){
+  const t=s.t;
+  if(!Array.isArray(t.arcs42)||t.widths||t.vias?.length)return null;
+  const arc=t.arcs42.find(a=>a?.i===s.i);
+  if(!arc||!Array.isArray(arc.c)||arc.c.length!==2||!arc.c.every(Number.isFinite)||
+     !Number.isInteger(arc.n)||arc.n<2||arc.n+s.i>t.path.length||typeof arc.cw!=="boolean")return null;
+  const {c,n,cw}=arc,ps=points(t,0),r=pairDist(s.a,c);
+  if(!(r>.005&&r<=30.001))return null;
+  let sweep=0;
+  for(let i=s.i;i<s.i+n;i++){
+    const a=ps[i],b=ps[i+1],x=a[0]-c[0],y=a[1]-c[1],u=b[0]-c[0],v=b[1]-c[1];
+    const theta=Math.atan2(x*v-y*u,x*u+y*v)*(cw?1:-1);
+    if(!(theta>0)||Math.abs(pairDist(b,c)-r)>.000002||r*(1-Math.cos(theta/2))>.001004)return null;
+    sweep+=theta;
+  }
+  if(sweep>Math.PI)return null;
+  return {...arc,end:ps[s.i+n]};
+}
+function obstruction42(goal,key,width){
+  const origin=route.bends.at(-1)||routeOrigin();
+  const {pads,copper}=routeObstacles(key),net=nets();
+  let hit,nearest=Infinity;
+  function consider(k,id,pt,gap,kind){
+    const limit=Math.max(netPairGap(route.a,k,net),d.matrix41?.[0][kind]||0);
+    if(gap+1e-7>=limit)return;
+    const dist=pairDist(origin,pt);
+    if(dist<nearest){nearest=dist;hit={id,pt,limit}}
+  }
+  const ps=[origin,...elbow45(origin,goal,!route.flip),goal];
+  for(let i=1;i<ps.length;i++){
+    const a=ps[i-1],b=ps[i];
+    for(const p of pads){
+      const k=p.t?.a??padKey(p);
+      consider(k,p.t?.id||k,[p.x,p.y],padGap(p,a,b)-width/2,p.t?2:1);
+    }
+    for(const s of copper)consider(s.t.a,s.t.id,traceLocation(a,b,s.a,s.b),segmentGap(a,b,s.a,s.b)-(width+s.t.w)/2,0);
+  }
+  if(!hit)return false;
+  c.insertAdjacentHTML("beforeend",'<circle id="block42" pointer-events="none" cx="'+hit.pt[0]+'" cy="'+hit.pt[1]+'" r="'+Math.max(.7,9/z)+'" fill="#fd654b33" stroke="#ff6258" stroke-width="'+2/z+'"/>');
+  msg("Мешает "+hit.id+" · нужен зазор "+hit.limit.toFixed(2)+" мм · V сменить слой");
+  return true;
+}
+function attachNearest42(){
+  if(!route?.octi)return msg("Начните трассу от контакта");
+  const net=nets(),a=route.a,origin=route.bends.at(-1)||routeOrigin(),ok=planeConnections(draftTracks(),clearanceRule());
+  const candidates=boardPads().filter(p=>padKey(p)!==a&&net(a)&&net(a)===net(padKey(p))&&padOn(p,layer)&&!ok({a,b:padKey(p)}));
+  candidates.sort((p,q)=>pairDist(origin,[p.x,p.y])-pairDist(origin,[q.x,q.y]));
+  if(!candidates.length)return msg("На слое нет свободного вывода той же цепи");
+  const key=padKey(candidates[0]);route.hoverTap=null;cursor=end(key,0);
+  if(!finishWire(key))preview42(key);
+}
+function dragCheck42(a,preview=false){
+  const t=find(a.id);
+  if(!a.before||!t||t.type||!a.changed)return true;
+  const moved=trackList().filter(q=>a.before.has(q.id)&&JSON.stringify(points(q,0))!==JSON.stringify(a.before.get(q.id).pts));
+  if(!moved.length)return true;
+  const changes=new Set(moved.map(q=>q.id));
+  for(const q of moved){
+    delete q.arcs42;
+    if(!q.vias?.length&&!q.widths&&!q.pair&&!pinnedCopper(q))q.path=trimLine(points(q,0)).slice(1,-1);
+  }
+  const before=()=>{d.tracks=d.tracks.map(q=>a.before.get(q.id)?.q||q)};
+  try{
+    if(routingMode==="push"&&movableTrace(t)){
+      const net=nets(),alias=k=>net(k)||k;alias.title=net.title;
+      const plan=shovePlan(t,alias,preview?55:250);
+      for(const q of plan||[]){Object.assign(find(q.id),q);changes.add(q.id)}
+    }
+    const next=d.tracks;before();
+    checkCandidate(next.filter(q=>changes.has(q.id)))
+    d.tracks=next;
+    return true;
+  }catch(e){before();msg((preview?"Конфликт · ":"Перенос отменён · ")+e.message);return false}
+}
+
+let dragTimer42;
+function dragPreview42(a){
+  clearTimeout(dragTimer42);
+  dragTimer42=setTimeout(()=>{
+    if(a!==drag||sch||!a.before)return;
+    const board=d;
+    let overlay="";
+    try{
+      d={...board,tracks:copy(board.tracks)};
+      reconnectMoved(a);
+      const pending=find(a.id),ok=dragCheck42(a,true);
+      const show=ok?trackList().filter(t=>t.id===a.id||a.before.has(t.id)&&
+        JSON.stringify(points(t,0))!==JSON.stringify(a.before.get(t.id).pts)):[pending];
+      for(const t of show)overlay+='<polyline data-drag42="" points="'+points(t,0).map(p=>p.join(",")).join(" ")+
+        '" fill="none" stroke="'+(ok?"#20e49d":"#ff534c")+'" stroke-width="'+(t.w+2/z)+'" opacity=".8" pointer-events="none"/>';
+      if(ok)msg("Перенос · "+show.length+" трасс · отпустите для применения");
+    }finally{d=board}
+    c.insertAdjacentHTML("beforeend",overlay);
+  },100);
+}
+
+</script>
+    <script>
+// Region selection concerns whole nets' edges, not clipping copper at the box.
+function localTargets42(tracks,scope){
+  if(scope==="errors"){
+    const ids=new Set(allFindings().filter(q=>!q.advisory).flatMap(q=>[q.id,...q.objects||[]]));
+    return tracks.filter(t=>ids.has(t.id));
+  }
+  if(scope!=="area")return tracks.filter(t=>scope==="all"||(scope==="pending"?!hasCopper(t):t.id===sel));
+  const [x,y,u,v]=["x","y","u","v"].map(k=>+$("region42"+k).value);
+  if(x>=u||y>=v)return [];
+  const box={x:(x+u)/2,y:(y+v)/2,w:u-x,h:v-y,shape:"rect"};
+  return tracks.filter(t=>{
+    const ps=hasCopper(t)?points(t,0):[end(t.a,0),end(t.b,0)];
+    return ps.slice(1).some((b,i)=>padGap(box,ps[i],b)<=t.w/2);
+  });
+}
+function routePressure42(){
+  const tracks=localTargets42(planTracks(),$("routeScope").value),step=Math.max(2,Math.max(d.w,d.h)/60);
+  const cv=$("routePreview"),g=cv.getContext("2d");cv.hidden=false;
+  solverPreview([],true);
+  const cells=new Map();
+  for(const t of tracks){
+    const a=end(t.a,0),b=end(t.b,0),n=Math.ceil(pairDist(a,b)*3/step)||1,seen=new Set();
+    for(let i=0;i<=n;i++){
+      const [x,y]=a.map((v,k)=>Math.floor((v+(b[k]-v)*i/n)/step));
+      const key=x+","+y;if(seen.has(key))continue;seen.add(key);
+      cells.set(key,(cells.get(key)||0)+(t.w+clearanceRule())/step);
+    }
+  }
+  for(const [key,val] of cells){
+    const [x,y]=key.split(",").map(Number);
+    g.fillStyle="hsla("+Math.max(0,125-125*val)+",92%,55%,.65)";
+    g.fillRect(x*step,y*step,Math.min(step,d.w-x*step),Math.min(step,d.h-y*step));
+  }
+  $("routeInfo").textContent=tracks.length+" связей · шаг "+step.toFixed(1)+" мм · красный — сумма ширин и зазоров на прямых связях ≥ ширины ячейки. Это оценка до обхода препятствий.";
+}
+function draft42(result,targets,rules){
+  if(!result.size)return;
+  const btn=$("draft42");btn.hidden=false;
+  btn.onclick=()=>{
+    btn.hidden=true;
+    const original=d,board=copy(d),ids=new Set(targets.map(t=>t.id));
+    board.clearance=rules.gap;
+    for(const t of board.tracks)if(ids.has(t.id))clearCopper(t);
+    board.tracks=board.tracks.filter(t=>!result.has(t.id)).concat(copy([...result.values()]));
+    try{
+      d=board;validateBoard(copy(d));
+      const issue=layoutFindings().find(e=>!e.advisory);
+      if(issue)throw Error(issue.message);
+    }catch(e){$("routeInfo").textContent="Копия не создана · "+e.message;return}
+    finally{d=original}
+    $("router").close();newVersion(board,"Черновик · "+result.size+" дорожек");sel="";view(0);
+    displayFindings(allFindings());msg("Незавершённый вариант · перед выпуском проверьте DRC");
+  };
+}
+function returnGrid42(){
+  const zones=filledZones(),layers=copperIds(),grid={},pitch=Math.max(.65,d.w/180,d.h/180);
+  const width=Math.ceil(d.w/pitch)+1;
+  for(const [i,l] of layers.entries()){
+    const refs=[layers[i-1],layers[i+1]].filter(x=>x!=null);
+    const data=new Uint8Array(width*(Math.ceil(d.h/pitch)+1));
+    for(let j=0;j<data.length;j++){
+      const pt=[j%width*pitch,Math.floor(j/width)*pitch];
+      if(refs.some(layer=>groundAt(layer,pt,zones)))data[j]=1;
+    }
+    grid[l]=data;
+  }
+  return {grid,width,pitch};
+}
+
+</script>
+    <script>
+// No mutation of the project or undo stack. Probe difficult nets on each candidate.
+function placementTrial42(map){
+  const before=d;
+  try{
+    d=copy(before);
+    for(const [{a,fixed},q] of map)if(!fixed)
+      Object.assign(find(a.id),{x:q.x-q.ox,y:q.y-q.oy,angle:q.angle});
+    d.tracks=d.tracks.filter(t=>!t.openEnd);d.tracks.forEach(clearCopper);
+    const net=nets(),routes=[],gap=clearanceRule(),rules={step:.5,both:true,vias:true,diameter:.7,drill:.3,gap,maxNodes:1700};
+    const weight=t=>routingWeight(net.title(t.a),"speed")*Math.sqrt(pairDist(end(t.a,0),end(t.b,0)));
+    const sample=planTracks().filter(t=>!t.tapA&&!t.tapB).sort((a,b)=>weight(b)-weight(a)).slice(0,12);
+    let loss=0;
+    for(const t of sample){
+      const gen=routeSearch(t,routes,rules,net);let r;
+      do{r=gen.next()}while(!r.done);
+      if(!r.value){loss+=135;continue}
+      routes.push(r.value);loss+=trackLength(r.value)+25*r.value.vias.length;
+    }
+    return {loss,total:sample.length,ok:routes.length,vias:viaPads(routes).length};
+  }finally{d=before}
+}
+function antenna42(){
+  const modules=d.parts.filter(a=>/ESP32|WROOM|WROVER/i.test(a.model||a.v));
+  if(!modules.length)return msg("Добавьте модуль ESP32 на плату");
+  lab("Зона антенны ESP32",'<p>Укажите прямоугольник по чертежу именно вашего модуля в координатах PCB. На всех слоях запрещается медь. Модуль будет закреплён. При переносе потребуется обновить зону.</p>'+
+    '<select id="rf42">'+labOptions(modules.map(a=>[a.id,a.id+" · "+a.v]),sel)+'</select>'+
+    '<div class="grid42">'+["X","Y","Ширина","Высота"].map((k,i)=>'<label>'+k+', мм<input id="rf42'+i+'" type="number" step="any"></label>').join("")+'</div>'+
+    '<p id="rf42hint"></p><button id="rf42apply" class="blue">Применить</button> <button id="rf42clear">Удалить зону</button>');
+  const load=()=>{
+    const a=find($("rf42").value),bounds=mechanicalBox(a),box=d.keepouts?.find(k=>k.antenna42===a.id)?.box;
+    $("rf42hint").textContent="Границы корпуса X, Y, X₂, Y₂ · "+bounds.map(v=>v.toFixed(2)).join(" / ");
+    for(let i=0;i<4;i++)$("rf42"+i).value=box?box[i]-(i>1?box[i-2]:0):"";
+    $("rf42clear").disabled=!box;
+  };
+  $("rf42").onchange=load;load();
+  function save(remove){
+    const a=find($("rf42").value),keepouts=(d.keepouts||[]).filter(k=>k.antenna42!==a.id);
+    if(!remove){
+      const [x,y,w,h]=Array.from({length:4},(_,i)=>$("rf42"+i).valueAsNumber);
+      if(!(x>=0&&y>=0&&w>0&&h>0&&x+w<=d.w&&y+h<=d.h))throw Error("Проверьте границы зоны");
+      const box=[x,y,x+w,y+h];
+      for(const kind of ["parts","copper"])keepouts.push({kind,box,antenna42:a.id});
+      const old=d;
+      try{
+        d={...d,keepouts};
+        const issue=keepFindings().find(e=>e.id===a.id);
+        if(issue)throw Error("Зона пересекает площадки или нарушен зазор");
+      }finally{d=old}
+    }
+    mark();d.keepouts=keepouts;if(!remove)a.locked=true;labClose();view(0);displayFindings(keepFindings());
+  }
+  $("rf42apply").onclick=()=>labTry(()=>save(false));$("rf42clear").onclick=()=>save(true);
+}
+
+</script>
+    <script>
+function compatible42(k){
+  if(!Object.hasOwn(DB,k))return [];
+  const [cat,pkg,pins]=DB[k];
+  return Object.keys(DB).filter(q=>q!==k&&DB[q][0]===cat&&DB[q][1]===pkg&&
+    DB[q][2].length===pins.length&&pins.every((name,i)=>name===DB[q][2][i]&&role(k,i)===role(q,i)));
+}
+function card42(k){
+  const a=examplePart(k),b=packageBounds(a),pkg=DB[k][1],doc=docs41[k]?.[0];
+  return '<p>Габарит по модели и площадкам '+(b.x1-b.x0).toFixed(2)+' × '+(b.y1-b.y0).toFixed(2)+
+    ' мм · '+(meshBounds[pkg]?'3D по сетке':'типовая геометрия')+'</p>'+
+    (/^https?:\/\//i.test(doc)?'<a href="'+esc(doc)+'" target="_blank" rel="noopener noreferrer">Документация из каталога</a>':'');
+}
+function manager42(){
+  const parts=d.parts.filter(a=>!power(a));
+  if(!parts.length)return msg("Добавьте компонент");
+  lab("Менеджер компонентов",'<select id="part42">'+labOptions(parts.map(a=>[a.id,a.id+" · "+a.v]),sel)+'</select><div id="card42"></div>');
+  const render=()=>{
+    const a=find($("part42").value),k=a.model,spec=a.spec42||{},lib=chip(a),net=nets(),b=packageBounds(a);
+    const pins=Array.from({length:a.n},(_,i)=>[i+1,a.pinNames?.[i]||(lib?DB[k][2][i]:"")||"—",lib?functionName(k,i):"—",net.title(a.id+"."+(i+1))||"—"]);
+    const matches=lib&&!a.footprint&&!a.customModel&&!a.pinNames?compatible42(k):[];
+    const peers=parts.filter(p=>p.model===k&&p.type===a.type&&p.v===a.v&&JSON.stringify(p.footprint)===JSON.stringify(a.footprint)&&
+      JSON.stringify(p.pinNames)===JSON.stringify(a.pinNames)&&p.n===a.n&&!p.customModel);
+    const url=spec.link??(componentReferences[k]?.[2]||docs41[k]?.[0]||"");
+    const fields=[["mpn","MPN",k||""],["maker","Производитель",""],["link","Документация",url],["electrical","Электрические параметры",docs41[k]?.[1]||""]];
+    $("card42").innerHTML='<p>'+esc(a.footprint?.name||(lib?DB[k][1]:a.type))+' · '+(b.x1-b.x0).toFixed(2)+' × '+(b.y1-b.y0).toFixed(2)+' мм · '+
+      (a.customModel?"собственная 3D":lib&&meshBounds[DB[k][1]]?"3D по сетке":"типовая 3D")+
+      (/^https?:\/\//i.test(url)?' · <a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Документ</a>':'')+'</p>'+
+      '<div class="grid42">'+fields.map(([id,label])=>'<label>'+label+'<input maxlength="2048" id="part42'+id+'"></label>').join("")+'</div>'+
+      '<details><summary>Выводы и цепи · '+a.n+'</summary><div class="list42"><table>'+
+      pins.map(row=>'<tr>'+row.map(v=>'<td>'+esc(String(v))+'</td>').join("")+'</tr>').join("")+'</table></div></details>'+
+      '<label><input id="verified42" type="checkbox" '+(spec.verified==="yes"?"checked":"")+'>Я сверил распиновку по документации</label>'+
+      '<details><summary>SPICE · текст модели для лаборатории</summary><textarea id="spice42" maxlength="16384" rows="5"></textarea><p>Хранится с проектом. Для запуска перенесите в цепь SPICE и задайте узлы.</p></details>'+
+      (matches.length?'<label>Замена с совпадающими корпусом, именами и ролями выводов<select id="analog42">'+labOptions([["","Оставить модель"],...matches.map(q=>[q,q])],"")+'</select></label><p id="analogHint42"></p>':'<p>Точных совпадений по выводам для замены нет.</p>')+
+      (peers.length>1&&peers.includes(a)?'<label><input type="checkbox" id="batch42">Применить ко всем · '+esc(peers.map(p=>p.id).join(", "))+'</label>':'')+
+      '<button class="blue" id="commitPart42">Сохранить</button> <button id="loc42">Показать на плате</button>';
+    for(const [id,,fallback] of fields)$("part42"+id).value=spec[id]??fallback;
+    $("spice42").value=spec.spice||"";
+    $("loc42").onclick=()=>{labClose();view(0);choose(a.id);centerSelection()};
+    if(matches.length)$("analog42").onchange=()=>{
+      const q=$("analog42").value;
+      $("analogHint42").textContent=q?"Проверьте электрическую совместимость. Карточка и отметка сверки будут сброшены. "+(docs41[q]?.[1]||""):"";
+    };
+    $("commitPart42").onclick=()=>labTry(()=>{
+      const q=$("analog42")?.value,ids=($("batch42")?.checked?peers:[a]).map(p=>p.id);
+      const next=copy(d);
+      for(const p of next.parts.filter(p=>ids.includes(p.id))){
+        if(q){
+          if(!matches.includes(q)||p.locked||p.fixed)throw Error("Проверьте фиксацию и совместимость "+p.id);
+          p.model=q;p.v=q;delete p.spec42;
+        }else p.spec42={...Object.fromEntries(fields.map(([id])=>[id,$("part42"+id).value])),
+          verified:$("verified42").checked?"yes":"no",spice:$("spice42").value};
+      }
+      validateBoard(copy(next));mark();d=next;labClose();refresh();msg("Обновлено деталей "+ids.length+" · Ctrl+Z отмена");
+    });
+  };
+  $("part42").onchange=render;render();
+}
+
+</script>
+    <script>
+function ecoDiff42(before,after){
+  let a,b;
+  try{a=JSON.parse(before||"[]");b=JSON.parse(after||"[]")}catch{return "Повреждена запись сверки"}
+  if(!Array.isArray(a)||!Array.isArray(b))return "Неизвестный формат";
+  const rows=[];
+  const diff=(label,x,y)=>{
+    if(x!==y)rows.push(esc(label+" · "+(x||"—")+" → "+(y||"—")));
+  };
+  (Math.max(a.length,b.length)>2?["Модель","Номинал","Корпус","Число выводов"]:["Начало","Конец"]).forEach((k,i)=>diff(k,a[i],b[i]));
+  const pins=[a,b].map(x=>Array.isArray(x[4])?x[4]:[]);
+  for(let i=0;i<Math.max(...pins.map(q=>q.length));i++)diff("Контакт "+(i+1),pins[0][i],pins[1][i]);
+  return rows.join("<br>");
+}
+function reverseEco42(){
+  const net=nets(),tracks=trackList().filter(t=>t.bridge&&hasCopper(t)&&!t.tapA&&!t.tapB&&!t.openEnd);
+  function reason(t){
+    const [a,b]=[t.a,t.b].map(k=>find(k.split(".")[0]));
+    if(!a||!b||(a.page||0)!==(b.page||0))return "Разные листы · используйте метки";
+    if(net.conflict||!net(t.a)||net(t.a)!==net(t.b)||net.title(t.a)!==t.bridge)return "Конфликт имён";
+    if(t.locked||t.fixed)return "Закреплено";
+    return "";
+  }
+  lab("Перенос PCB → Э3",'<p>Превратить выбранные соединения именованных цепей в явные линии на схеме. Медь и имена сохранятся. Детали и номиналы уже общие.</p><div class="list42">'+
+    (tracks.map((t,i)=>'<label><input id="back42'+i+'" type="checkbox" '+(reason(t)?"disabled":"")+'>'+esc([t.id,t.bridge,t.a+" → "+t.b,reason(t)].filter(Boolean).join(" · "))+'</label>').join("")||"Нет подходящих дорожек")+
+    '</div><button id="commitEco42" class="blue">Создать линии на Э3</button>');
+  $("commitEco42").onclick=()=>labTry(()=>{
+    const ids=new Set(tracks.filter((t,i)=>!reason(t)&&$("back42"+i).checked).map(t=>t.id));
+    if(!ids.size)throw Error("Отметьте соединения");
+    const next=copy(d);
+    for(const t of next.tracks)if(ids.has(t.id)){
+      const a=end(t.a,1),b=end(t.b,1);delete t.bridge;
+      t.sheet=a[0]===b[0]||a[1]===b[1]?[]:[[b[0],a[1]]];
+    }
+    const before=d;
+    try{
+      d=next;validateBoard(copy(d));const after=nets();
+      if(after.conflict||boardPads().some(p=>net.title(padKey(p))!==after.title(padKey(p))))throw Error("Изменение нарушит состав цепи");
+    }finally{d=before}
+    mark();d=next;labClose();sel=[...ids][0];sheetIndex=find(find(sel).a.split(".")[0]).page||0;view(1);choose(sel);centerSelection();
+  });
+}
+
+</script>
+    <script>
+// TI SNLA187 fig. 5-1. Equal parallel traces, adjacent continuous planes assumed.
+function line42(width,layer,gap){
+  const s=stackupOf(),i=copperIds().indexOf(layer),t=s.copperUm[i]/1000;
+  const inner=i>0&&i<s.copperUm.length-1,above=s.dielectricMm[i-1],below=s.dielectricMm[i];
+  const h=inner?(above+below)/2:(above??below);
+  const er=inner?s.er:(s.er+1)/2+(s.er-1)/(2*Math.sqrt(1+12*h/width));
+  const z=inner?60/Math.sqrt(er)*Math.log(1.9*(2*h+t)/(.8*width+t)):approximateImpedance(width,layer);
+  const valid=z>0&&(!inner||Math.abs(above-below)<.001);
+  return {z:valid?z:null,diff:valid?2*z*(1-(inner?.347:.48)*Math.exp(-(inner?2.9:.96)*gap/h)):null,ps:Math.sqrt(er)/.299792458};
+}
+function groupPlan42(ids,target,height){
+  const before=d,built=[];
+  try{
+    d=copy(d);
+    for(const id of ids){
+      const t=find(id);
+      if(!t||!hasCopper(t)||t.locked||t.fixed||pinnedCopper(t)||t.widths)throw Error(id+" · нужна свободная дорожка постоянной ширины");
+      if(trackLength(t)>target+.005)throw Error(id+" · нельзя укоротить змейкой");
+      if(target-trackLength(t)<=.005)continue;
+      let next,error;
+      for(const s of listTunableSegments(t).sort((a,b)=>pairDist(b.a,b.b)-pairDist(a.a,a.b))){
+        try{next=makeMeander(t,s.i,target,height).tracks[0];break}catch(e){error=e}
+      }
+      if(!next)throw Error(id+" · "+(error?.message||"нет места"));
+      d.tracks[d.tracks.indexOf(t)]=next;built.push(next);
+    }
+    if(!built.length)throw Error("Указанная длина уже достигнута");
+    validateBoard(copy(d));
+    const err=allFindings(false).find(e=>!e.advisory&&[e.id,...e.objects||[]].some(id=>ids.includes(id)));
+    if(err)throw Error(err.message);
+    return built;
+  }finally{d=before}
+}
+function groupTune42(){
+  const tracks=trackList().filter(hasCopper),net=nets(),zones=filledZones();
+  if(!tracks.length)return msg("Сначала проложите дорожки");
+  const presets={USB:[90,/USB|D[+-]$/i],Ethernet:[100,/ETH|RX[+-]|TX[+-]/i],CAN:[120,/CAN/i],SPI:[50,/MISO|MOSI|SPI|SCK/i],SDRAM:[50,/SDRAM|DQ|DQS|SDCLK/i]};
+  lab("Согласование длин и задержек",'<div class="grid42"><label>Подбор линий<select id="iface42">'+labOptions([["","Вручную"],...Object.keys(presets).map(k=>[k,k])],"")+'</select></label>'+
+    '<label>Цель, Ом<input type="number" id="ohm42" value="90"></label><label>Зазор пары, мм<input type="number" step=".01" id="gap42" value=".2"></label>'+
+    '<label>Длина, мм<input id="length42" type="number" step=".01" placeholder="Максимальная"></label><label>Амплитуда до, мм<input type="number" id="height42" value="5"></label></div>'+
+    '<div class="list42"><table><thead><tr><th>Трасса</th><th>мм</th><th>пс</th><th>Z₀ / Zдиф, Ом</th><th>Без GND</th></tr></thead><tbody id="lines42"></tbody></table></div>'+
+    '<p id="skew42"></p><small>Ориентиры редактируются. Для SPI и SDRAM сравнивается Z₀. Параллельные линии равной ширины, указанный зазор, соседние опорные слои. Для несимметричных внутренних слоёв Z не выводится. Задержка без переходов и корпусов. Проверьте стек у изготовителя.</small>'+
+    '<p><button id="try42">Предпросмотр змейки</button> <button class="blue" id="apply42" disabled>Применить группу</button></p><canvas id="tune42" width="600" height="180" style="max-width:100%" hidden></canvas>');
+  let plan;
+  const gaps=tracks.map(t=>referenceGaps([t],zones).length);
+  $("lines42").innerHTML=tracks.map((t,i)=>'<tr><td><label><input id="line42'+i+'" type="checkbox" '+(t.id===sel?"checked":"")+'>'+esc(t.id+" · "+net.title(t.a))+'</label></td><td>'+trackLength(t).toFixed(2)+'</td><td id="ps42'+i+'"></td><td id="z42'+i+'"></td><td>'+gaps[i]+'</td></tr>').join("");
+  const pick=()=>tracks.filter((t,i)=>$("line42"+i).checked);
+  const reset=()=>{
+    $("labError").textContent="";$("tune42").hidden=$("apply42").disabled=true;
+    const profile=$("iface42").value,gap=+$("gap42").value,delays=[];
+    tracks.forEach((t,i)=>{
+      const seg=segments(t),data=seg.map(s=>line42(s.t.w,s.layer,gap));
+      const delay=seg.reduce((n,s,j)=>n+data[j].ps*pairDist(s.a,s.b),0);
+      if($("line42"+i).checked)delays.push(delay);
+      $("ps42"+i).textContent=delay.toFixed(1);
+      const fmt=k=>data.every(q=>q[k]!=null)?[...new Set(data.map(q=>Math.round(q[k])))].join("…"):"—";
+      $("z42"+i).textContent=fmt("z")+" / "+fmt("diff");
+      const key=["SPI","SDRAM"].includes(profile)?"z":"diff",target=+$("ohm42").value;
+      $("z42"+i).style.color=data.some(q=>q[key]===null||Math.abs(q[key]-target)>target*.1)?"#e67925":"";
+    });
+    $("skew42").textContent="Выбрано "+delays.length+" · разброс "+(delays.length?Math.max(...delays)-Math.min(...delays):0).toFixed(1)+" пс · оранжевый — вне ±10% или нет оценки";
+  };
+  $("iface42").onchange=e=>{
+    const q=presets[e.target.value];if(q){
+      $("ohm42").value=q[0];tracks.forEach((t,i)=>$("line42"+i).checked=q[1].test(net.title(t.a)));
+    }
+    reset();
+  };
+  document.querySelectorAll(".lab input").forEach(i=>i.oninput=reset);reset();
+  $("try42").onclick=()=>labTry(()=>{
+    const list=pick();if(!list.length)throw Error("Отметьте трассы");
+    plan=groupPlan42(list.map(t=>t.id),+$("length42").value||Math.max(...list.map(trackLength)),+$("height42").value);
+    const cv=$("tune42"),g=cv.getContext("2d"),scale=Math.min(580/d.w,165/d.h);
+    cv.hidden=$("apply42").disabled=false;
+    g.setTransform(1,0,0,1,0,0);g.fillStyle="#102038";g.fillRect(0,0,600,180);
+    g.translate(300-scale*d.w/2,90-scale*d.h/2);g.scale(scale,scale);
+    for(const t of [...tracks,...plan]){
+      g.strokeStyle=plan.includes(t)?"#2eddba":"#576785";g.lineWidth=(plan.includes(t)?2:1)/scale;
+      g.beginPath();for(const p of points(t,0))g.lineTo(...p);g.stroke();
+    }
+  });
+  $("apply42").onclick=()=>labTry(()=>{commitPairTracks(plan);labClose()});
+}
+
+</script>
+    <script>
+// Screening estimates. A via carries the specified branch current through its plated wall.
+function samples42(q,plating,viaLimit){
+  const net=nets(),zones=filledZones(),load=thermalSettings().load;
+  const rows=[];
+  for(const t of trackList().filter(hasCopper)){
+    const name=net.title(t.a),amps=(t.branchCurrent??netDemand(name,net))*load;
+    const gaps=new Set(referenceGaps([t],zones).map(s=>s.i)),list=[];
+    for(const s of segments(t)){
+      const um=copperThickness(s.layer),w=s.t.w,length=pairDist(s.a,s.b);
+      const r=traceResistance(length,w,um),need=currentTraceWidth(amps,um,stackupOf().riseC);
+      list.push({...s,r,density:amps*1000/(um*w),over:need/w,need,gap:+gaps.has(s.i)});
+    }
+    const ids=copperIds(),stack=stackupOf(),at=[t.l,...(t.viaLayers||[])];
+    for(const [j,p] of viaPads([t]).entries()){
+      const a=[p.x,p.y],dia=p.hole,area=Math.PI*(dia+plating/1000)*plating/1000;
+      const i=ids.indexOf(at[j]??(t.l^(j%2))),k=ids.indexOf(at[j+1]??(t.l^((j+1)%2)));
+      const height=stack.dielectricMm.slice(Math.min(i,k),Math.max(i,k)).reduce((x,y)=>x+y,0);
+      list.push({t,a,b:a,via:true,r:.0000172*height/area,density:amps/area,over:amps/viaLimit,gap:0});
+    }
+    const total=list.reduce((sum,s)=>sum+s.r,0)*amps*1000;
+    for(const s of list)rows.push({...s,id:t.id,amps,name,total,drop:s.r*amps*1000,
+      power:s.r*amps*amps*1000,limit:(powerProfile(name)?.maxDropV||0)*1000});
+  }
+  return rows;
+}
+function maps42(){
+  const modes=[["temp","Температура","°C"],["density","Плотность тока","А/мм²"],["drop","Падение на участке","мВ"],
+    ["power","Потери","мВт"],["over","Нагрузка / ориентир","×"],["via","Ток перехода","А"],["gap","Разрывы опоры GND",""]];
+  lab("Инженерные карты PCB",'<div class="grid42"><label>Показатель<select id="field42">'+labOptions(modes,"temp")+'</select></label>'+
+    '<label>Слой<select id="layer42">'+labOptions([["all","Вся плата"],...copperIds().map(l=>[l,copperName(l)])],"all")+'</select></label>'+
+    '<label>Стенка via, мкм<input id="plate42" type="number" value="20"></label><label>Ориентир via, А<input type="number" step=".1" id="limit42" value="1"></label></div>'+
+    '<canvas id="map42" width="900" height="420" style="width:100%;display:block;background:#101c2c;cursor:crosshair"></canvas>'+
+    '<div style="height:5px;background:linear-gradient(90deg,#1055e9,cyan,#12dc45,yellow,#f41515)"></div><p id="legend42"></p>'+
+    '<div id="probe42" style="min-height:4em">Наведите на дорожку или переход. Щелчок откроет объект на PCB.</div>'+
+    '<details><summary>Как читать оценку</summary>Температура берётся из 2D-модели всей платы. Без заданного тока ветви принимается полный ток цепи. При отсутствии данных ток и потери считаются нулевыми. Переход — цилиндрическая стенка между слоями. Его потери показаны отдельно и не входят в температуру. Красный на карте нагрузки означает достижение расчётной ширины или указанного тока via. Опора проверяется по заливке соседних слоёв с шагом до 0,5 мм. Параметры переходов задаются для просмотра.</details>'+
+    '<button onclick="labClose();thermalDialog()">Задать токи и потери</button>');
+  const q=thermalSolve(),cv=$("map42"),g=cv.getContext("2d"),scale=Math.min(880/d.w,400/d.h),ox=450-d.w*scale/2,oy=210-d.h*scale/2;
+  let rows,picked,cache,key;
+  const paint=()=>{
+    const field=$("field42").value,l=$("layer42").value,plate=+$("plate42").value,limit=+$("limit42").value;
+    if(!(plate>0&&plate<=200&&limit>0&&limit<=100)){ $("labError").textContent="Стенка 0…200 мкм, ток 0…100 А, оба больше нуля";return }
+    $("labError").textContent="";
+    if(key!==plate+"/"+limit){cache=samples42(q,plate,limit);key=plate+"/"+limit}
+    rows=cache.filter(s=>(s.via||l==="all"||s.layer===+l)&&(field!=="via"||s.via)&&(field!=="gap"||!s.via));
+    const val=s=>field==="via"?s.amps:s[field],temp=field==="temp";
+    const low=temp?q.min:0,high=temp?q.max:["gap","over"].includes(field)?1:rows.reduce((m,s)=>Math.max(m,val(s)),0);
+    const color=v=>thermalColor((v-low)*100/Math.max(.000001,high-low),0,100);
+    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,900,420);g.setTransform(scale,0,0,scale,ox,oy);
+    for(let i=0;i<q.active.length;i++)if(q.active[i]){
+      g.fillStyle=temp?color(q.temp[i]):"#23364a";g.fillRect(i%q.nx*d.w/q.nx,Math.floor(i/q.nx)*d.h/q.ny,d.w/q.nx+.02,d.h/q.ny+.02);
+    }
+    g.fillStyle=temp?"#ffffff65":"#61748b";
+    for(const p of boardPads())if(l==="all"||padOn(p,+l))g.fillRect(p.x-p.w/2,p.y-p.h/2,p.w,p.h);
+    g.lineCap="round";
+    for(const s of rows){
+      g.strokeStyle=temp?"#10213872":color(val(s));g.lineWidth=Math.max(s.via?s.t.diameter:s.t.w,(s.via?7:3)/scale);
+      g.beginPath();g.moveTo(...s.a);g.lineTo(...s.b);g.stroke();
+    }
+    $("legend42").textContent=field==="gap"?"Синий — есть опора · красный — разрыв или нет заливки":
+      low.toFixed(2)+" — "+high.toFixed(2)+" "+modes.find(m=>m[0]===field)[2]+(temp?" · вся плата · неизвестны потери деталей "+q.unknown:" · объектов "+rows.length);
+    picked=null;$("probe42").textContent="Наведите курсор на плату";
+  };
+  for(const id of ["field42","layer42","plate42","limit42"])$(id).onchange=paint;
+  function probe(e){
+    const r=cv.getBoundingClientRect(),x=((e.clientX-r.left)*900/r.width-ox)/scale,y=((e.clientY-r.top)*420/r.height-oy)/scale;
+    const i=Math.floor(y*q.ny/d.h)*q.nx+Math.floor(x*q.nx/d.w);
+    let text=x>=0&&x<d.w&&y>=0&&y<d.h&&q.active[i]?x.toFixed(1)+" × "+y.toFixed(1)+" мм · ≈ "+q.temp[i].toFixed(1)+" °C":"Вне платы";
+    picked=null;let dist=11/scale;
+    for(const s of rows){
+      const delta=s.via?pairDist([x,y],s.a)-.5*s.t.diameter:distanceToSegment([x,y],s.a,s.b);
+      if(delta<dist){dist=delta;picked=s}
+    }
+    const s=picked;
+    if(s){
+      text+=" · "+s.id+" "+s.name+" · "+(s.via?"переход":copperName(s.layer))+" · "+s.amps.toFixed(3)+" А · "+s.density.toFixed(1)+" А/мм² · "+s.power.toFixed(3)+" мВт · "+s.drop.toFixed(3)+" мВ · вся трасса "+s.total.toFixed(2)+" мВ";
+      if(s.over>1)text+=s.via?" · проверьте металлизацию или распределите ток":" · увеличьте ширину до "+s.need.toFixed(3)+" мм";
+      if(s.limit&&s.total>s.limit)text+=" · превышен бюджет падения напряжения";
+      if(s.gap)text+=" · проверьте обратный путь по земле";
+    }
+    $("probe42").textContent=text;
+  }
+  cv.onpointermove=probe;cv.onclick=e=>{probe(e);if(picked){labClose();view(0);choose(picked.id);centerSelection()}};
+  paint();
 }
 
 </script>

@@ -1,4 +1,4 @@
-# PinBridge Studio 0.46
+# PinBridge Studio 0.47
 
 [Открыть редактор](https://whoamireallook.github.io/pinbridge-web/)
 
@@ -6,4 +6,4 @@
 
 Для трёхмерного просмотра нужен WebGL. Типовые модели предназначены для визуальной оценки. Перед изготовлением сверяйте геометрию и выводы с документацией производителя.
 
-[Корпуса и источники 3D](3D-SOURCES.md) · [Лицензия KiCad](KICAD-LICENSE.md)
+[Корпуса и источники 3D](3D-SOURCES.md) · [Лицензия KiCad](KICAD-LICENSE.md) · [Распиновки ST](STM32-SOURCES.md) · [Шаблоны](SOURCES-047.md)

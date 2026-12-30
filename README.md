@@ -1,4 +1,4 @@
-# PinBridge Studio 0.48
+# PinBridge Studio 0.49
 
 [Открыть редактор](https://whoamireallook.github.io/pinbridge-web/)
 
